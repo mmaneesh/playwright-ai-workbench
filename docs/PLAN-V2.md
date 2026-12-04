@@ -131,7 +131,7 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 - **Do, INTENT:** add the open-source (MIT) line and log the must-pass rule from §14 (both are INTENT amendments, so the owner approves the wording).
 - **Do, license:** add LICENSE (MIT, "2026 Maneesh Maddala"); change `package.json` license from ISC to MIT (it stays `private: true` until the owner decides to publish to npm).
-- **Do, known bugs (decision E):** fix the LCP check in `web-vitals.spec.ts` so it fails when LCP is not measured; fix the README quick-start command (`npm run env:config -- saucedemo`); remove the invented oracle "Conformance to spec" from `saucedemo-defects.md`; give the verifier a Done section and Antigravity frontmatter; point `pr-review` at both agent copies.
+- **Do, known bugs (decision E):** fix the LCP check in `web-vitals.spec.ts` so it fails when LCP is not measured; fix the README quick-start command (use `npm run env:config -- dev`; the saucedemo env file does not exist until Phase 1); remove the invented oracle "Conformance to spec" from `saucedemo-defects.md`; give the verifier a Done section and Antigravity frontmatter; point `pr-review` at both agent copies.
 - **Do, wording cleanup:** one-time removal of stale "workbook" wording in `CORE_PRINCIPLES.md` and LOG D-008/D-018. No permanent word ban.
 - **Do, checks:** add a docs:check rule that every stage's agent or skill has a Done and stop section; add DRY, YAGNI and one-fact-one-place to the verifier's review table; record the size baseline; log the decisions in `docs/LOG.md`. This file is the active plan: add a one-line pointer to it at the top of `docs/PLAN.md` (the earlier plan, now shipped history) and in `docs/INTENT.md` line 7, with the wording approved by the owner.
 - **§7 files touched:** `CORE_PRINCIPLES.md`, `check-docs.ts`.
@@ -158,7 +158,7 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 ### v2 Phase 3: baseline (INTENT §8, §13)
 
 - **Do:** a route-level baseline (smoke, accessibility, performance, and a first-visit visual check) that loops over the key pages in the target file, run as `TARGET=<name> npm run test:baseline`. API checks run from a spec when the target names one. The existing stateful visual specs (login, cart, checkout flows) stay as they are; they are not rewritten. No second copy of tests that already exist.
-- **Do, honest scope:** accessibility filters to critical and serious impact unless the owner chooses otherwise, and says so in the report; LCP failures are real failures; the first visual run on a new target records baselines and says so; baseline runs use one worker with retries off.
+- **Do, honest scope:** accessibility filters to critical and serious impact unless the owner chooses otherwise, and says so in the report; LCP and CLS failures are real failures (a missing measurement fails, never reads as 0); the first visual run on a new target records baselines and says so; baseline runs use one worker with retries off.
 - **Do, quickstart:** at the end of the phase, a fresh-clone quickstart test: clone, install, run the baseline against a target, read the report. This replaces the README line-count criterion.
 - **Keep:** the four separate configs.
 - **Adds:** a thin target reader and one baseline spec. **Removes:** nothing planned.
@@ -166,7 +166,7 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 ### v2 Phase 4a: deterministic checks (INTENT §3, §4, §10)
 
-- **Do:** add a `Status` field to the confidence block and make `docs:check` reject Done when Confidence is below 8 or Unknowns is not none; self-tests for the docs checker; widen L1-05 to specs and defect ledgers; check that oracle names match the shared 11; check that every P0 and P1 scenario links to a test or a stated reason. Weak fixtures live only under `scripts/evals/`.
+- **Do:** add a `Status` field to the confidence block and make `docs:check` reject Done when Confidence is below 8 or Unknowns is not none; self-tests for the docs checker; widen L1-05 to specs and defect ledgers; check that oracle names match the shared 11; check that every P0 and P1 scenario links to a test or a stated reason. The Done and stop rule checks every stage a skill covers, not just one (the scenarios skill covers two). Update `AGENTS.md` to point at `docs/PLAN-V2.md`. Weak fixtures live only under `scripts/evals/`.
 - **§7 files touched:** `check-docs.ts`, `specs/TEMPLATE.md`.
 - **Exit:** L1-03, L1-05, L1-10 and L3-03, L3-08, L3-09 pass.
 
@@ -186,7 +186,7 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 ### v2 Phase 6: open-source readiness (INTENT §1, §12.2)
 
-- **Do:** a clear first run in the README, plus CONTRIBUTING, SECURITY and issue and PR templates. Confirm the tracked `env-config/*.env` hold only public demo values. Nothing else new.
+- **Do:** a clear first run in the README, plus CONTRIBUTING, SECURITY and issue and PR templates. Confirm the tracked `env-config/*.env` hold only public demo values. Clean this plan file before the repo goes public: remove the local path, the other project's name, the employer-policy question and "draft for review". Nothing else new.
 - **Exit:** a person who has never seen the repo can clone it, run the baseline against their own app and understand the result from the README alone (the quickstart test from Phase 3, rerun).
 
 ## 6. Lean gate and working rules
@@ -245,3 +245,18 @@ Every repo claim in both reviews was checked against the code before acting.
 - **Not demonstrated:** the Husky hook blocking a bad commit (L1-09 is a test to run, not a claim).
 - **Consistency pass done (revision 3):** section 3, section 4 and the coverage map agree.
 - **Lesson proposed for LOG.md (needs owner approval):** a ledger entry must quote the command and its output.
+
+## 10. Carry-forward tracker (single list, so nothing lives only in chat)
+
+Update this list in the same commit as the work. An item is removed only when its check has passed and the output is quoted in the ledger.
+
+| Item                                                                             | Found in         | Goes to             | Status |
+| -------------------------------------------------------------------------------- | ---------------- | ------------------- | ------ |
+| CLS defaults to 0 when not measured                                              | Phase 0 review   | Phase 3             | open   |
+| Done and stop rule must check each stage a skill covers                          | Phase 0 verifier | Phase 4a            | open   |
+| `AGENTS.md` still points to `docs/PLAN.md`                                       | Phase 0 review   | Phase 4a            | open   |
+| Merge the verifier "Lean" row with "Complexity" if they overlap                  | Phase 0 verifier | next small commit   | open   |
+| Clean this plan file before the repo goes public                                 | Phase 0 verifier | Phase 6             | open   |
+| Log decisions A to G as one LOG entry (D-028)                                    | Phase 0 verifier | after Phase 0       | open   |
+| Phase 0 ledger entry with quoted output; state "complete with unchecked items"   | Phase 0 verifier | after Phase 0       | open   |
+| Not checked in Phase 0: CI, other suites, Antigravity run, DEF-003 oracle choice | Phase 0 verifier | Phase 3 and Phase 5 | open   |
