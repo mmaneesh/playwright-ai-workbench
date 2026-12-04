@@ -523,13 +523,28 @@ success  test (ui-webkit-authenticated, ui, webkit-authenticated, chromium webki
 
 ---
 
-## `docs/PLAN-V2.md` v2 Phase 3: baseline (uncommitted, CI not run, not Done)
+## `docs/PLAN-V2.md` v2 Phase 3: baseline (merged in PR #12, not Done)
 
-Recorded 2026-12-04, local Mac, no Docker. Nothing below has run in CI.
+Recorded 2026-12-04. Local evidence is from a Mac with no Docker. CI evidence (`gh run view`, baseline and independence jobs):
 
-- [ ] L2-05, L2-06, L2-09, L2-10: shown locally on `saucedemo`, `todomvc` and `billpay`; CI pending.
-- [ ] **L2-07: partial.** Local record and compare proven on the Mac; Linux baselines are pending a commit of the CI artifact (`baseline-snapshots-<target>`) by the owner. Until then CI records them and compares nothing.
-- [ ] L2-11: the `baseline` CI job exists and has not run.
+```text
+47420762543 pull_request 9811b6b attempt 2 failure: baseline (billpay)=success, independence-check=success, baseline (saucedemo)=success, baseline (todomvc)=failure
+47426578613 pull_request b450e77 attempt 1 failure: baseline (saucedemo)=success, independence-check=success, baseline (todomvc)=failure, baseline (billpay)=success
+47427450909 pull_request b909c10 attempt 1 success: baseline (billpay)=success, baseline (saucedemo)=success, independence-check=success, baseline (todomvc)=success
+47427819391 push b8c2703 attempt 1 success: baseline (todomvc)=success, independence-check=success, baseline (saucedemo)=success, baseline (billpay)=success
+```
+
+- [x] ~~L2-05~~: passed in CI, `main` run 47427819391 (`b8c2703`, `success`). `baseline (saucedemo)`: `✓ 2 [audit-chrome] › tests/audit/baseline-smoke.spec.ts:7:3 › Baseline smoke › every key page loads without errors @baseline (848ms)`, `smoke, accessibility, performance: passed`.
+- [x] ~~L2-06~~: passed in CI, `main` run 47427819391 (`b8c2703`, `success`). `baseline (saucedemo)`: `Accessibility scope: WCAG 2.0/2.1 A and AA rules plus target-size (2.2); critical and serious impact only.`, `✓ 1 [audit-chrome] › … key pages satisfy WCAG 2.1 AA accessibility standards @audit @baseline (3.0s)`.
+- [x] ~~L2-09~~: passed in CI, `main` run 47427819391 (`b8c2703`, `success`). `baseline (billpay)`: `✓ 6 tests/api/billing-lifecycle.spec.ts:10:1 › … @api (12.0s)`, 13 of 13 tests `✓`, `api: passed (playwright-report/api)`.
+- [ ] L2-10: held until the Phase 5 fresh-target Intake proof. It requires the second target to be a fresh app Intake has not seen, and the TodoMVC Intake did not reach the app. Shown so far in run 47427819391: same runner on three targets: `baseline (todomvc)`: `API checks: not run: no api surface declared`; `baseline (billpay)`: `UI checks: not run: no ui surface declared`.
+- [ ] **L2-07: partial.** Updated 2026-12-04.
+  - Proven: local record and compare on the Mac. A first run in CI records and says so, `main` run 47427819391 (`b8c2703`, conclusion `success`):
+    - `baseline (saucedemo)`: `15 passed (11.6s)`, `Recorded 15 baselines; nothing compared`
+    - `baseline (todomvc)`: `3 passed (3.4s)`, `Recorded 3 baselines; nothing compared`
+  - Done, not yet committed: those 18 Linux PNGs, from artifacts `baseline-snapshots-saucedemo` and `baseline-snapshots-todomvc`, are in `tests/visual/snapshots/<project>/baseline/<target>/linux/`.
+  - Not proven: a CI run comparing against them (needs commit and push), a visual difference failing in CI, and the Docker result matching CI (`npm run test:visual:docker` not run).
+- [ ] L2-11: ran in CI, `main` run 47427819391 (`success`), not yet ticked. `baseline (saucedemo)`: `Running 3 tests using 1 worker`, `Running 15 tests using 1 worker`; `baseline (todomvc)`: `Running 3 tests using 1 worker` twice; `baseline (billpay)`: `Running 13 tests using 1 worker`, `13 passed (22.8s)`; `independence-check=success`. Retries off comes from the `--retries=0` flag in `scripts/baseline.ts`; the logs do not print it. Owner: tick after the next CI run shows the flags in the log.
 
 ### CLS default (a missing measurement fails)
 
