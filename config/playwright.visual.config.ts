@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
-import { baseUrlFor } from '../helpers/target.helper';
+import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
 
 export default defineConfig({
   testDir: '../tests/visual',
@@ -13,6 +13,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: '../playwright-report/visual', open: 'never' }]],
   use: {
     baseURL: await baseUrlFor('ui'),
+    testIdAttribute: await testIdAttributeFor('ui'),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

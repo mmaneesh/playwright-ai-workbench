@@ -47,6 +47,7 @@ test.describe('Universal SEO & Image Optimization Audit', { tag: '@audit' }, () 
     });
 
     await test.step('Verify presence of meta description', async () => {
+      // locator-reason: a meta tag has no role, label or visible text
       const metaDescription = page.locator('meta[name="description"]');
       const count = await metaDescription.count();
       expect(count, 'Document should define a <meta name="description"> tag').toBeGreaterThan(0);
@@ -58,6 +59,7 @@ test.describe('Universal SEO & Image Optimization Audit', { tag: '@audit' }, () 
     });
 
     await test.step('Verify responsive viewport configuration', async () => {
+      // locator-reason: a meta tag has no role, label or visible text
       const viewportMeta = page.locator('meta[name="viewport"]');
       await expect(viewportMeta).toHaveCount(1);
 

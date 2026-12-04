@@ -1,7 +1,6 @@
 import type { Page, Locator } from '@playwright/test';
 import { openRoute } from '@helpers/route.helper';
 
-// data-test, not data-testid - see saucedemo-inventory.page.ts for why getByTestId() won't work here.
 export class SaucedemoCartPage {
   readonly title: Locator;
   readonly cartItems: Locator;
@@ -9,11 +8,15 @@ export class SaucedemoCartPage {
   readonly continueShoppingButton: Locator;
 
   constructor(readonly page: Page) {
-    this.title = page.locator('[data-test="title"]').describe('cart page title');
-    this.cartItems = page.locator('[data-test="inventory-item"]').describe('cart line items');
-    this.checkoutButton = page.locator('[data-test="checkout"]').describe('checkout button');
+    // locator-reason: the page title has no role or label
+    this.title = page.getByText('Your Cart', { exact: true }).describe('cart page title');
+    // locator-reason: cart rows have no role, label or fixed text
+    this.cartItems = page.getByTestId('inventory-item').describe('cart line items');
+    this.checkoutButton = page
+      .getByRole('button', { name: 'Checkout', exact: true })
+      .describe('checkout button');
     this.continueShoppingButton = page
-      .locator('[data-test="continue-shopping"]')
+      .getByRole('button', { name: 'Continue Shopping' })
       .describe('continue shopping button');
   }
 
@@ -22,7 +25,8 @@ export class SaucedemoCartPage {
   }
 
   async removeItem(productSlug: string): Promise<void> {
-    await this.page.locator(`[data-test="remove-${productSlug}"]`).click();
+    // locator-reason: every button is named "Remove"
+    await this.page.getByTestId(`remove-${productSlug}`).click();
   }
 
   async checkout(): Promise<void> {

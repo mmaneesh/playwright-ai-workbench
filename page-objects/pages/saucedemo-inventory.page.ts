@@ -2,9 +2,6 @@ import type { Page, Locator } from '@playwright/test';
 import { openRoute } from '@helpers/route.helper';
 import type { SortOption } from '../../types/sort-option.enum';
 
-// This site uses data-test (not Playwright's default data-testid), confirmed live
-// (confirmed live against the site) - getByTestId() would silently match nothing,
-// so every id-based locator here targets the attribute directly as a documented exception.
 export class SaucedemoInventoryPage {
   readonly title: Locator;
   readonly sortDropdown: Locator;
@@ -15,19 +12,19 @@ export class SaucedemoInventoryPage {
   readonly productImages: Locator;
 
   constructor(readonly page: Page) {
-    this.title = page.locator('[data-test="title"]').describe('inventory page title');
+    // locator-reason: no role; its text is asserted, so locating by text would prove nothing
+    this.title = page.getByTestId('title').describe('inventory page title');
     this.sortDropdown = page
-      .locator('[data-test="product-sort-container"]')
+      .getByRole('combobox', { name: 'Sort products' })
       .describe('product sort dropdown');
-    this.cartBadge = page
-      .locator('[data-test="shopping-cart-badge"]')
-      .describe('cart item count badge');
-    this.cartLink = page.locator('[data-test="shopping-cart-link"]').describe('cart link');
-    this.productNames = page.locator('[data-test="inventory-item-name"]').describe('product names');
-    this.productPrices = page
-      .locator('[data-test="inventory-item-price"]')
-      .describe('product prices');
-    this.productImages = page.locator('.inventory_item_img img').describe('product images');
+    // locator-reason: no role, and its text is asserted
+    this.cartBadge = page.getByTestId('shopping-cart-badge').describe('cart item count badge');
+    this.cartLink = page.getByRole('button', { name: /^Cart,/ }).describe('cart link');
+    // locator-reason: no role or label sets product names apart
+    this.productNames = page.getByTestId('inventory-item-name').describe('product names');
+    // locator-reason: no role, and the price text is asserted
+    this.productPrices = page.getByTestId('inventory-item-price').describe('product prices');
+    this.productImages = page.getByRole('main').getByRole('img').describe('product images');
   }
 
   async open(): Promise<void> {
@@ -35,7 +32,8 @@ export class SaucedemoInventoryPage {
   }
 
   async addToCart(productSlug: string): Promise<void> {
-    await this.page.locator(`[data-test="add-to-cart-${productSlug}"]`).click();
+    // locator-reason: every button is named "Add to cart"
+    await this.page.getByTestId(`add-to-cart-${productSlug}`).click();
   }
 
   async productImageSrcs(): Promise<(string | null)[]> {

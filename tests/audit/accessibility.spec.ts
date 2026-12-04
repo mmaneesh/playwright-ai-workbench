@@ -207,6 +207,7 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
     });
 
     await test.step('Verify root html element specifies lang attribute', async () => {
+      // locator-reason: the lang attribute lives on the root element, which has no role or label
       await expect(
         page.locator('html'),
         'The <html> root element must define a non-empty lang attribute'

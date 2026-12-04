@@ -23,14 +23,19 @@ export class SaucedemoCheckoutPage {
     this.postalCodeInput = page
       .getByRole('textbox', { name: 'Zip/Postal Code' })
       .describe('postal code input');
-    // data-test, not data-testid - see saucedemo-inventory.page.ts for why getByTestId() won't work here.
-    this.continueButton = page.locator('[data-test="continue"]').describe('continue button');
-    this.finishButton = page.locator('[data-test="finish"]').describe('finish button');
-    this.subtotalLabel = page.locator('[data-test="subtotal-label"]').describe('item subtotal');
-    this.taxLabel = page.locator('[data-test="tax-label"]').describe('order tax');
-    this.totalLabel = page.locator('[data-test="total-label"]').describe('order total');
+    this.continueButton = page
+      .getByRole('button', { name: 'Continue', exact: true })
+      .describe('continue button');
+    this.finishButton = page.getByRole('button', { name: 'Finish' }).describe('finish button');
+    // locator-reason: summary amounts have no role or label; matched by their fixed prefix
+    this.subtotalLabel = page.getByText(/^Item total:/).describe('item subtotal');
+    // locator-reason: summary amounts have no role or label; matched by their fixed prefix
+    this.taxLabel = page.getByText(/^Tax:/).describe('order tax');
+    // locator-reason: summary amounts have no role or label; matched by their fixed prefix
+    this.totalLabel = page.getByText(/^Total:/).describe('order total');
+    // Unnamed on purpose: the test asserts the heading's text.
     this.completeHeader = page
-      .locator('[data-test="complete-header"]')
+      .getByRole('heading', { level: 2 })
       .describe('order complete heading');
   }
 

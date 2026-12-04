@@ -374,3 +374,89 @@ follow-up fixes have not been re-reviewed.
 - [x] ~~`SC-005` only asserting `toContainText('Total:')`.~~ Fixed 2026-10-29.
 - [x] ~~README "5-way matrix" / stale workbook evidence.~~ Fixed 2026-10-29; the workbook itself was later retired 2026-11-14.
 - [x] ~~Backend data isolation/cleanup for the BillPay API suite.~~ Fixed 2026-11-14 (`6f776ba`) - tracked above, not re-listed as open.
+
+---
+
+## `docs/PLAN-V2.md` v2 Phase 2: locator discipline (partial, CI pending, uncommitted)
+
+Recorded 2026-12-04 on branch `v2-phase-2`. **Not "Done"** under `docs/INTENT.md` §3:
+CI has not run, and the Unknowns at the end of this entry are not none.
+
+- [x] ~~L1-02: the guardrail eval rejects raw `#id`, CSS chain, class selector and page-object assertion, and accepts the known-good cases.~~ Known gaps are tracked for Phase 4a.
+- [x] ~~L1-08: Playwright lint rules over `tests/**/*.ts` with zero warnings; no complexity or file-size rule; no new dependency.~~
+- [x] ~~Locators follow §12.4: 19 changed (8 role, 4 text, 7 test id); the test-id attribute comes from the target file.~~
+- [x] ~~Each remaining fallback locator has its reason, including the three in the audit specs.~~
+- [x] ~~`SC-008` flake fixed: the spec waits for the first image before reading sources.~~
+- [ ] UI and visual suites green in CI: not run, nothing pushed.
+
+### Evidence: runs on the final uncommitted code
+
+`npm run check` and `npm run lint`:
+
+```text
+exit 0
+All matched files use Prettier code style!
+All 30 guardrail eval cases passed.
+All 6 ground-truth checks passed.
+All target eval cases passed.
+✅ All guardrail checks passed! Zero violations detected.
+✅ All documentation checks passed across 29 files.
+> eslint . --max-warnings=0
+lint exit 0
+```
+
+Suites, local Mac, `--retries=0`, URL overrides unset:
+
+| Run                                                   | Result                                               |
+| :---------------------------------------------------- | :--------------------------------------------------- |
+| UI: chromium, webkit, both authenticated, setup       | 19 passed                                            |
+| UI: firefox                                           | 4 failed: browser did not launch                     |
+| UI: firefox-authenticated                             | 5 failed (same cause), 1 passed                      |
+| Chromium independence (`--repeat-each=2 --workers=4`) | 19 passed                                            |
+| `SC-008`, `--repeat-each=30 --workers=4`, chromium    | 30 passed                                            |
+| `SC-008`, same, webkit                                | 30 passed                                            |
+| Visual                                                | 14 passed, 1 failed (desktop `SC-012`, 18625 pixels) |
+| Audit                                                 | 7 passed                                             |
+
+The visual baselines are Docker/Linux. The same desktop difference appeared on a clean
+`HEAD` copy; CI decides. No baseline was regenerated.
+
+### Evidence: failing cases, run before the matching change
+
+```text
+8 of 26 guardrail eval case(s) failed.     (new rules not yet written)
+4 of 30 guardrail eval case(s) failed.     (:has, :not, :is, :has-text)
+lint exit 0                                (waitForTimeout in auth.setup.ts, old lint pattern)
+21 failed, 9 passed                        (SC-008 x30 on chromium, before the fix)
+```
+
+With the image locator broken on purpose, `SC-008` still reports its message:
+
+```text
+Error: inventory must list at least one product
+```
+
+### Verifier
+
+- First run: "Changes requested" (about 8/10). Blocking: `div:has(.a)`, `:not(.x)` and `:is(#a)` evaded the checker. Fixed, failing cases first.
+- Second run: "Approved", no blocking findings; confidence "high on the diff review and local chromium/webkit results; unverified for Firefox and CI", not scored against the rubric.
+- Changed after the second run, not re-reviewed: the three audit reason comments, the stricter URL pattern in `auth.setup.ts`, the `SC-008` wait moved into the spec, tracker rows and this entry.
+
+### Size report (`docs/PLAN-V2.md` §6)
+
+| Measure                   | Before | After                                 |
+| :------------------------ | :----- | :------------------------------------ |
+| Non-test TypeScript lines | 1,837  | 2,001 (+164: checker rules, resolver) |
+| Tracked markdown files    | 29     | 29                                    |
+| README lines              | 410    | 410                                   |
+
+Files added: none. Files removed: none. Protected files changed:
+`scripts/guardrails/check-rules.ts`, the UI and visual configs, `eslint.config.mjs`.
+
+### Not checked
+
+- CI, and the Docker visual baselines.
+- Firefox: it does not launch on this Mac.
+- The API suite.
+- `auth.setup.ts` no longer waits for the page `load` event.
+- `testIdAttributeFor` has no eval case.
