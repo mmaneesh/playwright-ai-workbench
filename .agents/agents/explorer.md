@@ -39,8 +39,8 @@ target, collect (ask the user for whatever isn't already stated or documented):
   for a key page that renders under a non-success status; `auth.labels` when the
   login controls are not named Username, Password and Login; `api.contractTests`
   for the path of contract tests already written for this API.
-- Leave `knownDefects` empty at Intake: an entry (rule, affected-element count in
-  `nodes`, reason, date) is the owner's decision after a baseline run, never the
+- Leave `knownDefects` empty at Intake: an entry (rule, affected elements in
+  `selectors`, reason, date) is the owner's decision after a baseline run, never the
   agent's.
 - Scope for this pass: what is included and what is excluded.
 

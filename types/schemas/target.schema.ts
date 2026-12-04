@@ -51,8 +51,8 @@ const knownDefectSchema = z
   .object({
     check: z.literal('accessibility'),
     rule: text,
-    // Affected elements, summed over the key pages; any other count fails.
-    nodes: z.number().int().positive(),
+    // The affected elements, whichever axe bucket reports them; any other set fails.
+    selectors: z.array(text).min(1),
     reason: text,
     recordedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   })

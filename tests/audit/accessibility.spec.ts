@@ -7,6 +7,7 @@ import {
   reportKnownNodes,
   splitKnown,
   type Finding,
+  type KnownNode,
 } from '@helpers/baseline.helper';
 
 const target = await baselineTarget();
@@ -135,7 +136,7 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
     { tag: '@baseline' },
     async ({ page }, testInfo) => {
       test.setTimeout(target.ui.keyPages.length * 15_000);
-      const knownNodes: string[] = [];
+      const knownNodes: KnownNode[] = [];
       const known = target.knownDefects ?? [];
       const found: Finding[] = [];
       console.log(
@@ -168,10 +169,14 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
       for (const defect of known) {
         console.log(`Known, not failing: ${defect.rule} (${defect.reason}; ${defect.recordedOn})`);
       }
-      await reportKnownNodes(testInfo, knownNodes, known);
-      const { fresh, stale, changed } = splitKnown(found, known);
+      await reportKnownNodes(
+        testInfo,
+        knownNodes.map((node) => node.line),
+        known
+      );
+      const { fresh, stale, changed } = splitKnown(found, knownNodes, known);
       expect.soft(fresh, 'new critical or serious violations').toEqual([]);
-      expect.soft(changed, 'knownDefects node counts that no longer match').toEqual([]);
+      expect.soft(changed, 'knownDefects selectors that no longer match').toEqual([]);
       expect(stale, 'knownDefects entries no longer found: remove them').toEqual([]);
     }
   );

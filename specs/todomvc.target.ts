@@ -20,7 +20,14 @@ export default defineTarget({
     {
       check: 'accessibility',
       rule: 'color-contrast',
-      nodes: 4,
+      selectors: [
+        'h1',
+        'p:nth-child(1)',
+        'p:nth-child(2)',
+        'p:nth-child(3)',
+        'a[href$="remojansen/"]',
+        'a[href$="todomvc.com"]',
+      ],
       reason: 'DEF-004, see docs/targets/todomvc-defects.md',
       recordedOn: '2026-12-04',
     },

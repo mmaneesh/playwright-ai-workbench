@@ -138,7 +138,7 @@ const known = [
   {
     check: 'accessibility' as const,
     rule: 'label',
-    nodes: 1,
+    selectors: ['#a', '.b'],
     reason: 'r',
     recordedOn: '2026-01-01',
   },
@@ -148,32 +148,44 @@ const finding = (rule: string) => ({ page: '/', rule, impact: 'serious', nodes: 
 function expectSplit(
   label: string,
   rules: string[],
+  seen: string[],
   fresh: string,
   stale: string,
-  changed = '',
-  nodes = 1
+  changed = ''
 ): void {
   const result = splitKnown(
-    rules.map((rule) => ({ ...finding(rule), nodes })),
+    rules.map(finding),
+    seen.map((selector) => ({ rule: 'label', selector })),
     known
   );
-  const actual = [result.fresh, result.stale, result.changed ?? []]
-    .map((list) => list.map((item) => item.rule))
-    .join('|');
+  const actual = [
+    result.fresh.map((item) => item.rule),
+    result.stale.map((item) => item.rule),
+    result.changed.map((item) => item.message),
+  ].join('|');
   if (actual === `${fresh}|${stale}|${changed}`) return console.log(`  PASS: ${label}`);
   failures++;
   console.error(`  FAIL: ${label} - got ${actual}`);
 }
 
-expectSplit('a listed defect is not new', ['label'], '', '');
-expectSplit('a new violation is reported', ['label', 'color-contrast'], 'color-contrast', '');
-expectSplit('an entry whose defect is gone is stale', [], '', 'label');
-
-expectSplit('a different node count is reported', ['label'], '', '', 'label', 2);
+const both = ['#a', '.b'];
+expectSplit('a listed defect is not new', ['label'], both, '', '');
+expectSplit('a new rule is reported', ['label', 'color-contrast'], both, 'color-contrast', '');
+expectSplit('an entry whose defect is gone is stale', [], [], '', 'label');
+expectSplit('listed selectors pass in whichever bucket reports them', [], both, '', '');
+expectSplit('a selector outside the set fails', [], [...both, '#new'], '', '', 'not listed: #new');
+expectSplit(
+  'a listed selector no longer reported fails',
+  [],
+  ['#a'],
+  '',
+  '',
+  'no longer found: .b'
+);
 reject(
-  'a known defect without a node count is rejected',
+  'a known defect without selectors is rejected',
   { knownDefects: [{ check: 'accessibility', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
-  /knownDefects\.0\.nodes: Required/
+  /knownDefects\.0\.selectors: Required/
 );
 
 const axeRule = (id: string, ...selectors: string[]) => ({
@@ -189,11 +201,13 @@ const listed = knownDefectNodes(
   known
 );
 const wanted = ['/p label [violations] #a', '/p label [incomplete] .b'];
-if (listed.join() === wanted.join()) {
+if (listed.map((node) => node.line).join() === wanted.join()) {
   console.log('  PASS: known-defect nodes are listed with their axe bucket, and only those');
 } else {
   failures++;
-  console.error(`  FAIL: known-defect node listing - got ${listed.join('; ')}`);
+  console.error(
+    `  FAIL: known-defect node listing - got ${listed.map((node) => node.line).join('; ')}`
+  );
 }
 
 async function expectReport(label: string, lines: string[], listed: typeof known, want: string) {
