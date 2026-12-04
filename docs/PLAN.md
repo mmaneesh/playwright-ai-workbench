@@ -1,5 +1,7 @@
 # Agreed implementation plan
 
+Shipped history. The active plan is `docs/PLAN-V2.md`.
+
 Build a personal, production-grade, AI-native Playwright + TypeScript test automation workbench: an original, deliberate architecture free from legacy baggage or god-object antipatterns.
 
 This plan is derived from `docs/INTENT.md`; if they disagree, `docs/INTENT.md` wins. Phase 1 below shipped and is correct as built - nothing in it is affected by Phases 2+. Phases 2+ exist because the process built on top of Phase 1 (the 6-phase workbook) drifted from the intent `docs/INTENT.md` restates (see its §7). Each phase below still needs explicit review and approval before implementation, per the Boundaries section - writing this plan is not that approval.

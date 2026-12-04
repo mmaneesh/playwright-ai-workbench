@@ -317,6 +317,34 @@ function checkClaudeToolServers(): void {
   }
 }
 
+// Per docs/INTENT.md §4: every stage's agent or skill carries its own Done and stop
+// conditions. Claude copies are covered by the identical-copy checks above.
+function checkStageDoneSections(): void {
+  const stageOwners = [
+    path.join('.agents', 'agents', 'explorer.md'), // Stages 0-1
+    path.join('.agents', 'skills', 'scenarios', 'SKILL.md'), // Stages 2-3
+    path.join('.agents', 'skills', 'test-spec', 'SKILL.md'), // Stage 4
+    path.join('.agents', 'agents', 'verifier.md'), // Stage 5
+  ];
+  for (const file of stageOwners) {
+    if (!fs.existsSync(file)) {
+      report(file, 'missing');
+      continue;
+    }
+    const section = /^## Done \/ stop conditions.*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
+      read(file)
+    )?.[1];
+    if (section === undefined) {
+      report(file, 'has no "## Done / stop conditions" section');
+      continue;
+    }
+    if (!/done when/i.test(section)) report(file, 'Done section does not say "Done when"');
+    if (!/stop and ask when/i.test(section)) {
+      report(file, 'Done section does not say "Stop and ask when"');
+    }
+  }
+}
+
 // The stubs stay short and point at AGENTS.md.
 function checkInstructionStubs(): void {
   for (const name of ['CLAUDE.md', 'GEMINI.md']) {
@@ -392,6 +420,7 @@ function main(): void {
   checkSkillCopies();
   checkAgentBodies();
   checkClaudeToolServers();
+  checkStageDoneSections();
   checkInstructionStubs();
   checkAgentsDigest();
   checkMcpAllowlists();

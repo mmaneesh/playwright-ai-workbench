@@ -60,7 +60,7 @@ npm ci
 npx playwright install --with-deps
 
 # 3. Pick a target environment (copies env-config/<name>.env -> .env)
-npm run env:config -- saucedemo
+npm run env:config -- dev
 
 # 4. Run the full quality gate (lint, format check, typecheck, guardrails, docs check)
 npm run check

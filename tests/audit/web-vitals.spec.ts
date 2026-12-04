@@ -46,7 +46,7 @@ test.describe('Universal Core Web Vitals Audit', { tag: '@audit' }, () => {
       // so give them the same settle window instead of reading synchronously.
       const webVitals = await page.evaluate(async () => {
         let fcpValue = Number.POSITIVE_INFINITY;
-        let lcpValue = 0;
+        let lcpValue = Number.POSITIVE_INFINITY;
         let clsValue = 0;
 
         try {
@@ -77,7 +77,8 @@ test.describe('Universal Core Web Vitals Audit', { tag: '@audit' }, () => {
             // fixed window so later, larger paints are captured instead of the first frame.
             setTimeout(() => {
               observer.disconnect();
-              resolve(Math.round(maxLcp));
+              // No entry means LCP was not measured, which must fail the budget, not read as 0.
+              resolve(maxLcp > 0 ? Math.round(maxLcp) : Number.POSITIVE_INFINITY);
             }, 2000);
           });
 
@@ -118,7 +119,7 @@ test.describe('Universal Core Web Vitals Audit', { tag: '@audit' }, () => {
 
       expect(
         webVitals.lcp,
-        'Largest Contentful Paint (LCP) must be under 6000ms budget'
+        'Largest Contentful Paint (LCP) must be measured and under 6000ms (Infinity = not measured)'
       ).toBeLessThan(6000);
 
       expect(

@@ -24,6 +24,16 @@ this agent has no `Edit` or `Write` tool, so it cannot fix code even if asked.
 Do not start the review until `npm run check` exits 0. If it doesn't, that is
 itself the finding - report it and stop.
 
+## Done / stop conditions (`docs/INTENT.md` §4, Stage 5)
+
+**Done when**: the diff is checked against every guardrail relevant to the
+paths it touches; `npm run check` plus the affected specs actually ran with
+real output quoted; a recommended verdict cites the specific guardrail or
+scenario it is based on.
+
+**Stop and ask when**: a check can't run (missing env var, broken branch) -
+report that exactly; never approve on the assumption it would have passed.
+
 ## Procedure
 
 1. Read the diff in full (`git diff <base>...HEAD`, not a two-dot diff - a
@@ -43,6 +53,7 @@ itself the finding - report it and stop.
 | Determinism         | Waits, shared state, order dependence, data collisions on shared backends                         | A test depends on timing, another test, or leftover data                                                                       |
 | Locators            | Choices match the live facts; exceptions have recorded reasons                                    | A guessed locator, an unrecorded exception, a locator that works only by position                                              |
 | Complexity          | The simplest thing that works                                                                     | Speculative abstractions, extra layers, options or helpers nothing uses                                                        |
+| Lean                | DRY, YAGNI, one fact in one place                                                                 | A fact or logic copied to a second place; a file, rule or option nothing needs yet                                             |
 | Intent              | Titles, steps and names state the scenario's intent clearly                                       | Names describe mechanics instead of intent, or a failure message doesn't say what broke                                        |
 | Ease of maintenance | Reuse, single responsibility, diff size, what breaks when the UI changes                          | Duplicated logic, an object with two jobs, locators scattered, a diff too large to review                                      |
 | Defects             | Real defects logged with durable artifacts; known defects handled per `DEFECT_LEDGER.template.md` | A failure explained away, or a defect with no ledger entry                                                                     |

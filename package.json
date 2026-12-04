@@ -4,7 +4,7 @@
   "private": true,
   "description": "A simple Playwright framework with UI, API, visual, Docker, and supervised AI workflows.",
   "type": "module",
-  "license": "ISC",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
