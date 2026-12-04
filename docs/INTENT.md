@@ -1,5 +1,7 @@
 # Project Intent
 
+Amended 2026-12-04 (v2: baseline, engineering principles, done rubric)
+
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
 happened to grow into. `docs/PLAN.md` is the concrete plan derived from this file;
@@ -40,6 +42,8 @@ in this repo - and the agent does what a good QA engineer does:
 5. **Write test automation** - Playwright specs built from the test cases.
 6. **Open a PR** for a human to review.
 
+The repo also ships a small ready-made baseline (see §13), so a first run gives real results before any agent work.
+
 A human is in the loop throughout, but only at points where a real decision is
 being made - not at fixed checkpoints that exist regardless of whether there's
 anything to decide.
@@ -69,9 +73,12 @@ structural requirement, not a hope:
 - **A target's declared surfaces (§0) gate which test layers exist for it.** A
   target gets a `tests/db/` presence only if intake confirmed real DB access -
   not by default, and not because the folder exists in this repo already.
+- **"Bring your own LLM" (§1) currently means a coding agent** (Claude Code, Codex, Cursor, Gemini); our own model calls with API keys are a later extension, out of scope now.
 - **The heuristics in §5 (SFDIPOT, the oracles, the tours) are universal by
   construction** - they describe how to look at _any_ product, not this one.
   That's why they survive unchanged; nothing about them is Sauce-Demo-shaped.
+- **Sauce Demo and the BillPay API are example targets and demo material**; the process layer still never names them.
+- **They stay where they are for now**; moving them into a `targets/` folder is deferred and needs its own decision, because it touches paths and CI protected by §7.
 
 ## 3. What "truly agentic" means here
 
@@ -225,6 +232,7 @@ Not part of this redesign at all - genuinely good, already lean, not duplicated:
   single-owner-per-fact, genuinely useful memory.
 - The thin-skill-points-at-the-real-thing pattern (`D-003`) - the mechanism is
   right; only what it points at changes shape.
+- The four separate suite configs (ui, api, visual, audit), kept separate for separation of concerns.
 
 ## 8. Test breadth to keep
 
@@ -275,6 +283,12 @@ Not blocking today's build, but not resolved either - revisit, don't ignore:
   the guardrail-checker eval and the explorer eval; scenario-quality and
   test-case-quality have no eval yet.
 
+**This round**
+
+- In scope: scenario-quality and test-case-quality evals.
+- In scope: the loop for diagnosing a previously-green test that now fails.
+- Still open: planning/decomposition and cross-session memory.
+
 ## 11. How we got here
 
 Phase 1 (foundations: `CORE_PRINCIPLES.md`, configs, guardrails, directory
@@ -283,3 +297,52 @@ process built after it grew into enterprise QA-audit ceremony that was never
 actually followed (proof in §3) and produced a roughly 2.5:1 ratio of
 documentation to test code on every real change. This file exists so that
 drift doesn't repeat silently a second time.
+
+## 12. Engineering principles
+
+Numbered so later work can trace to them.
+
+1. **Agentic**: works with any coding agent; no rule depends on one tool's hooks; anything that must be enforced is enforced by `npm run check`.
+2. **Lean**: nothing is added unless it traces to an INTENT item; one owner per fact; if a script can check a rule, a script checks it.
+3. **Simple code**: KISS, DRY, YAGNI; composition over inheritance (`D-024`).
+4. **Locators**: role, then label, then text/placeholder, then the configured test-id attribute, then a stable unique id or `data-*` as a last resort; never XPath or CSS chains; each step below the first needs a one-line reason as a comment on the locator; `CORE_PRINCIPLES.md` owns the detail.
+5. **Playwright practices**: web-first assertions, no fixed waits, independent tests, auth through a setup project, no assertions in page objects.
+6. **It runs**: CI and Docker work and are verified; a new project is not done until a CI job runs it (`L-008`).
+
+## 13. Baseline (ready-made tests)
+
+### Target file
+
+- One small target file per app, produced by Stage 0 Intake (URL, login, key pages, which surfaces apply).
+- It is the single record of the intake answers; both the agent and the baseline read it.
+
+### What runs
+
+- The baseline reads the target file and runs smoke, accessibility (WCAG 2.1/2.2), visual, web performance, and API checks when an API spec exists.
+
+### Limits
+
+- It is a starting point, not full coverage; the agent pipeline builds on it.
+- It names no specific app (§2).
+
+## 14. How we know it is done
+
+### Layers
+
+Judged per layer, never averaged:
+
+1. Rulebook and enforcement.
+2. Baseline.
+3. Agentic pipeline.
+
+### Checklists
+
+- Each layer has a pass/fail checklist.
+- Every item traces to an INTENT item and is actually run on the owner's Mac.
+- No invented scores.
+- The checklists are written in the planning phase.
+- Stage confidence (§3, §4) is an agent's self-report that one stage met its Done criteria. It is not a layer score. A layer passes only on its measured checklist.
+
+### Bar
+
+- At least 80% of each layer's checklist passing.
