@@ -16,6 +16,7 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | `npm run test:api`            | Run API contract tests                                             |
 | `npm run test:visual`         | Run visual regression tests (Docker: `npm run test:visual:docker`) |
 | `npm run test:audit`          | Run Accessibility, Web Vitals, and SEO audits                      |
+| `npm run test:baseline`       | Run the baseline for the target named by `TARGET`                  |
 | `npm run guardrails:check`    | Run pure TypeScript rule checker on staged/modified files          |
 
 ---

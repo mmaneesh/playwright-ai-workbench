@@ -23,6 +23,11 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TARGET: ${{ matrix.config == 'api' && 'billpay' || 'saucedemo' }}
+      # Public demo values printed on the login page, not secrets.
+      SAUCEDEMO_USERNAME: standard_user
+      SAUCEDEMO_PASSWORD: secret_sauce
     strategy:
       fail-fast: false
       matrix:
@@ -96,10 +101,54 @@ jobs:
             test-results/
           retention-days: 14
 
+  baseline:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [saucedemo, todomvc, billpay]
+    env:
+      TARGET: ${{ matrix.target }}
+      SAUCEDEMO_USERNAME: standard_user
+      SAUCEDEMO_PASSWORD: secret_sauce
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      # The runner sets one worker and retries off.
+      - run: npm run test:baseline
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: baseline-evidence-${{ matrix.target }}
+          path: |
+            playwright-report/
+            test-results/
+      - name: Upload baseline screenshots (commit these to enable comparison)
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: baseline-snapshots-${{ matrix.target }}
+          path: tests/visual/snapshots/*/baseline/
+          if-no-files-found: ignore
+
   independence-check:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TARGET: saucedemo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

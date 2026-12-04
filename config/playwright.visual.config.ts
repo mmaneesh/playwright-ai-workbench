@@ -2,8 +2,13 @@ import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
 import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
 
+// The baseline uses Chromium only, at all three viewports.
+const engine = process.env.BASELINE_RUN ? { browserName: 'chromium' as const } : {};
+
 export default defineConfig({
   testDir: '../tests/visual',
+  // baseline-* specs run only through `npm run test:baseline`.
+  testIgnore: process.env.BASELINE_RUN ? [] : ['**/baseline-*.spec.ts'],
   outputDir: '../test-results/visual',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -36,12 +41,14 @@ export default defineConfig({
       name: 'tablet',
       use: {
         ...devices['iPad (gen 7)'],
+        ...engine,
       },
     },
     {
       name: 'mobile',
       use: {
         ...devices['iPhone 14'],
+        ...engine,
       },
     },
   ],

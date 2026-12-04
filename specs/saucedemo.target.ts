@@ -9,10 +9,26 @@ export default defineTarget({
     testIdAttribute: 'data-test',
     keyPages: [
       { path: '/', requiresLogin: false },
-      { path: '/inventory.html', requiresLogin: true },
-      { path: '/cart.html', requiresLogin: true },
-      { path: '/checkout-step-one.html', requiresLogin: true },
-      { path: '/checkout-step-two.html', requiresLogin: true },
+      {
+        path: '/inventory.html',
+        requiresLogin: true,
+        expectStatus: { status: 404, reason: 'static host: the page is rendered by the client' },
+      },
+      {
+        path: '/cart.html',
+        requiresLogin: true,
+        expectStatus: { status: 404, reason: 'static host: the page is rendered by the client' },
+      },
+      {
+        path: '/checkout-step-one.html',
+        requiresLogin: true,
+        expectStatus: { status: 404, reason: 'static host: the page is rendered by the client' },
+      },
+      {
+        path: '/checkout-step-two.html',
+        requiresLogin: true,
+        expectStatus: { status: 404, reason: 'static host: the page is rendered by the client' },
+      },
     ],
   },
   database: { access: false },

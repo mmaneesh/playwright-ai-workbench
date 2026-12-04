@@ -9,12 +9,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "npm run test:ui && npm run test:api && npm run test:audit",
+    "test": "tsx scripts/require-full-target.ts && npm run test:ui && npm run test:api && npm run test:audit",
     "test:ui": "playwright test --config=config/playwright.ui.config.ts",
     "test:api": "playwright test --config=config/playwright.api.config.ts",
     "test:visual": "playwright test --config=config/playwright.visual.config.ts",
     "test:visual:docker": "docker compose run --rm visual-tests",
     "test:audit": "playwright test --config=config/playwright.audit.config.ts",
+    "test:baseline": "tsx scripts/baseline.ts",
     "guardrails:check": "tsx scripts/guardrails/check-rules.ts",
     "guardrails:eval": "tsx scripts/guardrails/check-rules.eval.ts",
     "eval:explorer": "tsx scripts/evals/explorer.eval.ts",

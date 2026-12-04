@@ -1,3 +1,4 @@
+import { splitKnown } from '../../helpers/baseline.helper';
 import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins, originsOf } from '../targets/sync-origins';
@@ -109,6 +110,69 @@ expectThrow(
   'an unconfirmed origin is refused',
   () => originsOf([web]),
   /web-one has no originConfirmedOn/
+);
+
+reject(
+  'an expected status without a reason is rejected',
+  {
+    ui: {
+      ...web.ui,
+      keyPages: [{ path: '/', requiresLogin: false, expectStatus: { status: 404 } }],
+    },
+  },
+  /expectStatus\.reason: Required/
+);
+reject(
+  'a known defect without a reason is rejected',
+  { knownDefects: [{ check: 'accessibility', rule: 'label', recordedOn: '2026-01-01' }] },
+  /knownDefects\.0\.reason: Required/
+);
+reject(
+  'a known defect for a check that cannot use it is rejected',
+  { knownDefects: [{ check: 'smoke', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
+  /knownDefects\.0\.check/
+);
+
+const known = [
+  {
+    check: 'accessibility' as const,
+    rule: 'label',
+    nodes: 1,
+    reason: 'r',
+    recordedOn: '2026-01-01',
+  },
+];
+const finding = (rule: string) => ({ page: '/', rule, impact: 'serious', nodes: 1 });
+
+function expectSplit(
+  label: string,
+  rules: string[],
+  fresh: string,
+  stale: string,
+  changed = '',
+  nodes = 1
+): void {
+  const result = splitKnown(
+    rules.map((rule) => ({ ...finding(rule), nodes })),
+    known
+  );
+  const actual = [result.fresh, result.stale, result.changed ?? []]
+    .map((list) => list.map((item) => item.rule))
+    .join('|');
+  if (actual === `${fresh}|${stale}|${changed}`) return console.log(`  PASS: ${label}`);
+  failures++;
+  console.error(`  FAIL: ${label} - got ${actual}`);
+}
+
+expectSplit('a listed defect is not new', ['label'], '', '');
+expectSplit('a new violation is reported', ['label', 'color-contrast'], 'color-contrast', '');
+expectSplit('an entry whose defect is gone is stale', [], '', 'label');
+
+expectSplit('a different node count is reported', ['label'], '', '', 'label', 2);
+reject(
+  'a known defect without a node count is rejected',
+  { knownDefects: [{ check: 'accessibility', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
+  /knownDefects\.0\.nodes: Required/
 );
 
 function expectFound(label: string, content: string, count: number): void {
