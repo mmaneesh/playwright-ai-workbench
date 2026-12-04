@@ -35,6 +35,13 @@ target, collect (ask the user for whatever isn't already stated or documented):
 - The auth method, and the names of the environment variables that hold
   credentials - never the values.
 - Constraints: shared or production data, rate limits, environment type.
+- What the baseline needs, each only if it applies: `expectStatus` with its reason
+  for a key page that renders under a non-success status; `auth.labels` when the
+  login controls are not named Username, Password and Login; `api.contractTests`
+  for the path of contract tests already written for this API.
+- Leave `knownDefects` empty at Intake: an entry (rule, affected elements in
+  `selectors`, reason, date) is the owner's decision after a baseline run, never the
+  agent's.
 - Scope for this pass: what is included and what is excluded.
 
 Then, in order:

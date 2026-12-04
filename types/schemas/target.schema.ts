@@ -19,11 +19,44 @@ const uiSchema = z
   .object({
     baseUrl,
     testIdAttribute: text.optional(),
-    keyPages: z.array(z.object({ path: urlPath, requiresLogin: z.boolean() }).strict()).min(1),
+    keyPages: z
+      .array(
+        z
+          .object({
+            path: urlPath,
+            requiresLogin: z.boolean(),
+            // For a page that renders while the server answers with another status.
+            expectStatus: z
+              .object({ status: z.number().int().min(100).max(599), reason: text })
+              .strict()
+              .optional(),
+          })
+          .strict()
+      )
+      .min(1),
   })
   .strict();
 
-const apiSchema = z.object({ baseUrl, healthPath: urlPath.optional() }).strict();
+const apiSchema = z
+  .object({
+    baseUrl,
+    healthPath: urlPath.optional(),
+    // Where the contract tests written for this API live.
+    contractTests: text.optional(),
+  })
+  .strict();
+
+// A known defect the baseline reports without failing; it fails once the defect is gone.
+const knownDefectSchema = z
+  .object({
+    check: z.literal('accessibility'),
+    rule: text,
+    // The affected elements, whichever axe bucket reports them; any other set fails.
+    selectors: z.array(text).min(1),
+    reason: text,
+    recordedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  })
+  .strict();
 
 const databaseSchema = z.discriminatedUnion('access', [
   z.object({ access: z.literal(false) }).strict(),
@@ -38,6 +71,8 @@ const authSchema = z.discriminatedUnion('method', [
       loginPath: urlPath,
       usernameEnv: envName,
       passwordEnv: envName,
+      // Accessible names of the form's controls, when they differ from the defaults.
+      labels: z.object({ username: text, password: text, submit: text }).strict().optional(),
     })
     .strict(),
   z.object({ method: z.literal('apiKey'), header: text, keyEnv: envName }).strict(),
@@ -58,6 +93,7 @@ export const TargetSchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional(),
+    knownDefects: z.array(knownDefectSchema).optional(),
     unknowns: z.array(text),
   })
   .strict()

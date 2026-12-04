@@ -7,6 +7,7 @@ export default defineTarget({
   api: {
     baseUrl: 'https://billpay-api.gauravkhurana-practice-api.workers.dev',
     healthPath: '/health',
+    contractTests: 'tests/api',
   },
   database: { access: false },
   auth: { method: 'apiKey', header: 'X-API-Key', keyEnv: 'API_KEY' },

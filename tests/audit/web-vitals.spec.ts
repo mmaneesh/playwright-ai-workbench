@@ -1,4 +1,7 @@
 import { test, expect } from '@fixtures';
+import { baselineTarget, openKeyPage } from '@helpers/baseline.helper';
+
+const target = await baselineTarget();
 
 /**
  * ============================================================================
@@ -35,97 +38,133 @@ import { test, expect } from '@fixtures';
  */
 
 test.describe('Universal Core Web Vitals Audit', { tag: '@audit' }, () => {
-  test('landing page satisfies Core Web Vitals performance budgets', async ({ page }) => {
-    await test.step('Navigate to target application root and await network idle', async () => {
-      await page.goto('/', { waitUntil: 'load' });
-    });
+  test(
+    'key pages satisfy Core Web Vitals performance budgets',
+    { tag: '@baseline' },
+    async ({ page }) => {
+      test.setTimeout(target.ui.keyPages.length * 15_000);
 
-    await test.step('Collect browser Performance Timeline metrics', async () => {
-      // Collect buffered FCP, LCP and CLS entries via PerformanceObserver. All three
-      // can land after 'load' (confirmed in headless Chromium against the live target),
-      // so give them the same settle window instead of reading synchronously.
-      const webVitals = await page.evaluate(async () => {
-        let fcpValue = Number.POSITIVE_INFINITY;
-        let lcpValue = Number.POSITIVE_INFINITY;
-        let clsValue = 0;
+      for (const keyPage of target.ui.keyPages) {
+        await test.step(`Measure ${keyPage.path}`, async () => {
+          await openKeyPage(page, target, keyPage);
+          const webVitals = await page.evaluate(async () => {
+            let fcpValue = Number.POSITIVE_INFINITY;
+            let lcpValue = Number.POSITIVE_INFINITY;
+            let clsValue = Number.POSITIVE_INFINITY;
 
-        try {
-          const fcpPromise = new Promise<number>((resolve) => {
-            let fcp = Number.POSITIVE_INFINITY;
-            const observer = new PerformanceObserver((entryList) => {
-              const entry = entryList.getEntriesByName('first-contentful-paint')[0];
-              if (entry) fcp = entry.startTime;
-            });
-            observer.observe({ type: 'paint', buffered: true });
+            try {
+              const fcpPromise = new Promise<number>((resolve) => {
+                let fcp = Number.POSITIVE_INFINITY;
+                const observer = new PerformanceObserver((entryList) => {
+                  const entry = entryList.getEntriesByName('first-contentful-paint')[0];
+                  if (entry) fcp = entry.startTime;
+                });
+                observer.observe({ type: 'paint', buffered: true });
 
-            setTimeout(() => {
-              observer.disconnect();
-              resolve(Math.round(fcp));
-            }, 2000);
-          });
+                setTimeout(() => {
+                  observer.disconnect();
+                  resolve(Math.round(fcp));
+                }, 2000);
+              });
 
-          const lcpPromise = new Promise<number>((resolve) => {
-            let maxLcp = 0;
-            const observer = new PerformanceObserver((entryList) => {
-              for (const entry of entryList.getEntries()) {
-                maxLcp = Math.max(maxLcp, entry.startTime);
-              }
-            });
-            observer.observe({ type: 'largest-contentful-paint', buffered: true });
+              const lcpPromise = new Promise<number>((resolve) => {
+                let maxLcp = 0;
+                const observer = new PerformanceObserver((entryList) => {
+                  for (const entry of entryList.getEntries()) {
+                    maxLcp = Math.max(maxLcp, entry.startTime);
+                  }
+                });
+                observer.observe({ type: 'largest-contentful-paint', buffered: true });
 
-            // LCP finalizes on user input or page hide; absent either, settle for a
-            // fixed window so later, larger paints are captured instead of the first frame.
-            setTimeout(() => {
-              observer.disconnect();
-              // No entry means LCP was not measured, which must fail the budget, not read as 0.
-              resolve(maxLcp > 0 ? Math.round(maxLcp) : Number.POSITIVE_INFINITY);
-            }, 2000);
-          });
+                // LCP finalizes on user input or page hide; absent either, settle for a
+                // fixed window so later, larger paints are captured instead of the first frame.
+                setTimeout(() => {
+                  observer.disconnect();
+                  // No entry means LCP was not measured, which must fail the budget, not read as 0.
+                  resolve(maxLcp > 0 ? Math.round(maxLcp) : Number.POSITIVE_INFINITY);
+                }, 2000);
+              });
 
-          const clsPromise = new Promise<number>((resolve) => {
-            let shiftScore = 0;
-            const observer = new PerformanceObserver((entryList) => {
-              for (const entry of entryList.getEntries()) {
-                // Ignore shifts that occurred shortly after user input
-                const shift = entry as PerformanceEntry & {
-                  hadRecentInput?: boolean;
-                  value?: number;
-                };
-                if (!shift.hadRecentInput && typeof shift.value === 'number') {
-                  shiftScore += shift.value;
+              const clsPromise = new Promise<number>((resolve) => {
+                const type = 'layout-shift';
+                // No support is "not measured", never 0.
+                if (!PerformanceObserver.supportedEntryTypes.includes(type)) {
+                  return resolve(Number.POSITIVE_INFINITY);
                 }
-              }
-            });
-            observer.observe({ type: 'layout-shift', buffered: true });
+                let shiftScore = 0;
+                let canaryAt = Number.POSITIVE_INFINITY;
+                let observerSawCanary = false;
+                const observer = new PerformanceObserver((entryList) => {
+                  for (const entry of entryList.getEntries()) {
+                    if (entry.startTime >= canaryAt) {
+                      observerSawCanary = true;
+                      continue;
+                    }
+                    // Ignore shifts that occurred shortly after user input
+                    const shift = entry as PerformanceEntry & {
+                      hadRecentInput?: boolean;
+                      value?: number;
+                    };
+                    if (!shift.hadRecentInput && typeof shift.value === 'number') {
+                      shiftScore += shift.value;
+                    }
+                  }
+                });
+                observer.observe({ type, buffered: true });
 
-            setTimeout(() => {
-              observer.disconnect();
-              resolve(Math.round(shiftScore * 1000) / 1000);
-            }, 2000);
+                // A real 0 and a dead observer look alike, so after the window, shift a box
+                // of our own: only an attached observer reports it. It is not scored.
+                setTimeout(() => {
+                  const canary = document.createElement('div');
+                  canary.textContent = 'cls canary';
+                  canary.style.cssText =
+                    'position:fixed;left:0;top:0;width:50vw;height:50vh;background:#000';
+                  document.body.appendChild(canary);
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(() => {
+                      canaryAt = performance.now();
+                      canary.style.top = '25vh';
+                    })
+                  );
+                  setTimeout(() => {
+                    observer.disconnect();
+                    canary.remove();
+                    resolve(
+                      observerSawCanary
+                        ? Math.round(shiftScore * 1000) / 1000
+                        : Number.POSITIVE_INFINITY
+                    );
+                  }, 500);
+                }, 2000);
+              });
+
+              fcpValue = await fcpPromise;
+              lcpValue = await lcpPromise;
+              clsValue = await clsPromise;
+            } catch {
+              // If browser does not support specific observer, fallback gracefully
+            }
+
+            return { fcp: fcpValue, lcp: lcpValue, cls: clsValue };
           });
 
-          fcpValue = await fcpPromise;
-          lcpValue = await lcpPromise;
-          clsValue = await clsPromise;
-        } catch {
-          // If browser does not support specific observer, fallback gracefully
-        }
-
-        return { fcp: fcpValue, lcp: lcpValue, cls: clsValue };
-      });
-
-      // Validate against acceptable budgets
-      expect(webVitals.fcp, 'First Contentful Paint (FCP) must be under 4000ms').toBeLessThan(4000);
-
-      expect(
-        webVitals.lcp,
-        'Largest Contentful Paint (LCP) must be measured and under 6000ms (Infinity = not measured)'
-      ).toBeLessThan(6000);
-
-      expect(
-        webVitals.cls,
-        'Cumulative Layout Shift (CLS) must stay within acceptable limits (<= 0.25)'
-      ).toBeLessThanOrEqual(0.25);
-    });
-  });
+          expect
+            .soft(webVitals.fcp, `${keyPage.path}: FCP must be under 4000ms`)
+            .toBeLessThan(4000);
+          expect
+            .soft(
+              webVitals.lcp,
+              `${keyPage.path}: LCP must be measured and under 6000ms (Infinity = not measured)`
+            )
+            .toBeLessThan(6000);
+          expect
+            .soft(
+              webVitals.cls,
+              `${keyPage.path}: CLS must be measured and <= 0.25 (Infinity = not measured)`
+            )
+            .toBeLessThanOrEqual(0.25);
+        });
+      }
+    }
+  );
 });

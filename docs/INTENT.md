@@ -166,6 +166,9 @@ self-reviewed against every guardrail relevant to the files touched.
 **Stop and ask when**: a test can't be made deterministic because of something
 real in the target or environment - report the flake pattern; never mask it
 with a retry or a sleep.
+**One exception** (`D-030`): a payment the app declined with `BANK_DECLINED` may
+be paid again, at most 3 attempts, each decline recorded, with the defect on file
+(`DEF-005`).
 
 ### Stage 5 - PR review (the verifier agent)
 

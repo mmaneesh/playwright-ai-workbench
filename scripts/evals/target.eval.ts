@@ -1,3 +1,5 @@
+import type { TestInfo } from '@playwright/test';
+import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
 import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins, originsOf } from '../targets/sync-origins';
@@ -110,6 +112,120 @@ expectThrow(
   () => originsOf([web]),
   /web-one has no originConfirmedOn/
 );
+
+reject(
+  'an expected status without a reason is rejected',
+  {
+    ui: {
+      ...web.ui,
+      keyPages: [{ path: '/', requiresLogin: false, expectStatus: { status: 404 } }],
+    },
+  },
+  /expectStatus\.reason: Required/
+);
+reject(
+  'a known defect without a reason is rejected',
+  { knownDefects: [{ check: 'accessibility', rule: 'label', recordedOn: '2026-01-01' }] },
+  /knownDefects\.0\.reason: Required/
+);
+reject(
+  'a known defect for a check that cannot use it is rejected',
+  { knownDefects: [{ check: 'smoke', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
+  /knownDefects\.0\.check/
+);
+
+const known = [
+  {
+    check: 'accessibility' as const,
+    rule: 'label',
+    selectors: ['#a', '.b'],
+    reason: 'r',
+    recordedOn: '2026-01-01',
+  },
+];
+const finding = (rule: string) => ({ page: '/', rule, impact: 'serious', nodes: 1 });
+
+function expectSplit(
+  label: string,
+  rules: string[],
+  seen: string[],
+  fresh: string,
+  stale: string,
+  changed = ''
+): void {
+  const result = splitKnown(
+    rules.map(finding),
+    seen.map((selector) => ({ rule: 'label', selector })),
+    known
+  );
+  const actual = [
+    result.fresh.map((item) => item.rule),
+    result.stale.map((item) => item.rule),
+    result.changed.map((item) => item.message),
+  ].join('|');
+  if (actual === `${fresh}|${stale}|${changed}`) return console.log(`  PASS: ${label}`);
+  failures++;
+  console.error(`  FAIL: ${label} - got ${actual}`);
+}
+
+const both = ['#a', '.b'];
+expectSplit('a listed defect is not new', ['label'], both, '', '');
+expectSplit('a new rule is reported', ['label', 'color-contrast'], both, 'color-contrast', '');
+expectSplit('an entry whose defect is gone is stale', [], [], '', 'label');
+expectSplit('listed selectors pass in whichever bucket reports them', [], both, '', '');
+expectSplit('a selector outside the set fails', [], [...both, '#new'], '', '', 'not listed: #new');
+expectSplit(
+  'a listed selector no longer reported fails',
+  [],
+  ['#a'],
+  '',
+  '',
+  'no longer found: .b'
+);
+reject(
+  'a known defect without selectors is rejected',
+  { knownDefects: [{ check: 'accessibility', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
+  /knownDefects\.0\.selectors: Required/
+);
+
+const axeRule = (id: string, ...selectors: string[]) => ({
+  id,
+  nodes: selectors.map((selector) => ({ target: [selector] })),
+});
+const listed = knownDefectNodes(
+  '/p',
+  {
+    violations: [axeRule('label', '#a'), axeRule('other', '#z')],
+    incomplete: [axeRule('label', '.b')],
+  },
+  known
+);
+const wanted = ['/p label [violations] #a', '/p label [incomplete] .b'];
+if (listed.map((node) => node.line).join() === wanted.join()) {
+  console.log('  PASS: known-defect nodes are listed with their axe bucket, and only those');
+} else {
+  failures++;
+  console.error(
+    `  FAIL: known-defect node listing - got ${listed.map((node) => node.line).join('; ')}`
+  );
+}
+
+async function expectReport(label: string, lines: string[], listed: typeof known, want: string) {
+  const attached: string[] = [];
+  const testInfo = {
+    attach: async (name: string, options: { body: string }) => {
+      attached.push(`${name}=${options.body}`);
+    },
+  };
+  await reportKnownNodes(testInfo as unknown as TestInfo, lines, listed);
+  if (attached.join() === want) return console.log(`  PASS: ${label}`);
+  failures++;
+  console.error(`  FAIL: ${label} - attached "${attached.join()}"`);
+}
+
+await expectReport('node lines are attached', ['a', 'b'], known, 'known-defect-nodes=a\nb');
+await expectReport('no nodes is stated', [], known, 'known-defect-nodes=none found');
+await expectReport('nothing is attached without known defects', ['a'], [], '');
 
 function expectFound(label: string, content: string, count: number): void {
   const found = hardcodedOrigins(content);

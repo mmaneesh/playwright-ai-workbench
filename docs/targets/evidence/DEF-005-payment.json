@@ -1,0 +1,41 @@
+{
+  "success": true,
+  "data": {
+    "id": "pay-fe5c19a2",
+    "billId": "bill-ee8afb43",
+    "userId": "user-2787bd17",
+    "billerName": "Automation Biller e6358c5f",
+    "billNickname": null,
+    "customerIdentifier": "9876543210",
+    "amount": {
+      "value": 499,
+      "currency": "INR"
+    },
+    "convenienceFee": 0,
+    "totalAmount": {
+      "value": 499,
+      "currency": "INR"
+    },
+    "paymentMethod": {
+      "id": "pm-upi-95d246",
+      "type": "upi",
+      "details": null
+    },
+    "status": "failed",
+    "transactionId": "TXN20261204HPTHUR",
+    "referenceNumber": "REF695553057250",
+    "billerReference": "BLR893B7BCB-5",
+    "failure": {
+      "reason": "Payment declined by bank",
+      "code": "BANK_DECLINED"
+    },
+    "processedAt": null,
+    "createdAt": "2026-12-04T19:38:23.590Z",
+    "updatedAt": "2026-12-04T19:38:23.590Z"
+  },
+  "meta": {
+    "requestId": "3d71acca-9b2a-44cc-addc-34bc813397af",
+    "timestamp": "2026-12-04T21:10:20.406Z",
+    "version": "v1"
+  }
+}

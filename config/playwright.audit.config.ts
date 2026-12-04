@@ -4,6 +4,8 @@ import { baseUrlFor } from '../helpers/target.helper';
 
 export default defineConfig({
   testDir: '../tests/audit',
+  // baseline-* specs run only through `npm run test:baseline`.
+  testIgnore: process.env.BASELINE_RUN ? [] : ['**/baseline-*.spec.ts'],
   outputDir: '../test-results/audit',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

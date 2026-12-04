@@ -14,3 +14,6 @@ playwright/.auth/
 *.tgz
 .playwright-mcp/
 .DS_Store
+# Baseline screenshots recorded off Linux are local only.
+tests/visual/snapshots/*/baseline/*/darwin/
+tests/visual/snapshots/*/baseline/*/win32/

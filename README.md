@@ -65,14 +65,20 @@ npm run env:config -- dev
 # 4. Run the full quality gate (lint, format check, typecheck, guardrails, docs check)
 npm run check
 
-# 5. Run the suites
-npm run test:ui      # UI/E2E — Chromium, Firefox, WebKit
-npm run test:api     # API contract tests
-npm run test:audit   # Accessibility, SEO, Web Vitals
-npm run test:visual  # Visual regression (opt-in, needs approved baselines)
+# 5. Run the baseline for one target (smoke, accessibility, performance, first visit)
+TARGET=todomvc npm run test:baseline
+
+# 6. Run the suites; TARGET names a file in specs/ and has no default
+export SAUCEDEMO_USERNAME=standard_user SAUCEDEMO_PASSWORD=secret_sauce  # public demo values
+TARGET=saucedemo npm run test:ui      # UI/E2E — Chromium, Firefox, WebKit
+TARGET=billpay npm run test:api       # API contract tests
+TARGET=saucedemo npm run test:audit   # Accessibility, SEO, Web Vitals
+TARGET=saucedemo npm run test:visual  # Visual regression (opt-in, needs approved baselines)
 ```
 
-If you only run `npm run test`, it executes UI → API → Audit in sequence (visual is intentionally excluded — see [The four test suites](#the-four-test-suites)).
+The baseline ignores `UI_BASE_URL` / `API_BASE_URL`. Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`.
+
+`npm test` and `npm run test:ci` run UI, API and Audit with one `TARGET`, so they stop with a message unless that target has both a UI and an API; none of the example targets does. Run one suite at a time.
 
 To see the HTML report for the last UI run:
 
@@ -187,8 +193,8 @@ Remove-Item Env:UI_BASE_URL
 | `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                            |
 | `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                              |
 | `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                 |
-| `npm test`                    | `test:ui && test:api && test:audit` (visual is excluded by design — see below)                                                       |
-| `npm run test:ci`             | Same as `npm test`, but forces `CI=true` consistently across Windows/macOS/Linux via `cross-env`                                     |
+| `npm test`                    | All of UI, API and Audit; needs a `TARGET` with both a UI and an API                                                                 |
+| `npm run test:ci`             | Same as `npm test`, with `CI=true` set on every platform                                                                             |
 | `npm run report`              | Opens the last UI run's HTML report                                                                                                  |
 | `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                          |
 
@@ -247,9 +253,9 @@ The visual suite is intentionally still not wired into CI (baseline approval is 
 
 ```sh
 docker compose build
-docker compose run --rm tests              # UI + API + Audit
-docker compose run --rm tests npm run test:api   # one suite
-npm run test:visual:docker                 # the dedicated visual-tests service
+TARGET=saucedemo SAUCEDEMO_USERNAME=standard_user SAUCEDEMO_PASSWORD=secret_sauce docker compose run --rm tests npm run test:ui
+TARGET=billpay docker compose run --rm tests npm run test:api
+TARGET=saucedemo npm run test:visual:docker  # the dedicated visual-tests service
 ```
 
 The image pins `mcr.microsoft.com/playwright:v1.63.0-noble` — keep this tag and the `@playwright/test` devDependency version in lockstep when upgrading. Compose mounts `playwright-report/` and `test-results/` back into the repo so you can inspect them after the container exits. No application service is started — base URLs come from the target files unless `UI_BASE_URL`/`API_BASE_URL` are set, and must be reachable from the container. Do not bake private credentials or certificates into the image; use Compose environment variables or CI secrets instead.

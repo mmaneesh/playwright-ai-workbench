@@ -1,5 +1,16 @@
 import { test, expect } from '@fixtures';
 import AxeBuilder from '@axe-core/playwright';
+import {
+  baselineTarget,
+  knownDefectNodes,
+  openKeyPage,
+  reportKnownNodes,
+  splitKnown,
+  type Finding,
+  type KnownNode,
+} from '@helpers/baseline.helper';
+
+const target = await baselineTarget();
 
 /**
  * ============================================================================
@@ -120,36 +131,55 @@ import AxeBuilder from '@axe-core/playwright';
  */
 
 test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, () => {
-  test('landing page satisfies WCAG 2.1 AA accessibility standards', async ({ page }) => {
-    await test.step('Navigate to the target application root', async () => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-    });
-
-    await test.step('Execute comprehensive Axe-core scan for WCAG 2.1 AA rules', async () => {
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-
-      // Zero tolerance for critical/serious accessibility barriers across the application
-      const criticalOrSeriousViolations = results.violations.filter(
-        (v) => v.impact === 'critical' || v.impact === 'serious'
+  test(
+    'key pages satisfy WCAG 2.1 AA accessibility standards',
+    { tag: '@baseline' },
+    async ({ page }, testInfo) => {
+      test.setTimeout(target.ui.keyPages.length * 15_000);
+      const knownNodes: KnownNode[] = [];
+      const known = target.knownDefects ?? [];
+      const found: Finding[] = [];
+      console.log(
+        'Accessibility scope: WCAG 2.0/2.1 A and AA rules plus target-size (2.2); ' +
+          'critical and serious impact only.'
       );
 
-      const diagnosticReport = criticalOrSeriousViolations.map((v) => ({
-        id: v.id,
-        impact: v.impact,
-        description: v.description,
-        helpUrl: v.helpUrl,
-        affectedNodesCount: v.nodes.length,
-        targets: v.nodes.map((n) => n.target.join(' ')).slice(0, 5),
-      }));
+      for (const keyPage of target.ui.keyPages) {
+        await test.step(`Scan ${keyPage.path}`, async () => {
+          await openKeyPage(page, target, keyPage);
+          // options() first: withTags() adds to it, and the reverse order drops the tags.
+          const results = await new AxeBuilder({ page })
+            .options({ rules: { 'target-size': { enabled: true } } })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+            .analyze();
+          knownNodes.push(...knownDefectNodes(keyPage.path, results, known));
+          found.push(
+            ...results.violations
+              .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+              .map((v) => ({
+                page: keyPage.path,
+                rule: v.id,
+                impact: String(v.impact),
+                nodes: v.nodes.length,
+              }))
+          );
+        });
+      }
 
-      expect(
-        criticalOrSeriousViolations,
-        `Detected ${criticalOrSeriousViolations.length} critical/serious WCAG violations:\n${JSON.stringify(diagnosticReport, null, 2)}`
-      ).toEqual([]);
-    });
-  });
+      for (const defect of known) {
+        console.log(`Known, not failing: ${defect.rule} (${defect.reason}; ${defect.recordedOn})`);
+      }
+      await reportKnownNodes(
+        testInfo,
+        knownNodes.map((node) => node.line),
+        known
+      );
+      const { fresh, stale, changed } = splitKnown(found, knownNodes, known);
+      expect.soft(fresh, 'new critical or serious violations').toEqual([]);
+      expect.soft(changed, 'knownDefects selectors that no longer match').toEqual([]);
+      expect(stale, 'knownDefects entries no longer found: remove them').toEqual([]);
+    }
+  );
 
   test('form inputs and interactive controls provide accessible names and labels (WCAG 1.3.1, 4.1.2)', async ({
     page,

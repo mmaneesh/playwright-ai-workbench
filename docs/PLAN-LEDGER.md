@@ -377,17 +377,18 @@ follow-up fixes have not been re-reviewed.
 
 ---
 
-## `docs/PLAN-V2.md` v2 Phase 2: locator discipline (partial, CI pending, uncommitted)
+## `docs/PLAN-V2.md` v2 Phase 2: locator discipline (merged in PR #11, not Done)
 
 Recorded 2026-12-04 on branch `v2-phase-2`. **Not "Done"** under `docs/INTENT.md` §3:
-CI has not run, and the Unknowns at the end of this entry are not none.
+CI passed on PR #11, `main` passed on its second attempt (see below), and the Unknowns at
+the end of this entry are not none.
 
 - [x] ~~L1-02: the guardrail eval rejects raw `#id`, CSS chain, class selector and page-object assertion, and accepts the known-good cases.~~ Known gaps are tracked for Phase 4a.
 - [x] ~~L1-08: Playwright lint rules over `tests/**/*.ts` with zero warnings; no complexity or file-size rule; no new dependency.~~
 - [x] ~~Locators follow §12.4: 19 changed (8 role, 4 text, 7 test id); the test-id attribute comes from the target file.~~
 - [x] ~~Each remaining fallback locator has its reason, including the three in the audit specs.~~
 - [x] ~~`SC-008` flake fixed: the spec waits for the first image before reading sources.~~
-- [ ] UI and visual suites green in CI: not run, nothing pushed.
+- [x] ~~UI and visual suites green in CI on PR #11.~~ `main` after the merge did not go green: see the CI result below.
 
 ### Evidence: runs on the final uncommitted code
 
@@ -460,3 +461,166 @@ Files added: none. Files removed: none. Protected files changed:
 - The API suite.
 - `auth.setup.ts` no longer waits for the page `load` event.
 - `testIdAttributeFor` has no eval case.
+
+### CI result, added after the entry above
+
+PR #11 (head `336e5e3`, merged as `8fec907`), `gh pr checks 11`:
+
+```text
+check  pass  23s
+independence-check  pass  49s
+test (api, api)  pass  34s
+test (audit, audit, audit-chrome, chromium)  pass  49s
+test (ui-chromium, ui, chromium, chromium)  pass  34s
+test (ui-chromium-authenticated, ui, chromium-authenticated, chromium)  pass  39s
+test (ui-firefox, ui, firefox, firefox)  pass  43s
+test (ui-firefox-authenticated, ui, firefox-authenticated, chromium firefox)  pass  59s
+test (ui-webkit, ui, webkit, webkit)  pass  53s
+test (ui-webkit-authenticated, ui, webkit-authenticated, chromium webkit)  pass  1m17s
+test (visual, visual, chromium webkit)  pass  59s
+```
+
+`main` after the merge, `gh run view 47410252141`:
+
+```text
+main 8fec907 completed failure
+success  check
+success  independence-check
+success  test (visual, visual, chromium webkit)
+success  test (ui-webkit-authenticated, ui, webkit-authenticated, chromium webkit)
+success  test (ui-firefox, ui, firefox, firefox)
+success  test (ui-chromium-authenticated, ui, chromium-authenticated, chromium)
+success  test (audit, audit, audit-chrome, chromium)
+success  test (ui-chromium, ui, chromium, chromium)
+failure  test (api, api)
+cancelled  test (ui-webkit, ui, webkit, webkit)
+success  test (ui-firefox-authenticated, ui, firefox-authenticated, chromium firefox)
+```
+
+- `api`: `billing-lifecycle.spec.ts` failed twice (first try and retry), `Expected: "paid"`, `Received: "pending"` after 10 s; 12 other tests passed.
+- `ui-webkit`: cancelled at the 15-minute job limit during `Install Playwright browser`; the suite did not run on `main`.
+- The merge commit and the PR head have the same tree (`fac6c54`), which passed both jobs on the PR. The cause of the pending bill status was not established.
+
+This closes "CI" and "Firefox" under Not checked. The other items stay open.
+
+`main` re-run of the two failed jobs, once, no retries added
+(`gh run view 47410252141`):
+
+```text
+main 8fec907 attempt 2 success
+success  test (api, api)
+success  test (ui-webkit, ui, webkit, webkit)
+success  check
+success  test (ui-chromium, ui, chromium, chromium)
+success  test (audit, audit, audit-chrome, chromium)
+success  test (ui-firefox, ui, firefox, firefox)
+success  independence-check
+success  test (ui-chromium-authenticated, ui, chromium-authenticated, chromium)
+success  test (visual, visual, chromium webkit)
+success  test (ui-firefox-authenticated, ui, firefox-authenticated, chromium firefox)
+success  test (ui-webkit-authenticated, ui, webkit-authenticated, chromium webkit)
+```
+
+---
+
+## `docs/PLAN-V2.md` v2 Phase 3: baseline (uncommitted, CI not run, not Done)
+
+Recorded 2026-12-04, local Mac, no Docker. Nothing below has run in CI.
+
+- [ ] L2-05, L2-06, L2-09, L2-10: shown locally on `saucedemo`, `todomvc` and `billpay`; CI pending.
+- [ ] **L2-07: partial.** Local record and compare proven on the Mac; Linux baselines are pending a commit of the CI artifact (`baseline-snapshots-<target>`) by the owner. Until then CI records them and compares nothing.
+- [ ] L2-11: the `baseline` CI job exists and has not run.
+
+### CLS default (a missing measurement fails)
+
+Old code, with the CLS observer removed (temporary edit):
+
+```text
+1 passed (2.6s)
+```
+
+Final code, same removal, then an unsupported entry type (temporary edits):
+
+```text
+Error: /: CLS must be measured and <= 0.25 (Infinity = not measured)
+```
+
+Code before the last review round, unedited, `todomvc` and `saucedemo` web vitals: `1 passed` each.
+
+### Credential variables named by the target file are read
+
+`SAUCEDEMO_PASSWORD` empty, then wrong:
+
+```text
+Error: Login needs SAUCEDEMO_PASSWORD to be set (named by the target file)
+Error: Login failed: the form at / was still showing after 30s. Check the values of SAUCEDEMO_USERNAME and SAUCEDEMO_PASSWORD, and auth.labels in the target file.
+```
+
+With the right values, `TARGET=saucedemo npm run test:baseline`:
+
+```text
+smoke, accessibility, performance: passed (playwright-report/audit)
+first-visit visual: passed (playwright-report/visual)
+API checks: not run: no api surface declared
+```
+
+### Runner and `npm test` rules (failing case, then final behavior)
+
+All API tests skipped (temporary edit), old runner, then new:
+
+```text
+api: passed (playwright-report/api)
+api: FAILED: no test passed (playwright-report/api)
+```
+
+Failing smoke with no baselines (temporary edit), old runner, then new:
+
+```text
+Recorded 15 baselines; nothing compared
+first-visit visual: not recorded: the checks above failed
+```
+
+TodoMVC `nodes` set to 5, then 4: `"message": "expected 5, found 4"`, then `1 passed`.
+
+`TARGET= npm test`:
+
+```text
+npm test needs TARGET to name a target with both a ui and an api surface; TARGET is not set.
+Available: billpay (api), saucedemo (ui), todomvc (ui).
+Run one suite at a time instead, for example TARGET=<name> npm run test:ui
+```
+
+### Fresh-clone quickstart (clone plus the uncommitted changes)
+
+`npm ci`, `npx playwright install chromium` (browsers already cached on this Mac),
+`TARGET=todomvc npm run test:baseline`:
+
+```text
+baseline exit 0
+Known, not failing: color-contrast (DEF-004, see docs/targets/todomvc-defects.md; 2026-12-04)
+smoke, accessibility, performance: passed (playwright-report/audit)
+first-visit visual: passed (playwright-report/visual)
+Recorded 3 baselines; nothing compared
+API checks: not run: no api surface declared
+```
+
+### Size report (`docs/PLAN-V2.md` §6)
+
+| Measure                   | Before | After |
+| :------------------------ | :----- | :---- |
+| Non-test TypeScript lines | 2,001  | 2,348 |
+| Tracked markdown files    | 29     | 30    |
+| README lines              | 410    | 416   |
+
+Files added: `scripts/baseline.ts`, `scripts/require-full-target.ts`,
+`helpers/baseline.helper.ts`, `helpers/login.helper.ts`,
+`tests/audit/baseline-smoke.spec.ts`, `tests/visual/baseline-first-visit.spec.ts`,
+`specs/todomvc.target.ts`, `docs/targets/todomvc-defects.md`. Files removed: none.
+
+### Unknowns
+
+- CI for this change, including the `baseline` job and its artifact layout.
+- Docker, the compose commands, and Linux baselines.
+- Firefox and Windows.
+- A real TodoMVC Intake: the explorer did not reach the app.
+- The last fixes (30 s sign-in, record text) have not been reviewed by the verifier.

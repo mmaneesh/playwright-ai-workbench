@@ -1,4 +1,5 @@
 import { test, expect } from '@fixtures';
+import { payBill } from '@helpers/payment.helper';
 import { BillerListResponseSchema } from '../../types/schemas/biller.schema';
 import { BillSingleResponseSchema } from '../../types/schemas/bill.schema';
 import {
@@ -9,7 +10,7 @@ import {
 test(
   'end-to-end response chaining: discover biller -> create bill -> verify payment method -> execute payment -> verify bill paid status',
   { tag: '@api' },
-  async ({ authedRequest, isolatedUser }) => {
+  async ({ authedRequest, isolatedUser }, testInfo) => {
     let billerId = '';
     let billId = '';
     let paymentId = '';
@@ -61,16 +62,14 @@ test(
     });
 
     await test.step('Execute payment for the newly created bill', async () => {
-      const response = await authedRequest.post('/v1/payments', {
-        data: {
-          billId,
-          amount: billAmount,
-          paymentMethodId,
-        },
-      });
+      // A declined payment is paid again, at most 3 attempts (DEF-005, payment.helper).
+      const { response, parsed } = await payBill(
+        authedRequest,
+        { billId, amount: billAmount, paymentMethodId },
+        testInfo
+      );
 
       expect([200, 201]).toContain(response.status());
-      const parsed = PaymentResponseSchema.parse(await response.json());
       expect(parsed.success).toBe(true);
       expect(parsed.data.billId).toBe(billId);
       paymentId = parsed.data.id;

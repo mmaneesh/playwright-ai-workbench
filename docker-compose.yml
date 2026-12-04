@@ -6,10 +6,15 @@ services:
     environment:
       UI_BASE_URL: ${UI_BASE_URL:-}
       API_BASE_URL: ${API_BASE_URL:-}
+      TARGET: ${TARGET:-}
+      SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
+      SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
       CI: 'true'
     volumes:
       - ./playwright-report:/workbench/playwright-report
       - ./test-results:/workbench/test-results
+    # One suite per run, with TARGET set: docker compose run --rm tests npm run test:api
+    command: ['npm', 'run', 'test:ui']
 
   visual-tests:
     build: .
@@ -20,6 +25,9 @@ services:
     shm_size: '1gb'
     environment:
       UI_BASE_URL: ${UI_BASE_URL:-}
+      TARGET: ${TARGET:-}
+      SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
+      SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
       CI: 'true'
     volumes:
       - ./tests/visual:/workbench/tests/visual
