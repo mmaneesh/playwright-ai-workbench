@@ -31,7 +31,10 @@ function run(label: string, config: string, args: string[]): boolean {
   const json = path.resolve('test-results', `baseline-${config}.json`);
   fs.rmSync(json, { force: true });
   const flags = ['--workers=1', '--retries=0', '--reporter=list,html,json'];
-  const { status } = spawnSync('npx', [...command, ...flags, ...args], {
+  const argv = [...command, ...flags, ...args];
+  // Printed so a CI log shows the flags the run actually had.
+  console.log(`$ npx ${argv.join(' ')}`);
+  const { status } = spawnSync('npx', argv, {
     stdio: 'inherit',
     env: {
       ...env,
