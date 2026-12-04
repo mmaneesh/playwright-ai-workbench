@@ -23,7 +23,7 @@ Logging rules are in section 1 of `docs/templates/DEFECT_LEDGER.template.md`.
 | :-------- | :--------------------------------------------------------------------------- | :------- | :---- | :---------------------------------- | :------- | :------- | :--------- |
 | `DEF-001` | Pressing Enter on checkout step one submits "Cancel" instead of "Continue"   | Medium   | UI    | Explainability, Comparable products | Stage 1  | Triaged  | none       |
 | `DEF-002` | `problem_user` sees the identical broken placeholder image for every product | Low      | UI    | Claims                              | `CH-001` | Accepted | none       |
-| `DEF-003` | `error_user` throws an uncaught exception while filling the checkout form    | Low      | UI    | Conformance to spec                 | `CH-001` | Accepted | none       |
+| `DEF-003` | `error_user` throws an uncaught exception while filling the checkout form    | Low      | UI    | Explainability                      | `CH-001` | Accepted | none       |
 
 ---
 

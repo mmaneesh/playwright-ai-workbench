@@ -4,8 +4,9 @@ Amended 2026-12-04 (v2: baseline, engineering principles, done rubric)
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
-happened to grow into. `docs/PLAN.md` is the concrete plan derived from this file;
-if the two ever disagree, this file wins and `docs/PLAN.md` is the thing that's wrong.
+happened to grow into. `docs/PLAN-V2.md` is the active
+plan derived from this file (`docs/PLAN.md` is the earlier, shipped one); if a
+plan and this file disagree, this file wins and the plan is wrong.
 
 **Standing rule, not a one-time reminder**: every new piece of work - a file, a
 decision, a feature - must trace back to a numbered item below. If it doesn't,
@@ -43,6 +44,8 @@ in this repo - and the agent does what a good QA engineer does:
 6. **Open a PR** for a human to review.
 
 The repo also ships a small ready-made baseline (see §13), so a first run gives real results before any agent work.
+
+The repository is open source under the MIT license.
 
 A human is in the loop throughout, but only at points where a real decision is
 being made - not at fixed checkpoints that exist regardless of whether there's
@@ -345,4 +348,5 @@ Judged per layer, never averaged:
 
 ### Bar
 
-- At least 80% of each layer's checklist passing.
+- Every must-pass item (marked MP in the active plan's checklists) passes.
+- At least 80% of each layer's remaining items pass.

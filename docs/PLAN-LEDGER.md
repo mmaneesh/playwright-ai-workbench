@@ -1,6 +1,6 @@
 # Agreed Scope and Verification Ledger
 
-Updated: 2026-11-14.
+Updated: 2026-12-04.
 
 This is the single place to check what's actually done versus pending -
 `docs/PLAN.md` records the agreed _plan_, this file tracks _progress against it_
@@ -100,6 +100,103 @@ in `docs/INTENT.md` §3/§5/§11 - this is the checklist, not the rationale.
       testing. Gated to be superseded the moment Stage 0 Intake confirms a
       target with real DB access, per `docs/INTENT.md` §8. Zero new test files,
       zero new target facts - `npm run check` passes.
+
+---
+
+## `docs/PLAN-V2.md` v2 Phase 0: foundations and early fixes (complete with unchecked items, not Done)
+
+Recorded 2026-12-04. Commits `9ba5013`, `694f566`, `07926f9`. **Not "Done"** under
+`docs/INTENT.md` §3: the verifier reported Confidence 8/10 with Unknowns that are
+not none (listed at the end of this entry).
+
+- [x] ~~L1-04: every stage's agent or skill has a Done and stop section~~ (new rule in `check-docs.ts`; limit tracked for Phase 4a).
+- [x] ~~L1-07: stale "workbook" wording removed from `CORE_PRINCIPLES.md`, D-008 and D-018; locator rows match §12.4.~~ `docs/LOG.md` line 9 still says it, outside this item.
+- [x] ~~L1-12: MIT `LICENSE`, package files and INTENT line.~~
+- [x] ~~L1-13: verifier review for trace, duplication and unneeded code.~~ Verifier: "pass, with notes" (the pass rule is stated in INTENT, D-027 and the plan; the "Lean" row overlaps "Complexity").
+- [x] ~~L2-08: a missing LCP measurement fails~~ (shown through the audit config; `test:baseline` arrives in Phase 3). This corrects the older entry below that says it was fixed 2026-11-10: for LCP it was not.
+- [x] ~~Early fixes: README `env:config` command, invented oracle on `DEF-003`, verifier Done section and Antigravity frontmatter, `pr-review` naming both copies.~~
+- [x] ~~Must-pass rule and v2 decisions logged (`D-027`, `D-028`).~~
+- [ ] L1-06: not part of this phase; moved to Phase 4b.
+
+### Evidence: clean run on the committed tree (`07926f9`)
+
+`npm run check` (result lines):
+
+```text
+exit 0
+All matched files use Prettier code style!
+All 11 guardrail eval cases passed.
+All 6 ground-truth checks passed.
+✅ All guardrail checks passed! Zero violations detected.
+✅ All documentation checks passed across 30 files.
+```
+
+`npx playwright test --config=config/playwright.audit.config.ts web-vitals --retries=0 --reporter=list`:
+
+```text
+✓  1 [audit-chrome] › tests/audit/web-vitals.spec.ts:38:3 › Universal Core Web Vitals Audit › landing page satisfies Core Web Vitals performance budgets @audit (2.7s)
+1 passed (3.1s)
+```
+
+License (`head -3 LICENSE`, then `grep` on `package.json`, `package-lock.json`, `docs/INTENT.md`):
+
+```text
+MIT License
+Copyright (c) 2026 Maneesh Maddala
+7:  "license": "MIT",
+      "license": "MIT",
+48:The repository is open source under the MIT license.
+```
+
+`grep -n -i workbook CORE_PRINCIPLES.md docs/LOG.md` (line cut short):
+
+```text
+docs/LOG.md:9:- **Scope**: framework-wide only. Decisions about one ap
+```
+
+### Evidence: failing cases, run before commit `9ba5013` with temporary edits
+
+LCP measurement removed, old code, then new code:
+
+```text
+1 passed (2.7s)
+
+Error: Largest Contentful Paint (LCP) must be measured and under 6000ms (Infinity = not measured)
+Expected: < 6000
+Received:   Infinity
+```
+
+Done/stop rule before the verifier had its section:
+
+```text
+❌ 1 documentation problem(s):
+  - .agents/agents/verifier.md: has no "## Done / stop conditions" section
+```
+
+README command as it was (`npm run env:config -- saucedemo`):
+
+```text
+code: 'ENOENT',
+path: 'env-config/saucedemo.env',
+```
+
+### Size report (`docs/PLAN-V2.md` §6)
+
+| Measure                   | Before | After                         |
+| :------------------------ | :----- | :---------------------------- |
+| Non-test TypeScript lines | 1,526  | 1,555 (+29, the checker rule) |
+| Tracked markdown files    | 29     | 30 (`docs/PLAN-V2.md`)        |
+| README lines              | 405    | 405                           |
+
+Files added: `LICENSE`, `docs/PLAN-V2.md`. Files removed: none.
+
+### Not checked
+
+- CI: nothing was pushed when this was written.
+- The UI, API, visual and other audit specs.
+- Antigravity: the verifier's tool names have not been run there.
+- Whether `Explainability` is the right oracle for `DEF-003`.
+- The verifier also did not check the contents of `env-config/*.env` or `.env`.
 
 ---
 
