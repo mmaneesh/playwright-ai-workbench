@@ -1,0 +1,32 @@
+import { defineTarget } from '../types/schemas/target.schema';
+
+export default defineTarget({
+  name: 'saucedemo',
+  aliases: ['saucedemo', 'sauce demo', 'swag labs'],
+  summary: 'Public demo storefront built as an automation practice target',
+  ui: {
+    baseUrl: 'https://www.saucedemo.com',
+    testIdAttribute: 'data-test',
+    keyPages: [
+      { path: '/', requiresLogin: false },
+      { path: '/inventory.html', requiresLogin: true },
+      { path: '/cart.html', requiresLogin: true },
+      { path: '/checkout-step-one.html', requiresLogin: true },
+      { path: '/checkout-step-two.html', requiresLogin: true },
+    ],
+  },
+  database: { access: false },
+  auth: {
+    method: 'form',
+    loginPath: '/',
+    usernameEnv: 'SAUCEDEMO_USERNAME',
+    passwordEnv: 'SAUCEDEMO_PASSWORD',
+  },
+  constraints: ['Shared public app: no changes beyond what "Reset App State" undoes'],
+  scope: {
+    included: ['Login', 'Inventory', 'Cart', 'Checkout', 'Seeded-defect accounts'],
+    excluded: ['API (none exists)', 'Database (no access)'],
+  },
+  originConfirmedOn: '2026-12-04',
+  unknowns: [],
+});

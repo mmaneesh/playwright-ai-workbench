@@ -40,6 +40,7 @@ where a real decision is being made.
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands, folder structure.
 - `docs/templates/README.md`: shared vocabulary (IDs, priority, SFDIPOT, the
   tours, the 11 oracles, test techniques, defect severity/status).
+- `specs/<target>.target.ts`: that target's Stage 0 Intake answers.
 - `specs/<target>.plan.md`: the one living file per target - Stages 0-3.
 - `docs/targets/<target>-defects.md`: that target's defect ledger.
 - `docs/LOG.md`: framework-wide decisions (`D-nnn`) and lessons (`L-nnn`).

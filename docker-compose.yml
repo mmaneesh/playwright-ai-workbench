@@ -4,8 +4,8 @@ services:
     init: true
     shm_size: '1gb'
     environment:
-      UI_BASE_URL: ${UI_BASE_URL:-https://www.saucedemo.com}
-      API_BASE_URL: ${API_BASE_URL:-https://billpay-api.gauravkhurana-practice-api.workers.dev}
+      UI_BASE_URL: ${UI_BASE_URL:-}
+      API_BASE_URL: ${API_BASE_URL:-}
       CI: 'true'
     volumes:
       - ./playwright-report:/workbench/playwright-report
@@ -19,7 +19,7 @@ services:
     init: true
     shm_size: '1gb'
     environment:
-      UI_BASE_URL: ${UI_BASE_URL:-https://www.saucedemo.com}
+      UI_BASE_URL: ${UI_BASE_URL:-}
       CI: 'true'
     volumes:
       - ./tests/visual:/workbench/tests/visual

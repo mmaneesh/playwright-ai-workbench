@@ -131,7 +131,7 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 - **Do, INTENT:** add the open-source (MIT) line and log the must-pass rule from §14 (both are INTENT amendments, so the owner approves the wording).
 - **Do, license:** add LICENSE (MIT, "2026 Maneesh Maddala"); change `package.json` license from ISC to MIT (it stays `private: true` until the owner decides to publish to npm).
-- **Do, known bugs (decision E):** fix the LCP check in `web-vitals.spec.ts` so it fails when LCP is not measured; fix the README quick-start command (use `npm run env:config -- dev`; the saucedemo env file does not exist until Phase 1); remove the invented oracle "Conformance to spec" from `saucedemo-defects.md`; give the verifier a Done section and Antigravity frontmatter; point `pr-review` at both agent copies.
+- **Do, known bugs (decision E):** fix the LCP check in `web-vitals.spec.ts` so it fails when LCP is not measured; fix the README quick-start command (use `npm run env:config -- dev`; there is no saucedemo env file); remove the invented oracle "Conformance to spec" from `saucedemo-defects.md`; give the verifier a Done section and Antigravity frontmatter; point `pr-review` at both agent copies.
 - **Do, wording cleanup:** one-time removal of stale "workbook" wording in `CORE_PRINCIPLES.md` and LOG D-008/D-018. No permanent word ban.
 - **Do, checks:** add a docs:check rule that every stage's agent or skill has a Done and stop section; add DRY, YAGNI and one-fact-one-place to the verifier's review table; record the size baseline; log the decisions in `docs/LOG.md`. This file is the active plan: add a one-line pointer to it at the top of `docs/PLAN.md` (the earlier plan, now shipped history) and in `docs/INTENT.md` line 7, with the wording approved by the owner.
 - **§7 files touched:** `CORE_PRINCIPLES.md`, `check-docs.ts`.
@@ -141,12 +141,12 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 ### v2 Phase 1: target file and Intake (INTENT §2, §13, Stage 0)
 
 - **Why first:** the test-id attribute and the origins both live in the target file, so locator work and the baseline need it to exist.
-- **Do:** define one small typed target file (Zod): URL, login method, key pages, surfaces, test-id attribute, constraints, scope. Environment variable names for credentials, never secret values. Write files for Sauce Demo and BillPay from their existing Intake text. It replaces `docs/targets/REGISTRY.md` (decision G) and the Stage 0 Intake block in `specs/TEMPLATE.md`.
+- **Do:** define one small typed target file (Zod): URL, login method, key pages, surfaces, test-id attribute, constraints, scope. Environment variable names for credentials, never secret values. Write files for Sauce Demo and BillPay from their existing Intake text. It replaces `REGISTRY.md` (decision G) and the Stage 0 Intake block in `specs/TEMPLATE.md`.
 - **Do, origins:** static client configs (`.mcp.json`, `.agents/mcp_config.json`, `.codex/config.toml`) cannot read TypeScript, so a small sync script writes the allowed origins from the target files and `docs:check` fails when they drift. The same script covers the fallback URLs in the four Playwright configs, `fixtures/api.fixture.ts` and `docker-compose.yml`.
 - **Do, Intake:** the explorer's Intake step writes the target file and confirms the origin with the owner before probing the live site.
 - **§7 files touched:** the four configs, `docker-compose.yml`, `check-docs.ts`.
 - **Adds:** the schema, two target files, the sync script. **Removes:** hardcoded origins, REGISTRY.md.
-- **Exit:** L2-01 to L2-04 and L3-01 pass.
+- **Exit:** L2-01 to L2-04 pass; L3-01 partial (agent did not ask for origin confirmation itself); completed in Phase 5.
 
 ### v2 Phase 2: locator discipline (INTENT §12.4, §12.5)
 
@@ -250,11 +250,26 @@ Every repo claim in both reviews was checked against the code before acting.
 
 Update this list in the same commit as the work. An item is removed only when its check has passed and the output is quoted in the ledger.
 
-| Item                                                                             | Found in         | Goes to             | Status |
-| -------------------------------------------------------------------------------- | ---------------- | ------------------- | ------ |
-| CLS defaults to 0 when not measured                                              | Phase 0 review   | Phase 3             | open   |
-| Done and stop rule must check each stage a skill covers                          | Phase 0 verifier | Phase 4a            | open   |
-| `AGENTS.md` still points to `docs/PLAN.md`                                       | Phase 0 review   | Phase 4a            | open   |
-| Merge the verifier "Lean" row with "Complexity" if they overlap                  | Phase 0 verifier | next small commit   | open   |
-| Clean this plan file before the repo goes public                                 | Phase 0 verifier | Phase 6             | open   |
-| Not checked in Phase 0: CI, other suites, Antigravity run, DEF-003 oracle choice | Phase 0 verifier | Phase 3 and Phase 5 | open   |
+| Item                                                                                                                                  | Found in           | Goes to                | Status                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ---------------------- | ----------------------------- |
+| CLS defaults to 0 when not measured                                                                                                   | Phase 0 review     | Phase 3                | open                          |
+| Done and stop rule must check each stage a skill covers                                                                               | Phase 0 verifier   | Phase 4a               | open                          |
+| `AGENTS.md` still points to `docs/PLAN.md`                                                                                            | Phase 0 review     | Phase 4a               | open                          |
+| Merge the verifier "Lean" row with "Complexity"                                                                                       | Phase 0 verifier   | Phase 1                | merged, awaiting ledger quote |
+| Clean this plan file before the repo goes public                                                                                      | Phase 0 verifier   | Phase 6                | open                          |
+| Not checked in Phase 0: Antigravity run, DEF-003 oracle choice                                                                        | Phase 0 verifier   | Phase 3 and Phase 5    | open                          |
+| Docker compose visual service not run with the empty URL default (no Docker on the Mac)                                               | Phase 1            | before Phase 1 closes  | open                          |
+| Antigravity explorer file tools not run                                                                                               | Phase 1            | Phase 5                | open                          |
+| URL overrides in `.env` and `env-config/*.env` silently take precedence over target files and `TARGET`; warn when an override is used | Phase 1 verifier   | Phase 3                | open                          |
+| Nothing reads the credential variables named in target files                                                                          | Phase 1            | Phase 3                | open                          |
+| Confirm the browser allowlist blocks an unlisted origin in a fresh session                                                            | Phase 1 Intake run | Phase 4b               | open                          |
+| `CORE_PRINCIPLES.md` commands table lacks `targets:sync` and `eval:targets` (file not named by Phase 1)                               | Phase 1            | Phase 4a               | open                          |
+| L3-01 partial: the explorer must ask for origin confirmation itself                                                                   | Phase 1            | Phase 5                | open                          |
+| Extend the target schema (DB-only, per-surface auth, Bearer or SSO, several accounts) when a target needs it                          | Phase 1 verifier   | when a target needs it | open                          |
+| Limit: the schema cannot catch secrets in free text, URL queries or upper-case values                                                 | Phase 1 verifier   | Phase 4a               | open                          |
+| `explore` skill still says "browser tools only"                                                                                       | Phase 1 verifier   | Phase 4a               | open                          |
+| `billpay.target.ts` repeats the DELETE fact from `api.fixture.ts`                                                                     | Phase 1 verifier   | BillPay draft review   | open                          |
+| No `specs/billpay.plan.md`: Intake confidence and live visit not recorded                                                             | Phase 1 verifier   | Phase 5                | open                          |
+| `TARGET` applies to every suite, so `TARGET=<ui-only> npm test` fails on API                                                          | Phase 1 verifier   | Phase 3                | open                          |
+| `README.md` lines 95 and 284 name `docs/PLAN.md` as the plan; point them at `docs/PLAN-V2.md`                                         | Phase 0 sync check | Phase 4a               | open                          |
+| `docs/LOG.md` line 9 still says "workbook"                                                                                            | Phase 0 sync check | Phase 4a               | open                          |

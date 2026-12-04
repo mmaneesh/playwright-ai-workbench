@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
+import { baseUrlFor } from '../helpers/target.helper';
 
 export default defineConfig({
   testDir: '../tests/visual',
@@ -11,7 +12,7 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{testFileDir}/{arg}{ext}',
   reporter: [['list'], ['html', { outputFolder: '../playwright-report/visual', open: 'never' }]],
   use: {
-    baseURL: process.env.UI_BASE_URL || 'https://www.saucedemo.com',
+    baseURL: await baseUrlFor('ui'),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

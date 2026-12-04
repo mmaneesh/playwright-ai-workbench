@@ -17,7 +17,7 @@ history, per `D-007`; they are not current state.
 
 ## Target Applications Registry
 
-Moved to [`docs/targets/REGISTRY.md`](targets/REGISTRY.md), which also doubles
+Moved to `REGISTRY.md`, which also doubles
 as the keyword list `npm run docs:check` greps the process layer against
 (`docs/INTENT.md` §2) - one file, one owner, mechanically checked.
 
@@ -46,12 +46,12 @@ in `docs/INTENT.md` §3/§5/§11 - this is the checklist, not the rationale.
 - [x] ~~`explorer` agent rewritten~~: Stage 0 (Intake) + Stage 1 (Explore), full checklist and 7 guardrails inline, no external 285-line template to read first.
 - [x] ~~`verifier` agent created~~ (closed the gap `D-004` named but never built): Stage 5, read-only tools only (no Edit/Write), the 12-area review table inline.
 - [x] ~~`scenarios`, `test-spec`, `pr-review` skills rewritten; `automation-design` and `evidence` retired into `test-spec`.~~
-- [x] ~~Mechanical agnosticism check added~~ (`check-docs.ts` + `docs/targets/REGISTRY.md`) - fails the build if any agent/skill names a specific target.
+- [x] ~~Mechanical agnosticism check added~~ (`check-docs.ts` + `REGISTRY.md`) - fails the build if any agent/skill names a specific target.
 - [x] ~~`AGENTS.md` rewritten lean.~~
 - [x] ~~`docs/LOG.md` pruned~~ of 5 entries (`D-001`, `D-005`, `D-006`, `D-011`, `D-020`, `L-004`) whose cause no longer exists.
 - [x] ~~6 retired phase templates deleted~~ (`01-EXPLORATION` through `06-PR-REVIEW`).
 - [x] ~~Confidence rubric added~~: `docs/templates/README.md` (the one definition), `docs/INTENT.md` §3/§4, all 4 agent/skill files report it.
-- [ ] **Open**: `.mcp.json`/`.agents/mcp_config.json`/`.codex/config.toml` still hardcode the Sauce Demo/BillPay origins in `--allowed-origins` - a real agnosticism gap (`docs/INTENT.md` §2). Stage 0 Intake now says to add a new target's origin there by hand; no mechanical check yet that this list matches `docs/targets/REGISTRY.md`. Folded into Phase 3 below.
+- [ ] **Open**: `.mcp.json`/`.agents/mcp_config.json`/`.codex/config.toml` still hardcode the Sauce Demo/BillPay origins in `--allowed-origins` - a real agnosticism gap (`docs/INTENT.md` §2). Stage 0 Intake now says to add a new target's origin there by hand; no mechanical check yet that this list matches `REGISTRY.md`. Folded into Phase 3 below.
 - [ ] **Open**: the confidence rubric itself is not mechanically enforced - nothing verifies a stage actually reported it, or that the gate (`Confidence >= 8` and `Unknowns: none`) was honestly met. Folded into Phase 3 below.
 
 ---
@@ -61,7 +61,7 @@ in `docs/INTENT.md` §3/§5/§11 - this is the checklist, not the rationale.
 - [x] ~~Guardrail-checker eval~~ (`scripts/guardrails/check-rules.eval.ts`, `npm run guardrails:eval`, wired into `npm run check`): 11 known-bad/known-good cases. Found and fixed a real bug while building it - the `NO_XPATH` pattern failed on a common XPath like `"//button[@id='submit']"` because its exclusion-based middle broke on an embedded quote of the other kind.
 - [x] ~~Explorer eval~~ (`scripts/evals/explorer.eval.ts`, `npm run eval:explorer`): asserts `specs/saucedemo.plan.md` still names `problem_user`'s broken image (`DEF-002`), `error_user`'s exception (`DEF-003`), `DEF-001`, and the two explicit not-covered accounts. **Honest scope**: this is a regression guard on recorded ground truth, not a live re-run of the explorer agent against Sauce Demo - a genuine live re-run would need a real LLM call and a browser, too costly/flaky to run on every `npm run check`. Verified it catches an injected regression (renamed a finding) before trusting it.
 - [x] ~~Mechanical check that a `specs/<target>.plan.md` contains a well-formed `## Confidence Log`~~ (`checkConfidenceBlocks()` in `check-docs.ts`): the three fields present, `Confidence` an integer 1-10, per entry. Verified it actually catches a broken entry (out-of-range score, missing field) before trusting it. `specs/saucedemo.plan.md` backfilled with real, honestly-scored entries for the work already done.
-- [x] ~~Mechanical check that `--allowed-origins` matches `docs/targets/REGISTRY.md`~~ (`checkAllowedOrigins()` in `check-docs.ts`): added an Origin column to the registry; every active target's origin must appear in all three MCP configs, and any origin in a config that isn't an active registry target is flagged as orphaned. Verified it catches an injected stale origin before trusting it. Closes the Phase 2 agnosticism gap above.
+- [x] ~~Mechanical check that `--allowed-origins` matches `REGISTRY.md`~~ (`checkAllowedOrigins()` in `check-docs.ts`): added an Origin column to the registry; every active target's origin must appear in all three MCP configs, and any origin in a config that isn't an active registry target is flagged as orphaned. Verified it catches an injected stale origin before trusting it. Closes the Phase 2 agnosticism gap above.
 - [ ] **Open, not done today**: framework self-tests for the docs checker (`check-docs.ts`) itself are not persisted as an automated eval, unlike the guardrail checker's. Each new check above (`checkConfidenceBlocks`, `checkAllowedOrigins`) was manually verified during this session to catch an injected failure and then restored - real evidence it works today, but not a standing regression test the way `check-rules.eval.ts` is. `check-docs.ts`'s functions read hardcoded relative paths directly rather than taking an injectable base directory, which would need a small refactor first to test cleanly - deferred rather than rushed.
 - [x] ~~Cleanup pass against `docs/INTENT.md`: README.md's entire "6-phase workflow" section, its project-structure listing, skills/agents table, and "Adapting this to your own application" guide all still described the retired process as current - rewritten to the Stage 0-5 pipeline. `CORE_PRINCIPLES.md`'s one stray "Phase 2" reference fixed to "Stage 2."~~ Swept the rest of the repo (CI workflow, `.mcp.json`/`.agents`/`.codex` configs, orphaned files, empty directories, TestDino leftovers) - nothing else found.
 
@@ -197,6 +197,148 @@ Files added: `LICENSE`, `docs/PLAN-V2.md`. Files removed: none.
 - Antigravity: the verifier's tool names have not been run there.
 - Whether `Explainability` is the right oracle for `DEF-003`.
 - The verifier also did not check the contents of `env-config/*.env` or `.env`.
+
+### CI result, added after the entry above
+
+PR #9, `gh pr checks 9`:
+
+```text
+check  pass  1m8s
+independence-check  pass  55s
+test (api, api)  pass  42s
+test (audit, audit, audit-chrome, chromium)  pass  42s
+test (ui-chromium, ui, chromium, chromium)  pass  1m14s
+test (ui-chromium-authenticated, ui, chromium-authenticated, chromium)  pass  37s
+test (ui-firefox, ui, firefox, firefox)  pass  35s
+test (ui-firefox-authenticated, ui, firefox-authenticated, chromium firefox)  pass  56s
+test (ui-webkit, ui, webkit, webkit)  pass  4m39s
+test (ui-webkit-authenticated, ui, webkit-authenticated, chromium webkit)  pass  5m44s
+test (visual, visual, chromium webkit)  pass  1m11s
+```
+
+`main` after the merge, `gh run view 47387856707`:
+
+```text
+main e3723a0 success
+success  check
+success  independence-check
+success  test (ui-firefox, ui, firefox, firefox)
+success  test (ui-webkit, ui, webkit, webkit)
+success  test (visual, visual, chromium webkit)
+success  test (ui-firefox-authenticated, ui, firefox-authenticated, chromium firefox)
+success  test (audit, audit, audit-chrome, chromium)
+success  test (ui-webkit-authenticated, ui, webkit-authenticated, chromium webkit)
+success  test (ui-chromium-authenticated, ui, chromium-authenticated, chromium)
+success  test (ui-chromium, ui, chromium, chromium)
+success  test (api, api)
+```
+
+This closes "CI" and "the UI, API, visual and other audit specs" under Not checked.
+Antigravity and the `DEF-003` oracle stay open.
+
+---
+
+## `docs/PLAN-V2.md` v2 Phase 1: target file and Intake (in progress, uncommitted)
+
+- [ ] **L3-01: partial.** The explorer wrote `specs/billpay.target.ts` and listed unknowns, but did not ask for origin confirmation itself; the owner's confirmation was relayed to it. Its confidence was 6. The scope and constraints are a draft.
+
+Before the Intake run, `playwright test --config=config/playwright.api.config.ts --list`:
+
+```text
+Error: No target file declares an api surface
+```
+
+After it, `npm run eval:targets` (one line):
+
+```text
+PASS: real target files are valid (billpay, saucedemo)
+```
+
+- [x] ~~L2-01: the schema rejects a malformed target file with a clear message.~~
+- [x] ~~L2-02: both targets have a schema-valid file.~~ BillPay content is an unconfirmed draft.
+- [x] ~~L2-03: no hardcoded origin in the named files; `docs:check` fails on drift.~~
+- [x] ~~L2-04: target files hold no secret values.~~ The schema guard is partial (see the tracker).
+
+Failing cases, each with a temporary edit that was then restored:
+
+```text
+L2-01  FAIL: real target files - specs/saucedemo.target.ts is not a valid target file - database: Required
+L2-02  FAIL: real target files - specs/billpay.target.ts is not a valid target file - api.healthPath: Invalid input: must start with "/"
+L2-03  .mcp.json: allows "https://billpay-api.gauravkhurana-practice-api.workers.dev;https://drift.example" but the target files say "https://billpay-api.gauravkhurana-practice-api.workers.dev;https://www.saucedemo.com"; run npm run targets:sync
+L2-03  config/playwright.ui.config.ts: hardcodes https://hard.example; origins belong in specs/<target>.target.ts
+L2-04  FAIL: real target files - specs/billpay.target.ts is not a valid target file - auth.keyEnv: must name an environment variable (UPPER_SNAKE), never a value
+```
+
+Passing (`npm run eval:targets`, then `npm run docs:check`):
+
+```text
+PASS: real target files are valid (billpay, saucedemo)
+All target eval cases passed.
+✅ All documentation checks passed across 29 files.
+```
+
+Follow-up fixes after the verifier run. New eval cases first, before the fix:
+
+```text
+FAIL: an unconfirmed origin is refused - was accepted
+FAIL: a protocol-relative origin is caught - found 0
+FAIL: a compose default without a scheme is caught - found 0
+```
+
+After the fix:
+
+```text
+PASS: an unconfirmed origin is refused
+PASS: a protocol-relative origin is caught
+PASS: a compose default without a scheme is caught
+PASS: comments and globs are not origins
+PASS: real target files are valid (billpay, saucedemo)
+All target eval cases passed.
+Error: billpay has no originConfirmedOn; confirm the origin before allowing it
+- config/playwright.ui.config.ts: hardcodes //x.example; origins belong in specs/<target>.target.ts
+```
+
+`npm run check` after the fixes (result lines):
+
+```text
+All matched files use Prettier code style!
+All 11 guardrail eval cases passed.
+All 6 ground-truth checks passed.
+All target eval cases passed.
+✅ All guardrail checks passed! Zero violations detected.
+✅ All documentation checks passed across 29 files.
+exit 0
+```
+
+### Suite results (re-run after the follow-up fixes, no `.env`, retries off)
+
+```text
+API: 13 passed (11.4s)
+UI chromium and chromium-authenticated: 10 passed (9.3s)
+Audit: 7 passed (4.0s)
+Visual: 11 failed, 4 passed (6.2s)
+```
+
+The 11 visual failures are not comparable here: 10 need a browser that is not
+installed, and desktop `SC-012` is a Mac render against a Docker baseline
+(`18625 pixels (ratio 0.03 of all image pixels) are different`; cause not
+established). CI decides.
+
+### Verifier
+
+"Changes requested", confidence 7/10: L2-01 pass, L2-02 pass on schema, L2-03
+pass for the named files, L2-04 pass for current files, L3-01 partial, L1-13
+pass with notes. Blocking: L3-01 and the missing evidence in this section. The
+follow-up fixes have not been re-reviewed.
+
+### Not checked
+
+- Docker: not installed, so compose services and the image build did not run.
+- CI on this change.
+- Firefox, WebKit, the tablet and mobile visual projects, `independence-check`.
+- Antigravity.
+- Whether the browser allowlist blocks an unlisted origin in a fresh session.
+- A fresh Intake run for L3-01.
 
 ---
 

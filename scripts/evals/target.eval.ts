@@ -1,0 +1,138 @@
+import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
+import type { Target } from '../../types/schemas/target.schema';
+import { hardcodedOrigins, originsOf } from '../targets/sync-origins';
+
+// Schema and resolver cases for the target files (docs/INTENT.md §13). The fixtures
+// are invented; the last case validates every real specs/*.target.ts.
+
+const web: Target = {
+  name: 'web-one',
+  aliases: ['web-one'],
+  summary: 'fixture',
+  ui: { baseUrl: 'https://one.example', keyPages: [{ path: '/', requiresLogin: false }] },
+  database: { access: false },
+  auth: { method: 'form', loginPath: '/', usernameEnv: 'APP_USER', passwordEnv: 'APP_PASSWORD' },
+  constraints: [],
+  scope: { included: ['login'], excluded: ['billing'] },
+  unknowns: [],
+};
+const otherWeb: Target = { ...web, name: 'web-two' };
+const service: Target = {
+  ...web,
+  name: 'service',
+  ui: undefined,
+  api: { baseUrl: 'https://api.example' },
+  auth: { method: 'none' },
+};
+
+let failures = 0;
+
+function expectThrow(label: string, run: () => unknown, message: RegExp): void {
+  try {
+    run();
+  } catch (error) {
+    const actual = error instanceof Error ? error.message : String(error);
+    if (message.test(actual)) return console.log(`  PASS: ${label}`);
+    failures++;
+    return console.error(`  FAIL: ${label} - wrong message: ${actual}`);
+  }
+  failures++;
+  console.error(`  FAIL: ${label} - was accepted`);
+}
+
+function expectName(label: string, run: () => Target, name: string): void {
+  try {
+    const actual = run().name;
+    if (actual === name) return console.log(`  PASS: ${label}`);
+    failures++;
+    console.error(`  FAIL: ${label} - picked ${actual}`);
+  } catch (error) {
+    failures++;
+    console.error(`  FAIL: ${label} - ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+function reject(label: string, change: object, message: RegExp): void {
+  expectThrow(label, () => parseTarget({ ...web, ...change }, 'fixture'), message);
+}
+
+console.log('Running target-file eval...');
+
+expectName('a valid file is accepted', () => parseTarget(web, 'fixture'), 'web-one');
+reject('a missing field is rejected', { scope: undefined }, /scope: Required/);
+reject('a file with no surface is rejected', { ui: undefined }, /at least one surface/);
+reject('an unknown key is rejected', { password: 'hunter2' }, /Unrecognized key.*password/);
+reject(
+  'a secret value where a variable name belongs is rejected',
+  { auth: { ...web.auth, passwordEnv: 'secret_value' } },
+  /passwordEnv: must name an environment variable/
+);
+reject(
+  'a secret key inside auth is rejected',
+  { auth: { ...web.auth, password: 'hunter2' } },
+  /Unrecognized key.*password/
+);
+reject(
+  'credentials embedded in a URL are rejected',
+  { ui: { ...web.ui, baseUrl: 'https://user:pass@one.example' } },
+  /must not embed credentials/
+);
+
+expectName('one match is picked', () => pickTarget([web, service], 'api'), 'service');
+expectThrow(
+  'two matches fail, listing them',
+  () => pickTarget([web, otherWeb], 'ui'),
+  /\(web-one, web-two\); set TARGET/
+);
+expectThrow(
+  'no match names the surface',
+  () => pickTarget([web], 'api'),
+  /declares an? api surface/
+);
+expectName(
+  'TARGET picks one of two',
+  () => pickTarget([web, otherWeb], 'ui', 'web-two'),
+  'web-two'
+);
+expectThrow(
+  'an unknown TARGET fails',
+  () => pickTarget([web], 'ui', 'nope'),
+  /TARGET=nope has no target file/
+);
+expectThrow(
+  'a TARGET without the surface fails',
+  () => pickTarget([web, service], 'api', 'web-one'),
+  /declares no api surface/
+);
+
+expectThrow(
+  'an unconfirmed origin is refused',
+  () => originsOf([web]),
+  /web-one has no originConfirmedOn/
+);
+
+function expectFound(label: string, content: string, count: number): void {
+  const found = hardcodedOrigins(content);
+  if (found.length === count) return console.log(`  PASS: ${label}`);
+  failures++;
+  console.error(`  FAIL: ${label} - found ${found.length}`);
+}
+
+expectFound('a protocol-relative origin is caught', "baseURL: '//one.example',", 1);
+expectFound('a compose default without a scheme is caught', 'X: ${X:-//one.example}', 1);
+expectFound('comments and globs are not origins', "//note\n// note\ntestMatch: '**/*.setup.ts'", 0);
+
+try {
+  const targets = await loadTargets();
+  if (targets.length === 0) throw new Error('no specs/*.target.ts files found');
+  console.log(`  PASS: real target files are valid (${targets.map((t) => t.name).join(', ')})`);
+} catch (error) {
+  failures++;
+  console.error(`  FAIL: real target files - ${error instanceof Error ? error.message : error}`);
+}
+
+if (failures > 0) {
+  console.error(`\n${failures} target eval case(s) failed.`);
+  process.exit(1);
+}
+console.log('\nAll target eval cases passed.');

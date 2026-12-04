@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { test as base, type APIRequestContext } from '@playwright/test';
+import { baseUrlFor } from '../helpers/target.helper';
 import { UserResponseSchema } from '../types/schemas/user.schema';
 import { PaymentMethodResponseSchema } from '../types/schemas/payment.schema';
 
@@ -16,9 +17,9 @@ type ApiFixtures = {
 export const test = base.extend<ApiFixtures>({
   authedRequest: async ({ playwright }, use) => {
     const context = await playwright.request.newContext({
-      baseURL:
-        process.env.API_BASE_URL || 'https://billpay-api.gauravkhurana-practice-api.workers.dev',
+      baseURL: await baseUrlFor('api'),
       extraHTTPHeaders: {
+        // Public demo value published by the practice API, not a secret.
         'X-API-Key': process.env.API_KEY || 'demo-api-key-123',
         Accept: 'application/json',
       },

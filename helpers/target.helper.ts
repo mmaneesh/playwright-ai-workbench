@@ -1,0 +1,68 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { TargetSchema, type Surface, type Target } from '../types/schemas/target.schema';
+
+// The one place that decides which target a suite runs against. It names no target:
+// TARGET selects one, otherwise exactly one target file must have the needed surface.
+
+const SPECS_DIR = fileURLToPath(new URL('../specs', import.meta.url));
+const ARTICLE: Record<Surface, string> = { ui: 'a ui', api: 'an api' };
+const URL_OVERRIDES: Record<Surface, string> = { ui: 'UI_BASE_URL', api: 'API_BASE_URL' };
+
+export function parseTarget(input: unknown, source: string): Target {
+  const result = TargetSchema.safeParse(input);
+  if (result.success) return result.data;
+  const issues = result.error.issues.map(
+    (issue) => `${issue.path.join('.') || '(file)'}: ${issue.message}`
+  );
+  throw new Error(`${source} is not a valid target file - ${issues.join('; ')}`);
+}
+
+export async function loadTargets(): Promise<Target[]> {
+  const files = fs.readdirSync(SPECS_DIR).filter((name) => name.endsWith('.target.ts'));
+  return Promise.all(
+    files.sort().map(async (name) => {
+      const module = (await import(pathToFileURL(path.join(SPECS_DIR, name)).href)) as {
+        default: unknown;
+      };
+      const target = parseTarget(module.default, `specs/${name}`);
+      if (`${target.name}.target.ts` !== name) {
+        throw new Error(`specs/${name} declares name "${target.name}"; the two must match`);
+      }
+      return target;
+    })
+  );
+}
+
+export function pickTarget(targets: Target[], surface: Surface, requested?: string): Target {
+  if (requested) {
+    const target = targets.find((candidate) => candidate.name === requested);
+    if (!target) {
+      const known = targets.map((candidate) => candidate.name).join(', ') || 'none';
+      throw new Error(`TARGET=${requested} has no target file (found: ${known})`);
+    }
+    if (!target[surface]) throw new Error(`TARGET=${requested} declares no ${surface} surface`);
+    return target;
+  }
+  const matches = targets.filter((candidate) => candidate[surface]);
+  if (matches.length === 0) throw new Error(`No target file declares ${ARTICLE[surface]} surface`);
+  if (matches.length > 1) {
+    const names = matches.map((candidate) => candidate.name).join(', ');
+    throw new Error(`Several targets declare ${ARTICLE[surface]} surface (${names}); set TARGET`);
+  }
+  return matches[0];
+}
+
+// An explicit UI_BASE_URL / API_BASE_URL still wins over the target file.
+export async function baseUrlFor(surface: Surface): Promise<string> {
+  const override = process.env[URL_OVERRIDES[surface]];
+  if (override) return override;
+  const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
+  const url = target[surface]!.baseUrl;
+  // Workers reload the config; say it once, from the main process.
+  if (process.env.TEST_WORKER_INDEX === undefined) {
+    console.log(`Target for ${surface}: ${target.name} (${url})`);
+  }
+  return url;
+}

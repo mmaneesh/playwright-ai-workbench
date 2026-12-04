@@ -1,7 +1,7 @@
 # <Target>: Test Plan
 
 Copy this file to `specs/<target>.plan.md` for a new target. One file per
-target - this is the single source of truth for Stages 0 through 3
+target - with the target file, the source of truth for Stages 0 through 3
 (`docs/INTENT.md` §1, §4). Delete this comment block once filled.
 
 Vocabulary (IDs, priority math, SFDIPOT, the tours, the 11 oracles, test
@@ -12,12 +12,7 @@ techniques, automation-decision scoring, defect severity/status) lives once in
 
 ## Stage 0 - Intake
 
-- **What is this**: <one line>
-- **Surfaces**: UI / API / DB - state which apply
-- **Database access**: yes, `<how>` / no
-- **Auth model**: <none / accounts / tokens - name what's available>
-- **Constraints**: <shared or production data, rate limits, environment type>
-- **Scope for this pass**: <everything / one feature or flow, and why>
+Recorded in `specs/<target>.target.ts`, not here.
 
 ## Context
 

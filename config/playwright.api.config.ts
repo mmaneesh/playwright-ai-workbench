@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { defineConfig } from '@playwright/test';
+import { baseUrlFor } from '../helpers/target.helper';
 
 export default defineConfig({
   testDir: '../tests/api',
@@ -11,8 +12,7 @@ export default defineConfig({
   timeout: 30_000,
   reporter: [['list'], ['html', { outputFolder: '../playwright-report/api', open: 'never' }]],
   use: {
-    baseURL:
-      process.env.API_BASE_URL || 'https://billpay-api.gauravkhurana-practice-api.workers.dev',
+    baseURL: await baseUrlFor('api'),
     trace: 'retain-on-failure',
   },
 });
