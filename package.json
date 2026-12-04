@@ -9,7 +9,6 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "tsx scripts/require-full-target.ts && npm run test:ui && npm run test:api && npm run test:audit",
     "test:ui": "playwright test --config=config/playwright.ui.config.ts",
     "test:api": "playwright test --config=config/playwright.api.config.ts",
     "test:visual": "playwright test --config=config/playwright.visual.config.ts",
@@ -33,7 +32,6 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix --max-warnings=0",
     "format": "prettier . --write",
-    "test:ci": "cross-env CI=true npm test",
     "env:config": "node -e \"require('fs').copyFileSync('env-config/'+process.argv[1]+'.env','.env')\""
   },
   "dependencies": {
@@ -45,7 +43,6 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.0.0",
-    "cross-env": "10.1.0",
     "eslint": "10.12.0",
     "eslint-plugin-playwright": "2.12.1",
     "husky": "9.1.7",

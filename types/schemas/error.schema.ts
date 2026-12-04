@@ -18,7 +18,3 @@ export const ErrorResponseSchema = z.object({
   success: z.literal(false),
   error: ErrorBodySchema,
 });
-
-export type ErrorDetail = z.infer<typeof ErrorDetailSchema>;
-export type ErrorBody = z.infer<typeof ErrorBodySchema>;
-export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;

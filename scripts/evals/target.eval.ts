@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import type { TestInfo } from '@playwright/test';
 import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
 import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
@@ -27,38 +29,17 @@ const service: Target = {
   auth: { method: 'none' },
 };
 
-let failures = 0;
-
 function expectThrow(label: string, run: () => unknown, message: RegExp): void {
-  try {
-    run();
-  } catch (error) {
-    const actual = error instanceof Error ? error.message : String(error);
-    if (message.test(actual)) return console.log(`  PASS: ${label}`);
-    failures++;
-    return console.error(`  FAIL: ${label} - wrong message: ${actual}`);
-  }
-  failures++;
-  console.error(`  FAIL: ${label} - was accepted`);
+  void test(label, () => assert.throws(run, message));
 }
 
 function expectName(label: string, run: () => Target, name: string): void {
-  try {
-    const actual = run().name;
-    if (actual === name) return console.log(`  PASS: ${label}`);
-    failures++;
-    console.error(`  FAIL: ${label} - picked ${actual}`);
-  } catch (error) {
-    failures++;
-    console.error(`  FAIL: ${label} - ${error instanceof Error ? error.message : String(error)}`);
-  }
+  void test(label, () => assert.equal(run().name, name));
 }
 
 function reject(label: string, change: object, message: RegExp): void {
   expectThrow(label, () => parseTarget({ ...web, ...change }, 'fixture'), message);
 }
-
-console.log('Running target-file eval...');
 
 expectName('a valid file is accepted', () => parseTarget(web, 'fixture'), 'web-one');
 reject('a missing field is rejected', { scope: undefined }, /scope: Required/);
@@ -153,19 +134,16 @@ function expectSplit(
   stale: string,
   changed = ''
 ): void {
-  const result = splitKnown(
-    rules.map(finding),
-    seen.map((selector) => ({ rule: 'label', selector })),
-    known
-  );
-  const actual = [
-    result.fresh.map((item) => item.rule),
-    result.stale.map((item) => item.rule),
-    result.changed.map((item) => item.message),
-  ].join('|');
-  if (actual === `${fresh}|${stale}|${changed}`) return console.log(`  PASS: ${label}`);
-  failures++;
-  console.error(`  FAIL: ${label} - got ${actual}`);
+  void test(label, () => {
+    const nodes = seen.map((selector) => ({ rule: 'label', selector }));
+    const result = splitKnown(rules.map(finding), nodes, known);
+    const actual = [
+      result.fresh.map((item) => item.rule),
+      result.stale.map((item) => item.rule),
+      result.changed.map((item) => item.message),
+    ].join('|');
+    assert.equal(actual, `${fresh}|${stale}|${changed}`);
+  });
 }
 
 const both = ['#a', '.b'];
@@ -192,63 +170,49 @@ const axeRule = (id: string, ...selectors: string[]) => ({
   id,
   nodes: selectors.map((selector) => ({ target: [selector] })),
 });
-const listed = knownDefectNodes(
-  '/p',
-  {
+void test('known-defect nodes are listed with their axe bucket, and only those', () => {
+  const results = {
     violations: [axeRule('label', '#a'), axeRule('other', '#z')],
     incomplete: [axeRule('label', '.b')],
-  },
-  known
-);
-const wanted = ['/p label [violations] #a', '/p label [incomplete] .b'];
-if (listed.map((node) => node.line).join() === wanted.join()) {
-  console.log('  PASS: known-defect nodes are listed with their axe bucket, and only those');
-} else {
-  failures++;
-  console.error(
-    `  FAIL: known-defect node listing - got ${listed.map((node) => node.line).join('; ')}`
-  );
-}
-
-async function expectReport(label: string, lines: string[], listed: typeof known, want: string) {
-  const attached: string[] = [];
-  const testInfo = {
-    attach: async (name: string, options: { body: string }) => {
-      attached.push(`${name}=${options.body}`);
-    },
   };
-  await reportKnownNodes(testInfo as unknown as TestInfo, lines, listed);
-  if (attached.join() === want) return console.log(`  PASS: ${label}`);
-  failures++;
-  console.error(`  FAIL: ${label} - attached "${attached.join()}"`);
+  assert.deepEqual(
+    knownDefectNodes('/p', results, known).map((node) => node.line),
+    ['/p label [violations] #a', '/p label [incomplete] .b']
+  );
+});
+
+function expectReport(label: string, lines: string[], listed: typeof known, want: string): void {
+  void test(label, async () => {
+    const attached: string[] = [];
+    const testInfo = {
+      attach: async (name: string, options: { body: string }) => {
+        attached.push(`${name}=${options.body}`);
+      },
+    };
+    await reportKnownNodes(testInfo as unknown as TestInfo, lines, listed);
+    assert.equal(attached.join(), want);
+  });
 }
 
-await expectReport('node lines are attached', ['a', 'b'], known, 'known-defect-nodes=a\nb');
-await expectReport('no nodes is stated', [], known, 'known-defect-nodes=none found');
-await expectReport('nothing is attached without known defects', ['a'], [], '');
+expectReport('node lines are attached', ['a', 'b'], known, 'known-defect-nodes=a\nb');
+expectReport('no nodes is stated', [], known, 'known-defect-nodes=none found');
+expectReport('nothing is attached without known defects', ['a'], [], '');
 
 function expectFound(label: string, content: string, count: number): void {
-  const found = hardcodedOrigins(content);
-  if (found.length === count) return console.log(`  PASS: ${label}`);
-  failures++;
-  console.error(`  FAIL: ${label} - found ${found.length}`);
+  void test(label, () => assert.equal(hardcodedOrigins(content).length, count));
 }
 
 expectFound('a protocol-relative origin is caught', "baseURL: '//one.example',", 1);
 expectFound('a compose default without a scheme is caught', 'X: ${X:-//one.example}', 1);
 expectFound('comments and globs are not origins', "//note\n// note\ntestMatch: '**/*.setup.ts'", 0);
 
-try {
-  const targets = await loadTargets();
-  if (targets.length === 0) throw new Error('no specs/*.target.ts files found');
-  console.log(`  PASS: real target files are valid (${targets.map((t) => t.name).join(', ')})`);
-} catch (error) {
-  failures++;
-  console.error(`  FAIL: real target files - ${error instanceof Error ? error.message : error}`);
-}
-
-if (failures > 0) {
-  console.error(`\n${failures} target eval case(s) failed.`);
-  process.exit(1);
-}
-console.log('\nAll target eval cases passed.');
+// A target file that fails to load must be reported as a failed case.
+const loaded = await loadTargets().then(
+  (targets) => ({ targets, error: undefined }),
+  (error: unknown) => ({ targets: [] as Target[], error })
+);
+const { targets } = loaded;
+void test(`real target files are valid (${targets.map((t) => t.name).join(', ')})`, () => {
+  assert.ifError(loaded.error);
+  assert.ok(targets.length > 0, 'no specs/*.target.ts files found');
+});

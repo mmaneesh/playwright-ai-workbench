@@ -78,8 +78,6 @@ TARGET=saucedemo npm run test:visual  # Visual regression (opt-in, needs approve
 
 The baseline ignores `UI_BASE_URL` / `API_BASE_URL`. Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`.
 
-`npm test` and `npm run test:ci` run UI, API and Audit with one `TARGET`, so they stop with a message unless that target has both a UI and an API; none of the example targets does. Run one suite at a time.
-
 To see the HTML report for the last UI run:
 
 ```sh
@@ -98,7 +96,7 @@ playwright-ai-workbench/
 ├── CLAUDE.md / GEMINI.md      # Thin client-specific stubs that point at AGENTS.md
 ├── CORE_PRINCIPLES.md         # The actual code rules: commands, standards, guardrails, naming, approvals
 ├── docs/INTENT.md                  # What this project is for and why - the final word if anything conflicts
-├── docs/PLAN.md                    # The concrete, phased build plan derived from docs/INTENT.md
+├── docs/PLAN-V2.md                 # The concrete, phased build plan derived from docs/INTENT.md
 ├── specs/                     # One living plan.md per target: intake, findings, scenarios, test cases
 ├── config/                    # One independent Playwright config per suite
 │   ├── playwright.ui.config.ts
@@ -193,8 +191,6 @@ Remove-Item Env:UI_BASE_URL
 | `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                            |
 | `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                              |
 | `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                 |
-| `npm test`                    | All of UI, API and Audit; needs a `TARGET` with both a UI and an API                                                                 |
-| `npm run test:ci`             | Same as `npm test`, with `CI=true` set on every platform                                                                             |
 | `npm run report`              | Opens the last UI run's HTML report                                                                                                  |
 | `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                          |
 
@@ -212,7 +208,7 @@ Pure `APIRequestContext`-based contract tests against the bill-pay demo API: hea
 
 ### Visual (`tests/visual/`, `config/playwright.visual.config.ts`)
 
-Snapshot regression, configured for **desktop (1280×720), tablet (iPad), and mobile (iPhone 14)** viewports, with `maxDiffPixelRatio: 0.02` / `threshold: 0.05` tolerances and animations disabled for determinism. **Opt-in and excluded from `npm test`** because baseline snapshots need a human-approved first run and are platform/font-rendering sensitive — run it explicitly, and prefer the Docker variant (`npm run test:visual:docker`) for reproducible baselines across machines. Currently: 5 scenarios (login, inventory, cart, checkout x2) across all 3 viewports, 15 screenshots total, baselines generated and verified via Docker (pinned to `linux/amd64` to match CI), and a dedicated `visual` leg in the CI matrix.
+Snapshot regression, configured for **desktop (1280×720), tablet (iPad), and mobile (iPhone 14)** viewports, with `maxDiffPixelRatio: 0.02` / `threshold: 0.05` tolerances and animations disabled for determinism. **Opt-in** because baseline snapshots need a human-approved first run and are platform/font-rendering sensitive — run it explicitly, and prefer the Docker variant (`npm run test:visual:docker`) for reproducible baselines across machines. Currently: 5 scenarios (login, inventory, cart, checkout x2) across all 3 viewports, 15 screenshots total, baselines generated and verified via Docker (pinned to `linux/amd64` to match CI), and a dedicated `visual` leg in the CI matrix.
 
 ### Audit (`tests/audit/`, `config/playwright.audit.config.ts`)
 
@@ -287,7 +283,7 @@ Supporting documents, each with exactly one owner so facts never need to be copi
 - **`specs/<target>.plan.md`** — the living plan for one target (Stages 0-3); **`docs/targets/<target>-defects.md`** — its defect ledger.
 - **`specs/<target>.target.ts`** — that target's Intake answers; its aliases keep the process layer agnostic and its origins feed the browser allowlist (`npm run docs:check` enforces both).
 - **`docs/LOG.md`** — a deliberately bounded (~30 active entries) log of framework-wide decisions (`D-nnn`) and lessons learned from mistakes (`L-nnn`); entries get promoted into a permanent rule or retired and deleted — this file is never allowed to become an unbounded archive.
-- **`docs/PLAN-LEDGER.md`** — progress against `docs/PLAN.md`, one checkbox per item, kept current in the same commit as the work.
+- **`docs/PLAN-LEDGER.md`** — progress against `docs/PLAN-V2.md`, a short summary per phase, kept current in the same commit as the work.
 
 **Hard rules that govern this process** (see `AGENTS.md`, `docs/INTENT.md` §3):
 

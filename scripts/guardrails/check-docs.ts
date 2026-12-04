@@ -88,7 +88,7 @@ function checkLog(): void {
 // Per docs/INTENT.md §4 and the rubric in docs/templates/README.md: every
 // "## Confidence Log" entry in a spec file must have all three fields,
 // Confidence an integer 1-10 - makes the confidence rubric mechanically
-// enforced instead of an instruction nothing verifies (docs/PLAN.md Phase 3).
+// enforced instead of an instruction nothing verifies.
 function checkConfidenceBlocks(): void {
   if (!fs.existsSync(SPECS_DIR)) return;
   for (const name of fs.readdirSync(SPECS_DIR)) {

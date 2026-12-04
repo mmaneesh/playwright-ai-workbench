@@ -169,12 +169,12 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 
 ## Not covered
 
-| Item                                      | Reason                                                                                                               | Revisit when                                                                |
-| :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| `performance_glitch_user` timing          | Confirmed slow (`CH-001`); a fixed threshold would be flaky across CI runners for a risk with no production exposure | A non-flaky way to assert it is found, or a real perf budget is applied     |
-| `visual_user` layout difference           | Confirmed (`CH-001`); needs a screenshot baseline, not a bounding-box heuristic                                      | The visual regression suite exists (`docs/PLAN.md` Phase 4)                 |
-| API, visual, audit suites for this target | No API exists; visual/audit intentionally out of scope for this pass                                                 | If this target is kept as a long-term suite rather than a portability proof |
-| Sort options beyond "Price (low to high)" | Low risk, redundant with `SC-007`'s technique                                                                        | If a sort-specific defect is ever reported                                  |
+| Item                                      | Reason                                                                                                               | Revisit when                                                                        |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- |
+| `performance_glitch_user` timing          | Confirmed slow (`CH-001`); a fixed threshold would be flaky across CI runners for a risk with no production exposure | A non-flaky way to assert it is found, or a real perf budget is applied             |
+| `visual_user` layout difference           | Confirmed (`CH-001`); needs a screenshot baseline, not a bounding-box heuristic                                      | The visual regression suite exists (Phase 4 of the shipped v1 plan, in git history) |
+| API, visual, audit suites for this target | No API exists; visual/audit intentionally out of scope for this pass                                                 | If this target is kept as a long-term suite rather than a portability proof         |
+| Sort options beyond "Price (low to high)" | Low risk, redundant with `SC-007`'s technique                                                                        | If a sort-specific defect is ever reported                                          |
 
 ## Confidence Log
 
@@ -206,7 +206,7 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 - Confidence: 9
 - Unknowns: none.
 - Rationale: `R-008` and `SC-011`-`SC-015` trace directly to the already-open
-  gap this stage was scoped to close (`docs/PLAN.md` Phase 4); baselines were
+  gap this stage was scoped to close (Phase 4 of the shipped v1 plan, in git history); baselines were
   generated and re-verified in Docker specifically to avoid the
   arm64-laptop-vs-amd64-CI rendering mismatch, not assumed safe. The one
   remaining unknown - whether the new CI matrix entry actually passes on a
