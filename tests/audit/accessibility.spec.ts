@@ -1,6 +1,13 @@
 import { test, expect } from '@fixtures';
 import AxeBuilder from '@axe-core/playwright';
-import { baselineTarget, openKeyPage, splitKnown, type Finding } from '@helpers/baseline.helper';
+import {
+  baselineTarget,
+  knownDefectNodes,
+  openKeyPage,
+  reportKnownNodes,
+  splitKnown,
+  type Finding,
+} from '@helpers/baseline.helper';
 
 const target = await baselineTarget();
 
@@ -126,8 +133,9 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
   test(
     'key pages satisfy WCAG 2.1 AA accessibility standards',
     { tag: '@baseline' },
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       test.setTimeout(target.ui.keyPages.length * 15_000);
+      const knownNodes: string[] = [];
       const known = target.knownDefects ?? [];
       const found: Finding[] = [];
       console.log(
@@ -143,6 +151,7 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
             .options({ rules: { 'target-size': { enabled: true } } })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
             .analyze();
+          knownNodes.push(...knownDefectNodes(keyPage.path, results, known));
           found.push(
             ...results.violations
               .filter((v) => v.impact === 'critical' || v.impact === 'serious')
@@ -159,6 +168,7 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
       for (const defect of known) {
         console.log(`Known, not failing: ${defect.rule} (${defect.reason}; ${defect.recordedOn})`);
       }
+      await reportKnownNodes(testInfo, knownNodes, known);
       const { fresh, stale, changed } = splitKnown(found, known);
       expect.soft(fresh, 'new critical or serious violations').toEqual([]);
       expect.soft(changed, 'knownDefects node counts that no longer match').toEqual([]);

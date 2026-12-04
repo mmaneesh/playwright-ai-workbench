@@ -1,4 +1,5 @@
-import { splitKnown } from '../../helpers/baseline.helper';
+import type { TestInfo } from '@playwright/test';
+import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
 import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins, originsOf } from '../targets/sync-origins';
@@ -174,6 +175,43 @@ reject(
   { knownDefects: [{ check: 'accessibility', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
   /knownDefects\.0\.nodes: Required/
 );
+
+const axeRule = (id: string, ...selectors: string[]) => ({
+  id,
+  nodes: selectors.map((selector) => ({ target: [selector] })),
+});
+const listed = knownDefectNodes(
+  '/p',
+  {
+    violations: [axeRule('label', '#a'), axeRule('other', '#z')],
+    incomplete: [axeRule('label', '.b')],
+  },
+  known
+);
+const wanted = ['/p label [violations] #a', '/p label [incomplete] .b'];
+if (listed.join() === wanted.join()) {
+  console.log('  PASS: known-defect nodes are listed with their axe bucket, and only those');
+} else {
+  failures++;
+  console.error(`  FAIL: known-defect node listing - got ${listed.join('; ')}`);
+}
+
+async function expectReport(label: string, lines: string[], listed: typeof known, want: string) {
+  const attached: string[] = [];
+  const testInfo = {
+    attach: async (name: string, options: { body: string }) => {
+      attached.push(`${name}=${options.body}`);
+    },
+  };
+  await reportKnownNodes(testInfo as unknown as TestInfo, lines, listed);
+  if (attached.join() === want) return console.log(`  PASS: ${label}`);
+  failures++;
+  console.error(`  FAIL: ${label} - attached "${attached.join()}"`);
+}
+
+await expectReport('node lines are attached', ['a', 'b'], known, 'known-defect-nodes=a\nb');
+await expectReport('no nodes is stated', [], known, 'known-defect-nodes=none found');
+await expectReport('nothing is attached without known defects', ['a'], [], '');
 
 function expectFound(label: string, content: string, count: number): void {
   const found = hardcodedOrigins(content);

@@ -1,4 +1,4 @@
-import type { Page, Response } from '@playwright/test';
+import type { Page, Response, TestInfo } from '@playwright/test';
 import type { Target } from '../types/schemas/target.schema';
 import { credentialsFromEnv, formAuth, signIn } from './login.helper';
 import { loadTargets, pickTarget } from './target.helper';
@@ -57,4 +57,34 @@ export function splitKnown(
       .filter((defect) => count(defect.rule) > 0 && count(defect.rule) !== defect.nodes)
       .map(({ rule, nodes }) => ({ rule, message: `expected ${nodes}, found ${count(rule)}` })),
   };
+}
+
+type AxeRule = { id: string; nodes: { target: unknown[] }[] };
+
+// Every element behind a listed rule, with the axe bucket it landed in. For reading
+// only: the pass or fail count still comes from violations.
+export function knownDefectNodes(
+  path: string,
+  results: { violations: AxeRule[]; incomplete: AxeRule[] },
+  known: KnownDefect[]
+): string[] {
+  return (['violations', 'incomplete'] as const).flatMap((bucket) =>
+    results[bucket]
+      .filter((rule) => known.some((defect) => defect.rule === rule.id))
+      .flatMap((rule) =>
+        rule.nodes.map((node) => `${path} ${rule.id} [${bucket}] ${node.target.join(' ')}`)
+      )
+  );
+}
+
+// Printed for the CI log and attached for the report; nothing when no defect is listed.
+export async function reportKnownNodes(
+  testInfo: TestInfo,
+  lines: string[],
+  known: KnownDefect[]
+): Promise<void> {
+  if (known.length === 0) return;
+  const body = lines.join('\n') || 'none found';
+  console.log(`Known-defect nodes:\n${body}`);
+  await testInfo.attach('known-defect-nodes', { body, contentType: 'text/plain' });
 }
