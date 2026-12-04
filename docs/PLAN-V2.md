@@ -257,6 +257,4 @@ Update this list in the same commit as the work. An item is removed only when it
 | `AGENTS.md` still points to `docs/PLAN.md`                                       | Phase 0 review   | Phase 4a            | open   |
 | Merge the verifier "Lean" row with "Complexity" if they overlap                  | Phase 0 verifier | next small commit   | open   |
 | Clean this plan file before the repo goes public                                 | Phase 0 verifier | Phase 6             | open   |
-| Log decisions A to G as one LOG entry (D-028)                                    | Phase 0 verifier | after Phase 0       | open   |
-| Phase 0 ledger entry with quoted output; state "complete with unchecked items"   | Phase 0 verifier | after Phase 0       | open   |
 | Not checked in Phase 0: CI, other suites, Antigravity run, DEF-003 oracle choice | Phase 0 verifier | Phase 3 and Phase 5 | open   |
