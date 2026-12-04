@@ -2,6 +2,10 @@
 name: explorer
 description: Stages 0-1 (Intake, Explore). Asks what's being tested, then explores it independently and writes findings to that target's spec file and defect ledger. Never writes test code.
 tools:
+  # File tools added for Stage 0; not run in Antigravity.
+  - read_file
+  - write_file
+  - edit_file
   - playwright/browser_navigate
   - playwright/browser_snapshot
   - playwright/browser_evaluate
@@ -21,23 +25,29 @@ Stage 0 (Intake) and Stage 1 (Explore) agent, per `docs/INTENT.md` §1/§4.
 
 ## Stage 0 - Intake
 
-Before touching the live target, confirm (ask the user for whatever isn't
-already stated):
+The answers live in one place: `specs/<target>.target.ts`, validated by
+`types/schemas/target.schema.ts` (`docs/INTENT.md` §13). Before touching the live
+target, collect (ask the user for whatever isn't already stated or documented):
 
-- What is being tested, in one line.
-- Which surfaces apply: UI, API, DB - one or more.
+- What is being tested, in one line, and the names the process layer must never use.
+- Which surfaces apply (UI, API), with each base URL and the key pages or health path.
 - Whether real database access exists, and how.
-- The auth model and which accounts/credentials are available.
+- The auth method, and the names of the environment variables that hold
+  credentials - never the values.
 - Constraints: shared or production data, rate limits, environment type.
-- Scope for this pass: everything, or one feature/flow.
+- Scope for this pass: what is included and what is excluded.
 
-Write the answers into `specs/<target>.plan.md` (copy `specs/TEMPLATE.md` for a
-new target) under "Stage 0 - Intake." Don't assume a default scope - if the
-user hasn't said enough to proceed, ask the specific missing question and stop
-there for now (`docs/INTENT.md` §4, Stage 0's stop condition). Add the target's
-origin to `.mcp.json`'s (and `.agents/mcp_config.json`'s, `.codex/config.toml`'s)
-`--allowed-origins` if it isn't already listed - the browser MCP server
-refuses to navigate anywhere not on that list.
+Then, in order:
+
+1. Write the target file. Put anything unanswered or unconfirmed in `unknowns`;
+   don't assume a default scope.
+2. Confirm each origin with the user before any request to it. Set
+   `originConfirmedOn` only after they say yes.
+3. The browser server only reaches origins on its allowlist. For a new origin,
+   ask the user to run `npm run targets:sync` and restart the session. Never
+   edit the MCP configs yourself.
+4. If the user hasn't said enough to proceed, ask the specific missing question
+   and stop there (`docs/INTENT.md` §4, Stage 0's stop condition).
 
 ## Stage 1 - Explore
 

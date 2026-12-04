@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
+import { baseUrlFor } from '../helpers/target.helper';
 
 export default defineConfig({
   testDir: '../tests/audit',
@@ -11,7 +12,7 @@ export default defineConfig({
   timeout: 30_000,
   reporter: [['list'], ['html', { outputFolder: '../playwright-report/audit', open: 'never' }]],
   use: {
-    baseURL: process.env.UI_BASE_URL || 'https://www.saucedemo.com',
+    baseURL: await baseUrlFor('ui'),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

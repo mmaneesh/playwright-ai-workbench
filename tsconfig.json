@@ -28,6 +28,7 @@
     "config/**/*.ts",
     "env-config/**/*.ts",
     "helpers/**/*.ts",
+    "specs/**/*.ts",
     "scripts/**/*.ts"
   ]
 }

@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadTargets } from '../../helpers/target.helper';
+import type { Target } from '../../types/schemas/target.schema';
+import { ALLOWED_ORIGINS, MCP_CONFIGS, hardcodedOrigins, originsOf } from '../targets/sync-origins';
 
 // Mechanical consistency checks for the process documents (templates, workbooks, log).
 // Judgement stays with the phase sign-off; this only checks what a script can see.
@@ -10,7 +13,6 @@ interface Problem {
 }
 
 const TEMPLATES_DIR = path.join('docs', 'templates');
-const TARGETS_DIR = path.join('docs', 'targets');
 const SPECS_DIR = 'specs';
 const LOG_FILE = path.join('docs', 'LOG.md');
 const LOG_ACTIVE_CAP = 30;
@@ -122,68 +124,49 @@ function checkConfidenceBlocks(): void {
   }
 }
 
-// Per docs/INTENT.md §2: a target's origin must be allowed before the browser MCP
-// server can navigate there, and a config that lingers with a removed
-// target's origin is itself a stale, orphaned entry nobody would notice.
-function checkAllowedOrigins(): void {
-  const registryPath = path.join(TARGETS_DIR, 'REGISTRY.md');
-  if (!fs.existsSync(registryPath)) return;
-
-  const activeOrigins = new Set<string>();
-  for (const line of read(registryPath).split('\n')) {
-    if (!line.startsWith('|') || line.startsWith('| :')) continue;
-    const cell = line.split('|')[3];
-    if (!cell || /archived/i.test(cell)) continue;
-    const match = /`(https?:\/\/[^`]+)`/.exec(cell);
-    if (match) activeOrigins.add(match[1]);
+// Per docs/INTENT.md §2: the browser MCP server's allowlist is exactly the origins of the
+// target files, so a new origin is allowed only by syncing and a removed one cannot linger.
+function checkAllowedOrigins(targets: Target[]): void {
+  let expected: string;
+  try {
+    expected = originsOf(targets);
+  } catch (error) {
+    report('specs', error instanceof Error ? error.message : String(error));
+    return;
   }
-  if (activeOrigins.size === 0) return;
-
-  const configs = [
-    { file: '.mcp.json', pattern: /--allowed-origins"\s*,\s*"([^"]+)"/ },
-    {
-      file: path.join('.agents', 'mcp_config.json'),
-      pattern: /--allowed-origins"\s*,\s*"([^"]+)"/,
-    },
-    { file: path.join('.codex', 'config.toml'), pattern: /--allowed-origins","([^"]+)"/ },
-  ];
-
-  for (const { file, pattern } of configs) {
+  for (const file of MCP_CONFIGS) {
     if (!fs.existsSync(file)) continue;
-    const match = pattern.exec(read(file));
-    if (!match) {
-      report(file, 'has no --allowed-origins list');
-      continue;
+    const configured = ALLOWED_ORIGINS.exec(read(file))?.[2];
+    if (configured === undefined) report(file, 'has no --allowed-origins list');
+    else if (configured !== expected) {
+      report(
+        file,
+        `allows "${configured}" but the target files say "${expected}"; run npm run targets:sync`
+      );
     }
-    const configuredOrigins = new Set(match[1].split(';'));
-    for (const origin of activeOrigins) {
-      if (!configuredOrigins.has(origin)) {
-        report(file, `missing active target origin ${origin} from docs/targets/REGISTRY.md`);
-      }
-    }
-    for (const origin of configuredOrigins) {
-      if (!activeOrigins.has(origin)) {
-        report(file, `allows ${origin}, which is not an active target in docs/targets/REGISTRY.md`);
-      }
+  }
+}
+
+// Per docs/INTENT.md §2: origins live in target files only, never in shared run config.
+function checkNoHardcodedOrigins(): void {
+  const files = [
+    ...listFiles('config'),
+    path.join('fixtures', 'api.fixture.ts'),
+    path.join('helpers', 'target.helper.ts'),
+    'docker-compose.yml',
+  ];
+  for (const file of files) {
+    for (const origin of hardcodedOrigins(read(file))) {
+      report(file, `hardcodes ${origin}; origins belong in specs/<target>.target.ts`);
     }
   }
 }
 
 // Per docs/INTENT.md §2: the process layer must never name a specific target. Checks
-// every name in docs/targets/REGISTRY.md against AGENTS.md, CORE_PRINCIPLES.md,
-// and every agent/skill file - replacing the one-off grep done by hand before.
-function checkProcessLayerAgnostic(): void {
-  const registryPath = path.join(TARGETS_DIR, 'REGISTRY.md');
-  if (!fs.existsSync(registryPath)) return;
-  // Only the table's "Names" column (2nd cell) holds names to check - the rest
-  // of the file is prose and may legitimately mention other backtick-quoted paths.
-  const names: string[] = [];
-  for (const line of read(registryPath).split('\n')) {
-    if (!line.startsWith('|') || line.startsWith('| :')) continue;
-    const cell = line.split('|')[2];
-    if (!cell) continue;
-    for (const match of cell.matchAll(/`([^`]+)`/g)) names.push(match[1].toLowerCase());
-  }
+// every target file's aliases against AGENTS.md, CORE_PRINCIPLES.md, and every
+// agent/skill file.
+function checkProcessLayerAgnostic(targets: Target[]): void {
+  const names = targets.flatMap((target) => target.aliases.map((alias) => alias.toLowerCase()));
   if (names.length === 0) return;
 
   const processFiles = [
@@ -381,37 +364,7 @@ function checkAgentsDigest(): void {
   }
 }
 
-// The three MCP configs must allow the same origins, and compose defaults must stay inside them.
-function checkMcpAllowlists(): void {
-  const configs = [
-    '.mcp.json',
-    path.join('.agents', 'mcp_config.json'),
-    path.join('.codex', 'config.toml'),
-  ];
-  const lists = new Map<string, string[]>();
-  for (const file of configs) {
-    if (!fs.existsSync(file)) continue;
-    const raw = /--allowed-origins"\s*,\s*"([^"]+)"/.exec(read(file))?.[1];
-    if (raw) lists.set(file, raw.split(';').sort());
-    else report(file, 'has no --allowed-origins list');
-  }
-  const reference = [...lists.entries()][0];
-  if (!reference) return;
-  for (const [file, origins] of lists) {
-    if (origins.join(';') !== reference[1].join(';')) {
-      report(file, `allowed origins differ from ${reference[0]}`);
-    }
-  }
-  if (fs.existsSync('docker-compose.yml')) {
-    for (const match of read('docker-compose.yml').matchAll(/:-(https?:\/\/[^}\s]+)\}/g)) {
-      if (!reference[1].includes(match[1])) {
-        report('docker-compose.yml', `default ${match[1]} is not an allowed MCP origin`);
-      }
-    }
-  }
-}
-
-function main(): void {
+async function main(): Promise<void> {
   console.log('🔍 Running Playwright AI Workbench Documentation Checker...');
   const files = collectMarkdown('.');
 
@@ -423,10 +376,11 @@ function main(): void {
   checkStageDoneSections();
   checkInstructionStubs();
   checkAgentsDigest();
-  checkMcpAllowlists();
-  checkProcessLayerAgnostic();
   checkConfidenceBlocks();
-  checkAllowedOrigins();
+  checkNoHardcodedOrigins();
+  const targets = await loadTargets();
+  checkProcessLayerAgnostic(targets);
+  checkAllowedOrigins(targets);
 
   if (problems.length === 0) {
     console.log(`✅ All documentation checks passed across ${files.length} files.`);
@@ -437,4 +391,4 @@ function main(): void {
   process.exit(1);
 }
 
-main();
+await main();

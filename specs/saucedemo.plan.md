@@ -6,22 +6,14 @@ in the move - see `docs/targets/saucedemo-defects.md` for the defect ledger.
 
 ## Stage 0 - Intake
 
-- **What is this**: Public demo e-commerce storefront ("Swag Labs") built by
-  Sauce Labs explicitly as an automation/QA practice target, with
-  intentionally seeded defects behind specific demo accounts.
-- **Surfaces**: UI only. No API exists for this target. The audit suite
-  (`tests/audit/`) already runs against it; the visual suite (`tests/visual/`)
-  now covers it too (`docs/PLAN.md` Phase 4, 2026-11-14) - this line previously
-  said neither was opened, which was stale.
-- **Database access**: no.
-- **Auth model**: 6 published demo accounts, password `secret_sauce` for all:
-  `standard_user` (happy path), `locked_out_user` (clean, accessible lockout
-  error), `problem_user`, `performance_glitch_user`, `error_user`,
-  `visual_user` (the last four are Sauce Labs' own seeded-defect accounts).
-- **Constraints**: shared public demo app - no destructive/mutating actions
-  beyond what the app itself resets via "Reset App State."
-- **Scope for this pass**: Login, inventory, cart, and the full checkout flow,
-  plus the four seeded-defect accounts (`CH-001`, executed 2026-11-14).
+Recorded in `specs/saucedemo.target.ts`.
+
+## Demo accounts
+
+Six published accounts, password `secret_sauce` for all: `standard_user` (happy
+path), `locked_out_user` (clean, accessible lockout error), `problem_user`,
+`performance_glitch_user`, `error_user`, `visual_user` (the last four are Sauce
+Labs' own seeded-defect accounts).
 
 ## Context
 
