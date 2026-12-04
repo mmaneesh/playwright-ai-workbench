@@ -66,3 +66,10 @@ export async function baseUrlFor(surface: Surface): Promise<string> {
   }
   return url;
 }
+
+// The test-id attribute is a fact about the app, so it comes from the target file even
+// when a URL override is set.
+export async function testIdAttributeFor(surface: 'ui'): Promise<string> {
+  const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
+  return target[surface]!.testIdAttribute ?? 'data-testid';
+}

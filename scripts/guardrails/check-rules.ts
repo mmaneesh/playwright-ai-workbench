@@ -40,6 +40,52 @@ const VIOLATION_RULES = [
   },
 ];
 
+// Matched over the whole file, so a locator() argument wrapped onto the next line is
+// still seen. Only string literals can be judged; a selector held in a variable is not.
+const LOCATOR_CALL = /\blocator\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
+const REASON = /^\/\/\s*locator-reason:\s*\S/;
+
+function isComment(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*');
+}
+
+// The reason sits directly above the locator line, or above the statement it belongs to.
+function hasReason(lines: string[], index: number): boolean {
+  let start = index;
+  while (start > 0 && lines[start].trim().startsWith('.')) start--;
+  return [index, start].some((at) => REASON.test(lines[at - 1]?.trim() ?? ''));
+}
+
+function selectorRules(selector: string): string[] {
+  if (/^(text|role|xpath)=/.test(selector)) return [];
+  // Attribute values, quoted text and template holes may hold any character.
+  const bare = selector
+    .replace(/^css=/, '')
+    .replace(/\$\{[^}]*\}/g, 'x')
+    .replace(/\[(?:"[^"]*"|'[^']*'|[^\]])*\]/g, '[]')
+    .replace(/"[^"]*"|'[^']*'/g, '');
+  // Pseudo-class arguments are judged for classes and ids, but not for combinators.
+  let outer = bare;
+  while (/\([^()]*\)/.test(outer)) outer = outer.replace(/\([^()]*\)/g, '');
+  const rules: string[] = [];
+  if (outer.split(',').some((part) => /[\s>+~]/.test(part.trim()))) rules.push('NO_CSS_CHAIN');
+  if (/\.[A-Za-z_-]/.test(bare)) rules.push('NO_CLASS_SELECTOR');
+  if (bare.includes('#')) rules.push('NO_RAW_ID_LOCATOR');
+  return rules;
+}
+
+function checkLocators(filePath: string, content: string): Violation[] {
+  const lines = content.split('\n');
+  return [...content.matchAll(LOCATOR_CALL)].flatMap((match) => {
+    const index = content.slice(0, match.index).split('\n').length - 1;
+    if (isComment(lines[index])) return [];
+    return selectorRules(match[2])
+      .filter((rule) => rule !== 'NO_RAW_ID_LOCATOR' || !hasReason(lines, index))
+      .map((rule) => ({ file: filePath, line: index + 1, rule, snippet: lines[index].trim() }));
+  });
+}
+
 export function checkContent(filePath: string, content: string): Violation[] {
   const violations: Violation[] = [];
   const lines = content.split('\n');
@@ -48,6 +94,15 @@ export function checkContent(filePath: string, content: string): Violation[] {
     const trimmed = line.trim();
     if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
       return;
+    }
+
+    if (/(^|[\\/])page-objects[\\/]/.test(filePath) && /\bexpect(\.\w+)?\(/.test(line)) {
+      violations.push({
+        file: filePath,
+        line: index + 1,
+        rule: 'NO_PAGE_OBJECT_ASSERTION',
+        snippet: trimmed,
+      });
     }
 
     for (const rule of VIOLATION_RULES) {
@@ -73,7 +128,7 @@ export function checkContent(filePath: string, content: string): Violation[] {
     }
   });
 
-  return violations;
+  return [...violations, ...checkLocators(filePath, content)];
 }
 
 function scanFile(filePath: string): Violation[] {

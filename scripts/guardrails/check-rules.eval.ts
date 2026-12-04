@@ -8,6 +8,7 @@ import { checkContent } from './check-rules';
 interface Case {
   name: string;
   code: string;
+  file?: string; // defaults to a spec path
   expectRule: string | null; // the one rule that must fire, or null if none should
 }
 
@@ -69,6 +70,98 @@ const cases: Case[] = [
     code: `await test.step('Log in as standard_user', async () => {});`,
     expectRule: null,
   },
+  {
+    name: 'raw #id locator is rejected',
+    code: "page.locator('#login-button');",
+    expectRule: 'NO_RAW_ID_LOCATOR',
+  },
+  {
+    name: 'raw #id with an empty reason is rejected',
+    code: "// locator-reason:\npage.locator('#login-button');",
+    expectRule: 'NO_RAW_ID_LOCATOR',
+  },
+  {
+    name: 'descendant CSS chain is rejected',
+    code: "page.locator('div.item img');",
+    expectRule: 'NO_CSS_CHAIN',
+  },
+  {
+    name: 'child CSS chain is rejected',
+    code: "page.locator('ul > li');",
+    expectRule: 'NO_CSS_CHAIN',
+  },
+  {
+    name: 'sibling CSS chain wrapped onto the next line is rejected',
+    code: "page.locator(\n  'label + input'\n);",
+    expectRule: 'NO_CSS_CHAIN',
+  },
+  {
+    name: 'single class selector is rejected',
+    code: "page.locator('.submit');",
+    expectRule: 'NO_CLASS_SELECTOR',
+  },
+  {
+    name: 'a reason does not exempt a class selector',
+    code: "// locator-reason: no role\npage.locator('.submit');",
+    expectRule: 'NO_CLASS_SELECTOR',
+  },
+  {
+    name: 'assertion inside a page object is rejected',
+    code: `await expect(this.title).toBeVisible();`,
+    file: 'page-objects/pages/eval.page.ts',
+    expectRule: 'NO_PAGE_OBJECT_ASSERTION',
+  },
+  {
+    name: 'assertion inside a spec is allowed',
+    code: `await expect(title).toBeVisible();`,
+    expectRule: null,
+  },
+  {
+    name: 'raw #id with a reason is allowed',
+    code: "// locator-reason: no role or label\npage.locator('#login-button');",
+    expectRule: null,
+  },
+  {
+    name: 'reason above a wrapped statement is allowed',
+    code: "// locator-reason: no role\nthis.total = page\n  .locator('#total')\n  .describe('total');",
+    expectRule: null,
+  },
+  {
+    name: 'single attribute selector is allowed',
+    code: 'page.locator(\'meta[name="description"]\');',
+    expectRule: null,
+  },
+  { name: 'element selector is allowed', code: "page.locator('html');", expectRule: null },
+  {
+    name: 'attribute value with spaces and dots is allowed',
+    code: 'page.locator(\'[aria-label="Total price v1.2 > 0"]\');',
+    expectRule: null,
+  },
+  {
+    name: 'templated data attribute is allowed',
+    code: 'page.locator(`[data-x="add-${item.slug}"]`);',
+    expectRule: null,
+  },
+  {
+    name: 'class inside :has() is rejected',
+    code: "page.locator('div:has(.a)');",
+    expectRule: 'NO_CLASS_SELECTOR',
+  },
+  {
+    name: 'class inside :not() is rejected',
+    code: "page.locator('button:not(.x)');",
+    expectRule: 'NO_CLASS_SELECTOR',
+  },
+  {
+    name: 'id inside :is() is rejected',
+    code: "page.locator(':is(#a)');",
+    expectRule: 'NO_RAW_ID_LOCATOR',
+  },
+  {
+    name: 'text with dots and brackets in :has-text() is allowed',
+    code: 'page.locator(\'button:has-text("a (b.c) #1")\');',
+    expectRule: null,
+  },
 ];
 
 function run(): void {
@@ -76,7 +169,7 @@ function run(): void {
   let failures = 0;
 
   for (const testCase of cases) {
-    const violations = checkContent('eval.spec.ts', testCase.code);
+    const violations = checkContent(testCase.file ?? 'eval.spec.ts', testCase.code);
     const firedRules = violations.map((v) => v.rule);
     const fired =
       testCase.expectRule === null

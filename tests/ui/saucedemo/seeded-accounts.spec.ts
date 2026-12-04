@@ -21,6 +21,11 @@ test.describe('Seeded-defect accounts (CH-001)', () => {
       });
 
       await test.step('Verify every product image is the same broken placeholder', async () => {
+        // Reading the sources does not wait, so wait for the first image here.
+        await expect(
+          saucedemoInventoryPage.productImages.first(),
+          'inventory must list at least one product'
+        ).toBeVisible();
         const srcs = await saucedemoInventoryPage.productImageSrcs();
         expect(srcs.length, 'inventory must list at least one product').toBeGreaterThan(0);
         const uniqueSrcs = new Set(srcs);
