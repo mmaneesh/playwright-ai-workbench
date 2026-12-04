@@ -45,6 +45,3 @@ export const PaymentResponseSchema = z.object({
 
 export type Payment = z.infer<typeof PaymentSchema>;
 export type PaymentResponse = z.infer<typeof PaymentResponseSchema>;
-export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
-export type PaymentMethodListResponse = z.infer<typeof PaymentMethodListResponseSchema>;
-export type PaymentMethodResponse = z.infer<typeof PaymentMethodResponseSchema>;

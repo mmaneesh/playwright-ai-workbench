@@ -26,6 +26,3 @@ export const FileUploadResponseSchema = z.object({
   }),
   meta: MetaSchema.optional(),
 });
-
-export type UploadedFile = z.infer<typeof UploadedFileSchema>;
-export type FileUploadResponse = z.infer<typeof FileUploadResponseSchema>;

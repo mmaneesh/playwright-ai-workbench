@@ -18,4 +18,3 @@ export const MetaSchema = z.object({
 });
 
 export type Meta = z.infer<typeof MetaSchema>;
-export type Pagination = z.infer<typeof PaginationSchema>;

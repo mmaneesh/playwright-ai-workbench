@@ -13,6 +13,3 @@ export const HealthResponseSchema = z.object({
   data: HealthDataSchema,
   meta: MetaSchema.optional(),
 });
-
-export type HealthData = z.infer<typeof HealthDataSchema>;
-export type HealthResponse = z.infer<typeof HealthResponseSchema>;

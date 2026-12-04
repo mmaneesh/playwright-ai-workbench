@@ -37,7 +37,4 @@ export const BillSingleResponseSchema = z.object({
   meta: MetaSchema.optional(),
 });
 
-export type Money = z.infer<typeof MoneySchema>;
 export type Bill = z.infer<typeof BillSchema>;
-export type BillListResponse = z.infer<typeof BillListResponseSchema>;
-export type BillSingleResponse = z.infer<typeof BillSingleResponseSchema>;

@@ -44,9 +44,3 @@ export const CategoriesResponseSchema = z.object({
   data: z.array(CategoryItemSchema),
   meta: MetaSchema.optional(),
 });
-
-export type Biller = z.infer<typeof BillerSchema>;
-export type BillerListResponse = z.infer<typeof BillerListResponseSchema>;
-export type BillerSingleResponse = z.infer<typeof BillerSingleResponseSchema>;
-export type CategoryItem = z.infer<typeof CategoryItemSchema>;
-export type CategoriesResponse = z.infer<typeof CategoriesResponseSchema>;

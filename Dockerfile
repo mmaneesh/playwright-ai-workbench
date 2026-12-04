@@ -4,5 +4,5 @@ COPY package.json package-lock.json ./
 RUN HUSKY=0 npm ci
 COPY . .
 ENV CI=true
-CMD ["npm", "test"]
+CMD ["npm", "run", "test:baseline"]
 
