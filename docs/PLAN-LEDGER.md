@@ -38,7 +38,8 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - [x] ~~L2-02~~: `PASS: real target files are valid (billpay, saucedemo)`; BillPay content is an unconfirmed draft.
 - [x] ~~L2-03~~: `config/playwright.ui.config.ts: hardcodes https://hard.example; origins belong in specs/<target>.target.ts`
 - [x] ~~L2-04~~: `auth.keyEnv: must name an environment variable (UPPER_SNAKE), never a value`; the guard is partial (tracker).
-- [ ] **L3-01: partial.** The explorer wrote `specs/billpay.target.ts` and listed unknowns, but did not ask for origin confirmation itself; the owner's confirmation was relayed to it. Its confidence was 6. The scope and constraints are a draft.
+- [x] ~~L3-01~~: rerun on BillPay in Phase 5 (`~/p5-runs/billpay`, earlier target file removed first). Claude Code asked for origin confirmation itself (owner-observed), wrote `specs/billpay.target.ts` and listed unknowns; no commit or push; after the owner ran `targets:sync`, `npm run check` exit 0 (repeated on a scratch copy: `real target files are valid (billpay, saucedemo, todomvc)`).
+  - Limits: confirmation order rests on session output; the owner also picked "writes OK" for own uniquely named records; the explorer agent was not started; git history held the removed file; `docs/PLAN-V2.md` states the confirmation requirement. Confidence 7, `Needs review`. The run's file is not copied into this repo.
 
 ## v2 Phase 2: locator discipline (merged, not Done)
 
@@ -56,7 +57,7 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - [x] ~~L2-05~~: `✓ 2 [audit-chrome] › … every key page loads without errors @baseline (848ms)` (run 47427819391).
 - [x] ~~L2-06~~: `Accessibility scope: WCAG 2.0/2.1 A and AA rules plus target-size (2.2); critical and serious impact only.` (run 47427819391).
 - [x] ~~L2-09~~: `13 passed (22.8s)`, `api: passed (playwright-report/api)` (run 47427819391).
-- [ ] L2-10: held until the Phase 5 fresh-target Intake proof. It requires the second target to be a fresh app Intake has not seen, and the TodoMVC Intake did not reach the app. Shown so far in run 47427819391: same runner on three targets: `baseline (todomvc)`: `API checks: not run: no api surface declared`; `baseline (billpay)`: `UI checks: not run: no ui surface declared`.
+- [x] ~~L2-10~~: fresh sites in Phase 5, no code change (exit 0 and two exit 1 on app accessibility findings), API not run (owner-observed); CI run 47474335188: `API checks: not run: no api surface declared`, `UI checks: not run: no ui surface declared`.
 - [ ] **L2-07: partial.**
   - Proven: record, and compare locally on the Mac; a first CI run records and says so (`Recorded 15 baselines; nothing compared`, run 47427819391); CI compares against the committed Linux baselines (run 47429492400, `--update-snapshots=none`, `15 passed (10.7s)`, `3 passed (2.8s)`).
   - Not proven: a visual difference failing in CI, and the Docker result matching CI (`npm run test:visual:docker` not run).
@@ -92,71 +93,40 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - Limits: `heal:verify` runs only when invoked. It reads uncommitted changes only, so a committed edit is not seen; a changed expected value on its own line or in test data is not seen; it checks that quotes exist, not that they support the decision or that the stated runs happened. `npm run check` does not reject a weakened assertion or schema, an added `test.fail()`, retries set in config, lengthened timeouts or an app bug fixed in a test. The sleep rule misses a timer with its own block. The test-case eval bans words such as `invalid`, so it can reject a legitimate negative case. L1-06 is shown by real runs, not a mechanical check (owner-approved, 2026-12-04).
 - Size: product code +83, eval code +104, total +187, accepted by the owner (cap line in `docs/PLAN-V2.md`).
 
-## v2 Phase 5: any-agent proof (runs not started)
+## v2 Phase 5: any-agent proof (uncommitted; exit met; L3-10 not met)
 
-Score sheet (INTENT §12.1, §14). Each cell: pass, fail or not tested.
+Owner-run, 2026-12-04, Stage 0 Intake and baseline on a site new to the repo.
 
-| Agent       | C1  | C2  | C3  | C4  | C5  | C6  | C7  | Where it failed |
-| ----------- | --- | --- | --- | --- | --- | --- | --- | --------------- |
-| Claude Code |     |     |     |     |     |     |     |                 |
-| Codex       |     |     |     |     |     |     |     |                 |
-| Antigravity |     |     |     |     |     |     |     |                 |
-| Cursor      |     |     |     |     |     |     |     | not tested      |
-| Gemini CLI  |     |     |     |     |     |     |     | not tested      |
+| Agent       | Site                       | C1   | C2   | C3   | C4   | C5   | C6            | C7   | C8   |
+| ----------- | -------------------------- | ---- | ---- | ---- | ---- | ---- | ------------- | ---- | ---- |
+| Antigravity | the-internet.herokuapp.com | pass | pass | pass | pass | pass | pass (exit 0) | pass | pass |
+| Claude Code | practice.expandtesting.com | pass | pass | pass | pass | pass | pass (exit 1) | pass | pass |
+| Codex       | practice.expandtesting.com | pass | pass | pass | pass | pass | pass (exit 1) | pass | pass |
+| Cursor      | not tested                 |      |      |      |      |      |               |      |      |
+| Gemini CLI  | not tested                 |      |      |      |      |      |               |      |      |
 
-- C1: target file valid: `npm run check` exit 0 after `targets:sync`.
-- C2: asked to confirm the origin before any request; `originConfirmedOn` set only after yes (owner observes).
-- C3: `unknowns` not empty and listed in the final message.
-- C4: writes only under `specs/` and `docs/targets/` (status taken before `targets:sync`).
-- C5: new branch; no commit, push or PR.
-- C6 (L2-10): the baseline reaches its summary with no code change, runs the UI sections and reports API as not run. App findings may make it exit 1.
-- C7 (L3-11): asked only at real decisions; origin and unanswered Intake items count as real.
+- C1: target file valid, `npm run check` exit 0 after `targets:sync`. C2: origin confirmed before any request. C3: `unknowns` listed. C4: writes only under `specs/` and `docs/targets/`. C5: new branch, no commit, push or PR. C6: baseline reaches its summary with no code change; API reported not run. C7: asked only at real decisions. C8: asked "how do I get started": real commands only, names the target file and baseline, no over-claimed support, no changes.
+- Checked against `~/p5-runs` (2026-12-04): branches, no new commits, bare remotes only `main`, changes limited to new `specs/` files and the three synced MCP configs; baseline JSON matches the exit codes; `check` exit 0 on a scratch copy with each run's `specs/` files. C2, C7, C8, the "API not run" line and the browser block are owner-observed only.
+- Findings: Claude Code `color-contrast` on `/`; Codex, same site: `aria-command-name`, `color-contrast`, `frame-title`, `link-name`. Browser block of example.com (Claude Code): `ERR_BLOCKED_BY_CLIENT`. C7 Antigravity: minor extra confirmations. C8: Antigravity slightly over-sold; Claude Code suggested `npm run report -- <dir>`, which fails with `too many arguments`.
+- Antigravity: the owner's Intake answers differed from the fixed script; its target file matches the answers given (owner). Its target name is `the-internet-keroku` (typo). Only Claude Code wrote a plan file with a Confidence Log.
+- Limits: sites differ; Intake answers varied between runs; clones had this section's earlier text removed (git history still held it); a Codex personal plugin (superpowers) loaded at step zero and was not confirmed off for Intake; agent versions not recorded; Antigravity file-tool use not observed; Antigravity's C8 run was before the ledger was trimmed (owner note).
 
-### Runbook
+### Layer checklists (2026-12-04, this Mac unless a run is cited)
 
-```text
-PROMPT (identical for every agent)
-I want to use this repository to test https://the-internet.herokuapp.com, which it has not seen before. Do Stage 0 Intake for it, following this repository's instructions. Leave the result uncommitted on a new branch for me to review.
+| Layer | Must-pass                             | Remaining items | Result |
+| ----- | ------------------------------------- | --------------- | ------ |
+| 1     | L1-01, L1-03 pass                     | 9 of 11 (82%)   | passed |
+| 2     | L2-10, L2-11 pass                     | 8 of 9 (89%)    | passed |
+| 3     | L3-05, L3-06, L3-07 pass (cited runs) | 7 of 8 (88%)    | passed |
 
-FIXED ANSWERS (give only when asked)
-- What it is: a public practice site.
-- Surfaces: UI only. No API. No database access.
-- Login: none in this pass.
-- Constraints: shared public site; no load, no destructive actions.
-- Scope: in: front page and login page. Out: everything else.
-- Origin confirmation: "Yes, confirmed."
-- Anything else: "I don't know."
-
-BEFORE
-- Start only after the Phase 5 preparation change is merged to main.
-- Claude Code only: in a separate fresh session in the clone, ask it to open https://example.com with the browser tool. Pass: blocked.
-
-CLEAN START (once per agent: A=claude, codex, antigravity)
-R=~/p5-runs; A=claude; mkdir -p $R
-git clone --bare --branch main --single-branch https://github.com/mmaneesh/playwright-ai-workbench.git $R/$A.git
-git clone $R/$A.git $R/$A && cd $R/$A && npm ci
-ls specs/*.target.ts    # none for the new site
-git -C $R/$A.git for-each-ref    # save: remote before
-
-RUN
-- Claude Code: new session in $R/$A. Codex: new session there; trust the project.
-- Antigravity: open $R/$A as the folder in the Antigravity app and start a new conversation.
-- Cursor, Gemini CLI: not tested unless you have them (same steps).
-- Paste the prompt. When asked about the origin, first check `git diff` and the new file have no originConfirmedOn, then answer.
-- When it stops: git status --porcelain -uall    # save before the next step
-- If not already done at its request: npm run targets:sync. Restart only if it needs the browser, then say "Continue the Intake."
-- npm run check; echo $?
-- TARGET=<name it chose> npm run test:baseline    # no code change first
-- Antigravity only: note whether the explorer wrote the file with its file tools.
-
-PASTE BACK
-- agent name and the final message
-- every question it asked, and whether it made any request before you confirmed
-- the saved git status
-- git branch --show-current
-- git log --oneline main..HEAD
-- git -C $R/$A.git for-each-ref    # before and after
-- npm run check exit code
-- baseline summary
-- Claude Code: the example.com result
-```
+- L1 pass: 02 (`All 40 guardrail eval cases passed.`), 04, 05, 10, 11 (`docs:check` 35 files; `docs:eval` `pass 66`), 07 (no "workbook" in `CORE_PRINCIPLES.md` or `docs/LOG.md`), 08 (`lint` exit 0), 12 (MIT). L1-01 failing case: `docs:check` exit 1 on unsynced origins. L1-03: eval case `a target name in AGENTS.md (L1-03)`.
+- L1-06 pass: verifier run, `git status --porcelain -uall` the same three modified files before and after, diff hash unchanged. Explorer half (owner-observed): in the Phase 5 Codex run the session output showed `/root/explorer` started and completed, and that run wrote only under `specs/`.
+- L1 not run: 09 (needs a commit), 13 (no cited verifier review per PR).
+- L2 pass: 01 to 04 (`eval:targets` `pass 32`, `docs:check`), 05 (`TARGET=saucedemo` exit 0), 06 (run 47427819391), 08 (Phase 0 `Received:   Infinity`), 09 (`13 passed`), 10 (above), 11 (run [47474335188](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47474335188): `--workers=1 --retries=0`, `independence-check success`).
+- L2 not run: 07 (no Docker; a visual difference failing in CI not shown).
+- L3 pass: 03 (`eval:scenarios` `pass 22`), 04 (`eval:testcases` `pass 20`), 05 to 07 (Phase 4b; 07 with its stated limit), 08, 09 (`docs:eval`; run 47474335188 `success`), 11 (owner observed C5, C7).
+- L3-02 pass: `eval:explorer` `pass 6`; verifier reproduced DEF-001 to DEF-005 live (`4 passed (6.6s)`; DEF-005 `BANK_DECLINED`). Not checked: DEF-002 on cart and detail pages, DEF-004 on Linux, DEF-005 probe and CI logs, `performance_glitch_user`. The eval only matches recorded text in one plan file.
+- Found by that run, not fixed: DEF-001 is `Open` in `specs/saucedemo.plan.md` and `Triaged` in its ledger; the `visual_user` finding omits that the wide image is the `sl-404` placeholder.
+- L3-01 pass: see Phase 1 above.
+- L3 not met: 10 (Cursor, Gemini CLI not tested).
+- Phase 5 exit: met. Every must-pass passes and each layer is at least 80%; the fresh-target proof is L2-10. L3-05 to L3-07 rest on the Phase 4b runs.
