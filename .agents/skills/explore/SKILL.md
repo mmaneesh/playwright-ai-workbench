@@ -6,6 +6,6 @@ description: Stages 0-1 (Intake, Explore). Asks what's being tested, then explor
 # /explore: Stages 0-1
 
 Dispatches to the `explorer` agent (`.claude/agents/explorer.md` /
-`.agents/agents/explorer.md`) - browser tools only, cannot write test code.
+`.agents/agents/explorer.md`) - browser tools for exploring, file tools for the spec and ledger; cannot write test code.
 See that agent's file for the Intake questions and the full Explore checklist
 (SFDIPOT, the 3 tours, the 11 oracles).

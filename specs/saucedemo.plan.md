@@ -180,6 +180,7 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 
 ### 2026-11-14 - Stage 1 - Explore (`CH-001`)
 
+- Status: Needs review
 - Confidence: 7
 - Unknowns: whether `DEF-002` (the identical placeholder image) also affects
   the cart or product-detail pages, not checked - only the inventory page was
@@ -192,6 +193,7 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 
 ### 2026-11-14 - Stage 2/3 - Scenarios, Test cases
 
+- Status: Done
 - Confidence: 9
 - Unknowns: none.
 - Rationale: `SC-008`/`SC-010` were written directly from the Stage 1
@@ -203,6 +205,7 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 
 ### 2026-11-14 - Stage 4 - Test automation (`SC-011`-`SC-015`, visual suite)
 
+- Status: Done
 - Confidence: 9
 - Unknowns: none.
 - Rationale: `R-008` and `SC-011`-`SC-015` trace directly to the already-open
