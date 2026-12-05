@@ -41,7 +41,8 @@ in this repo - and the agent does what a good QA engineer does:
    precise enough that writing the automation is a translation, not a design
    decision.
 5. **Write test automation** - Playwright specs built from the test cases.
-6. **Open a PR** for a human to review.
+6. **Stop at a ready diff on a branch** for a human to review; open a PR only when
+   the owner says so.
 
 The repo also ships a small ready-made baseline (see §13), so a first run gives real results before any agent work.
 
