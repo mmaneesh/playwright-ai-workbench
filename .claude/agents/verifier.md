@@ -39,7 +39,8 @@ report that exactly; never approve on the assumption it would have passed.
 1. Read the diff in full (`git diff <base>...HEAD`, not a two-dot diff - a
    two-dot diff reviews commits the author never wrote).
 2. Read `CORE_PRINCIPLES.md` and the target's `specs/<target>.plan.md` (or
-   `docs/targets/<site>.md` for a target not yet migrated).
+   `docs/targets/<site>.md` for a target not yet migrated). Compare each changed
+   assertion with its test case's expected result there; report any that is weaker.
 3. Run `npm run check` and the affected spec files. Quote real output - never
    assume a check would have passed.
 4. Review against every area below. `-` means out of scope for this diff, not

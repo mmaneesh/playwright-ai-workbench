@@ -61,6 +61,23 @@ const VIOLATION_RULES = [
 const LOCATOR_CALL = /\blocator\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
 const REASON = /^\/\/\s*locator-reason:\s*\S/;
 
+// Assertions whose result is fixed when written: a value compared with itself, or a literal
+// given a matcher it always satisfies.
+const TEXT = String.raw`'[^'\\\n]*'|"[^"\\\n]*"`;
+const LITERAL = String.raw`true|false|null|undefined|-?\d+(?:\.\d+)?|${TEXT}`;
+const subject = (value: string) =>
+  String.raw`\bexpect(?:\.soft)?\(\s*(?:${value})\s*(?:,\s*(?:${TEXT})\s*)?\)\s*\.`;
+const VACUOUS = [
+  subject(String.raw`(?<same>${LITERAL}|[A-Za-z_$][\w$.]*)`) +
+    String.raw`(?:toBe|toEqual|toStrictEqual)\(\s*\k<same>\s*,?\s*\)`,
+  subject('true') + 'toBeTruthy',
+  subject(`false|null|undefined|0|''|""`) + 'toBeFalsy',
+  subject('null') + 'toBeNull',
+  subject('undefined') + 'toBeUndefined',
+  subject(`true|false|null|\\d+|${TEXT}`) + 'toBeDefined',
+];
+const VACUOUS_ASSERTION = new RegExp(VACUOUS.join('|'), 'g');
+
 function isComment(line: string): boolean {
   const trimmed = line.trim();
   return trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*');
@@ -144,7 +161,19 @@ export function checkContent(filePath: string, content: string): Violation[] {
     }
   });
 
+  violations.push(...checkAssertions(filePath, content));
   return [...violations, ...checkLocators(filePath, content)];
+}
+
+// Matched over the whole file, so a wrapped assertion is still seen.
+function checkAssertions(filePath: string, content: string): Violation[] {
+  const lines = content.split('\n');
+  return [...content.matchAll(VACUOUS_ASSERTION)].flatMap((match) => {
+    const line = content.slice(0, match.index).split('\n').length;
+    if (isComment(lines[line - 1])) return [];
+    const snippet = lines[line - 1].trim();
+    return [{ file: filePath, line, rule: 'NO_VACUOUS_ASSERTION', snippet }];
+  });
 }
 
 function scanFile(filePath: string): Violation[] {
