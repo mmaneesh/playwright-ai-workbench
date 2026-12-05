@@ -132,6 +132,7 @@ Every stage ends by reporting this block before stating it's done
 
 ```
 ## Confidence
+- Status: <Done | Needs review>
 - Confidence: <1-10>
 - Unknowns: <specific list, or "none">
 - Rationale: <one line per factor that applied>

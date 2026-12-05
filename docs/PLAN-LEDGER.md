@@ -70,3 +70,10 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - Local proof after the cuts: `final: check=0 guardrails=0 (30) | saucedemo=0 3 passed 15 passed | todomvc=0 3 passed 3 passed | billpay=0 13 passed`, matching the run before them.
 - Non-test TypeScript 2,728 to 2,632. Removed: the v1 plan file, `scripts/require-full-target.ts`, `npm test`, `test:ci`, `cross-env`.
 - Not proven: Docker (not installed) and CI.
+
+## v2 Phase 4a: deterministic checks (uncommitted, not Done)
+
+- [ ] L1-03, L1-05, L1-10, L1-11, L3-03, L3-08, L3-09: shown locally on 2026-12-04, CI pending. `docs:eval`: `tests 66`, `pass 66`; `eval:scenarios`: `tests 22`, `pass 22`; target name in `AGENTS.md`: `AGENTS.md: names a specific target ("sauce demo")`.
+- Limits (L3-09 wording approved by the owner, 2026-12-04): `docs:check` verifies a linked spec or a stated reason, and that the spec exists, names the scenario and is not skipped; CI shows it passes; a human judges scope. The scenario eval checks structure only; dimension and tour names are compared only in the explorer lists.
+- Size, product code 2,070 to 2,217 (+147), eval code 562 to 696 (+134), total 2,632 to 2,913 (+281), accepted by the owner (cap line in `docs/PLAN-V2.md`).
+- Mutation check: 47 rules, all caught (each disabled in turn fails a `docs:eval` case); the full table goes in the PR description.

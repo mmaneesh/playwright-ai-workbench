@@ -50,10 +50,12 @@ inline - no separate Risk Register or Scenario Catalog table (`docs/INTENT.md` Â
 
 One dated entry per stage, appended by the agent that did the work - the
 rubric is defined once in `docs/templates/README.md`. `npm run docs:check`
-verifies each entry has all three fields, `Confidence` as an integer 1-10.
+verifies each entry has all four fields, `Confidence` as an integer 1-10, and
+rejects `Done` below 8 or with unknowns.
 
 ### <YYYY-MM-DD> - Stage <N> - <Explore | Scenarios | Test cases | Test automation>
 
+- Status: <Done | Needs review>
 - Confidence: <1-10>
 - Unknowns: <specific list, or "none">
 - Rationale: <one line per factor that applied>

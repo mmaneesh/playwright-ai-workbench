@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+
+// Self-tests for the docs checker: copy the repository, break one thing, expect failure.
+
+const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-eval-'));
+const SKIP = /^(node_modules|\.git|\.env|test-results|playwright-report)$/;
+fs.cpSync('.', copy, { recursive: true, filter: (from) => !SKIP.test(path.basename(from)) });
+fs.symlinkSync(path.resolve('node_modules'), path.join(copy, 'node_modules'), 'dir');
+after(() => fs.rmSync(copy, { recursive: true, force: true }));
+
+function check(): { status: number | null; output: string } {
+  const args = ['--import', 'tsx', 'scripts/guardrails/check-docs.ts'];
+  const run = spawnSync(process.execPath, args, { cwd: copy, encoding: 'utf-8' });
+  return { status: run.status, output: run.stdout + run.stderr };
+}
+
+// A row with no replacement deletes the file instead.
+type Row = [label: string, from: string | RegExp, to: string | null, message: RegExp];
+
+// Each row breaks one thing in one file of the copy and names the message expected.
+function rejects(file: string, rows: Row[]): void {
+  for (const [label, from, to, message] of rows) {
+    void test(label, () => {
+      const full = path.join(copy, file);
+      const original = fs.readFileSync(full, 'utf-8');
+      if (to === null) fs.rmSync(full);
+      else {
+        const broken = original.replace(from, to);
+        assert.notEqual(broken, original, `${file} no longer contains ${from}`);
+        fs.writeFileSync(full, broken);
+      }
+      const result = check();
+      fs.writeFileSync(full, original);
+      assert.equal(result.status, 1, result.output);
+      assert.match(result.output, message);
+    });
+  }
+}
+
+const AUTO = '- Decision: `Automate`';
+const SPEC_PATH = 'tests/ui/saucedemo/login.spec.ts';
+const NAMED = /SC-001.*does not name/;
+const REASON = /SC-001.*reason/;
+const SKIPPED = /SC-001.*skipped/;
+const DONE = /cannot be Done/;
+const gone = (label: string, message: RegExp): Row => [label, '', null, message];
+const unknown = (label: string, value: string): Row => [label, 'Unknowns: none.', value, DONE];
+
+void test('an unchanged copy passes', () => assert.equal(check().status, 0, check().output));
+rejects('AGENTS.md', [
+  ['a target name in AGENTS.md (L1-03)', '## Commands', 'Sauce Demo\n## Commands', /sauce ?demo/i],
+]);
+rejects('.agents/skills/scenarios/SKILL.md', [
+  ['a stage with no done condition', 'Stage 3 done when', 'Stage 3', /Stage 3 done when/],
+]);
+rejects('.agents/agents/explorer.md', [
+  ['a renamed tour in the explorer', '1. Business', '1. Money', /Money District/],
+]);
+rejects('docs/targets/saucedemo-defects.md', [
+  ['one bad name of two oracles', ', Comparable products', ', Comparables', /Comparables/],
+]);
+rejects('specs/saucedemo.plan.md', [
+  ['no Confidence Log', '## Confidence Log', '## Log', /has no "## Confidence Log"/],
+  ['a Confidence Log with no entries', /^### (?=20)/gm, '', /no dated entries/],
+  ['a confidence that is no number', 'Confidence: 7', 'Confidence: high', /no valid Confidence/],
+  ['no Unknowns field', '- Unknowns: none.', '', /has no Unknowns field/],
+  ['no Rationale field', '- Rationale:', '- Why:', /no Rationale field/],
+  ['an entry with no Status', /^- Status: .*\n/m, '', /has no valid Status/],
+  ['Done below 8', 'Status: Needs review', 'Status: Done', DONE],
+  unknown('Done with unknowns', 'Unknowns: one.'),
+  unknown('Done with "none of it checked"', 'Unknowns: none of it checked'),
+  unknown('Done with "none, except one"', 'Unknowns: none, except one'),
+  unknown('Done with "none\n  but not the cart"', 'Unknowns: none\n  but not the cart'),
+  ['two Status lines', '- Status: Needs', '- Status: Done\n- Status: Needs', /exactly one/],
+  ['an unknown oracle in a spec', 'Oracle: Purpose', 'Oracle: Purposes', /Purposes/],
+  ['a P0 spec that is missing', 'login.spec.ts`', 'gone.spec.ts`', /SC-001.*gone/],
+  ['a spec that is not a test', SPEC_PATH, 'package.json', /SC-001.*not a spec/],
+  ['an AUD scenario with no test', '### SC-001', '### AUD-001', /AUD-001/],
+  [
+    'a #### scenario is still checked',
+    /### (SC-001[\s\S]*?)login\.spec\.ts/,
+    '#### $1gone.spec.ts',
+    /SC-001.*gone/,
+  ],
+  ['P0 not automated, no reason', AUTO, '- Decision: `Charter`', REASON],
+  ['a placeholder reason', AUTO, '- Decision: `Not covered` (<reason>)', REASON],
+  ['an unbackticked decision', AUTO, '- Decision: Automate (known-defect)', REASON],
+  ...['p0', '**P0**', 'high', ''].map((v): Row => [
+    `priority "${v}"`,
+    'Priority: `P0`',
+    `Priority: ${v}`,
+    /SC-001.*priority/,
+  ]),
+  ...['### `SC-001`', '## SC-001', '##### SC-001', '### SC001'].map((v): Row => [
+    `heading "${v}"`,
+    '### SC-001',
+    v,
+    /not a scenario heading/,
+  ]),
+]);
+rejects(SPEC_PATH, [
+  ['a spec not naming its scenario', /SC-001/g, 'SC-x', NAMED],
+  ['a commented-out spec', /^[\s\S]*$/, "// test('SC-001 x') 'SC-002 '\n", NAMED],
+  ['a skipped test', 'test(', 'test.skip(', SKIPPED],
+  ['a wrapped test.skip', 'test(', 'test\n.skip(', SKIPPED],
+  ['describe.parallel.skip', 'test.describe(', 'test.describe.parallel.skip(', SKIPPED],
+]);
+rejects('AGENTS.md', [
+  ['a missing doc reference', '## Commands', 'docs/NOPE.md\n## Commands', /missing file docs/],
+  ['a missing template', '## Commands', '01-NOPE.template.md\n## Commands', /missing template/],
+  ['no digest section', '## Rules that cannot wait', '## Rules', /has no "Rules that cannot/],
+  ['a digest citing a dead entry', 'D-017', 'D-999', /cites D-999/],
+  gone('no AGENTS.md', /AGENTS\.md: missing/),
+]);
+const ENTRY = '| `D-002`';
+rejects('docs/LOG.md', [
+  ['a duplicate log ID', '| `D-003`', ENTRY, /duplicate ID D-002/],
+  ['an invalid log phase', '| All   | Active', '| 9 | Active', /invalid phase/],
+  ['an inactive log entry', '| Active |', '| Retired |', /has status "Retired"/],
+  ['a log over its cap', ENTRY, `| \`D-900\` | - | All | Active | x |\n${ENTRY}`, /exceed the cap/],
+]);
+rejects('specs/saucedemo.target.ts', [
+  ['an unconfirmed origin', 'originConfirmedOn', '// originConfirmedOn', /confirm the origin/],
+]);
+rejects('.mcp.json', [
+  ['no allowed-origins list', '--allowed-origins', '--origins', /no --allowed-origins list/],
+  ['an extra allowed origin', 'https://www.', 'https://x.test;https://www.', /allows "/],
+  ['a tool version with no list', '@0.0.83', '@0.0.99', /no tool list for/],
+]);
+rejects('scripts/guardrails/mcp-tool-allowlist.json', [
+  ['a server with no allowlist', '"playwright"', '"other"', /has no entry in/],
+]);
+rejects('.claude/agents/explorer.md', [
+  ['an undefined tool server', 'mcp__playwright__', 'mcp__nope__', /does not define/],
+  ['an unknown tool', 'browser_navigate,', 'browser_nope,', /not in the known tool set/],
+  ['agent bodies that differ', '## Stage 0', '## Stage zero', /body differs/],
+]);
+rejects('docker-compose.yml', [
+  ['a hardcoded origin', /$/, '\n# https://hard.example\n', /hardcodes https:/],
+]);
+rejects('.claude/skills/explore/SKILL.md', [
+  ['a skill copy that differs', /$/, 'x\n', /differs from .agents\/skills/],
+  gone('a missing skill copy', /file list differs/),
+]);
+rejects('.claude/agents/verifier.md', [gone('a missing agent copy', /missing Claude copy/)]);
+rejects('.agents/agents/verifier.md', [gone('a missing stage owner', /verifier\.md: missing$/m)]);
+rejects('.agents/skills/test-spec/SKILL.md', [
+  ['no Done section', '## Done / stop', '## Finished', /has no "## Done \/ stop/],
+]);
+rejects('.agents/agents/explorer.md', [
+  ['a renamed dimension', 'Function, Data', 'Functions, Data', /lists "Structure, Functions/],
+  ['a renamed oracle', 'World, History', 'Globe, History', /lists "Familiar problems/],
+]);
+rejects('GEMINI.md', [
+  gone('a missing stub', /GEMINI\.md: missing/),
+  ['a stub not pointing at AGENTS.md', /AGENTS\.md/g, 'X', /does not point at/],
+  ['a stub that grew', /$/, '\n'.repeat(30), /under 25 lines/],
+]);

@@ -117,11 +117,16 @@ has one," not solved yet.
 
 ## Done / stop conditions (`docs/INTENT.md` §4)
 
-**Done when**: all 7 SFDIPOT dimensions touched, all 3 tours run (or marked
+**Stage 0 done when**: what is tested, its surfaces, auth model, constraints
+and scope are all answered and recorded.
+**Stage 0 stop and ask when**: the user has not said enough to proceed - ask the
+specific missing question.
+
+**Stage 1 done when**: all 7 SFDIPOT dimensions touched, all 3 tours run (or marked
 N/A with a reason), all 11 oracles evaluated, every finding traces to a live
 observation.
 
-**Stop and ask when**: the target can't be reached (auth blocked, env down,
+**Stage 1 stop and ask when**: the target can't be reached (auth blocked, env down,
 missing credentials) - report the blocker; never present a partial pass as
 complete.
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadTargets } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
+import { DIMENSIONS, ORACLES, TOURS, badOracles, field, scenarios } from '../evals/vocabulary';
 import { ALLOWED_ORIGINS, MCP_CONFIGS, hardcodedOrigins, originsOf } from '../targets/sync-origins';
 
 // Mechanical consistency checks for the process documents (templates, workbooks, log).
@@ -110,6 +111,22 @@ function checkConfidenceBlocks(): void {
       const confidence = /^-\s*Confidence:\s*(\S+)/m.exec(entry)?.[1];
       const unknowns = /^-\s*Unknowns:\s*(.+)$/m.exec(entry)?.[1]?.trim();
       const rationale = /^-\s*Rationale:\s*(.+)$/m.exec(entry)?.[1]?.trim();
+      for (const name of ['Status', 'Confidence', 'Unknowns']) {
+        if (entry.split(`\n- ${name}:`).length !== 2) {
+          report(file, `Confidence Log entry "${heading}" needs exactly one ${name} line`);
+        }
+      }
+      const status = /^-\s*Status:\s*(Done|Needs review)\s*$/m.exec(entry)?.[1];
+      if (!status) report(file, `Confidence Log entry "${heading}" has no valid Status`);
+      // The whole bullet, wrapped lines included, must say "none" and nothing else.
+      const open =
+        entry
+          .split(/^- Unknowns:/m)[1]
+          ?.split(/^(?:- |\s*$)/m)[0]
+          .trim() ?? '';
+      if (status === 'Done' && (Number(confidence) < 8 || !/^none\.?$/i.test(open))) {
+        report(file, `Confidence Log entry "${heading}" cannot be Done: needs 8+ and no unknowns`);
+      }
       if (
         !confidence ||
         !/^\d+$/.test(confidence) ||
@@ -303,13 +320,13 @@ function checkClaudeToolServers(): void {
 // Per docs/INTENT.md §4: every stage's agent or skill carries its own Done and stop
 // conditions. Claude copies are covered by the identical-copy checks above.
 function checkStageDoneSections(): void {
-  const stageOwners = [
-    path.join('.agents', 'agents', 'explorer.md'), // Stages 0-1
-    path.join('.agents', 'skills', 'scenarios', 'SKILL.md'), // Stages 2-3
-    path.join('.agents', 'skills', 'test-spec', 'SKILL.md'), // Stage 4
-    path.join('.agents', 'agents', 'verifier.md'), // Stage 5
+  const stageOwners: [string, number[]][] = [
+    [path.join('.agents', 'agents', 'explorer.md'), [0, 1]],
+    [path.join('.agents', 'skills', 'scenarios', 'SKILL.md'), [2, 3]],
+    [path.join('.agents', 'skills', 'test-spec', 'SKILL.md'), [4]],
+    [path.join('.agents', 'agents', 'verifier.md'), [5]],
   ];
-  for (const file of stageOwners) {
+  for (const [file, stages] of stageOwners) {
     if (!fs.existsSync(file)) {
       report(file, 'missing');
       continue;
@@ -321,9 +338,87 @@ function checkStageDoneSections(): void {
       report(file, 'has no "## Done / stop conditions" section');
       continue;
     }
-    if (!/done when/i.test(section)) report(file, 'Done section does not say "Done when"');
-    if (!/stop and ask when/i.test(section)) {
-      report(file, 'Done section does not say "Stop and ask when"');
+    // A file covering several stages names each one.
+    for (const stage of stages) {
+      const prefix = stages.length > 1 ? `Stage ${stage} ` : '';
+      for (const phrase of [`${prefix}done when`, `${prefix}stop and ask when`]) {
+        if (!section.toLowerCase().includes(phrase.toLowerCase())) {
+          report(file, `Done section does not say "${phrase}"`);
+        }
+      }
+    }
+  }
+}
+
+// Per docs/INTENT.md §5: names from the shared vocabulary are used word for word.
+function checkVocabulary(): void {
+  for (const file of [...listFiles(SPECS_DIR), ...listFiles(path.join('docs', 'targets'))]) {
+    if (!file.endsWith('.md') || file.endsWith('TEMPLATE.md')) continue;
+    const content = read(file);
+    const rows = content.split('\n').filter((line) => line.startsWith('| `DEF-'));
+    const used = [
+      ...rows.map((row) => row.split('|')[5]),
+      ...[...content.matchAll(/Oracle(?:\*\*)?:[ \t]*([^·\n]+)/g)].map((match) => match[1]),
+    ];
+    for (const name of used.flatMap(badOracles)) report(file, `unknown oracle "${name}"`);
+  }
+  for (const dir of ['.agents', '.claude']) {
+    const file = path.join(dir, 'agents', 'explorer.md');
+    const content = read(file);
+    const list = (title: string) =>
+      (content.split(`**${title}**`)[1]?.split(':\n')[1]?.split('\n\n')[0] ?? '')
+        .replace(/\s+/g, ' ')
+        .replace(/\.$/, '')
+        .split(', ');
+    const tours = [
+      ...(content.split('**Tours**')[1]?.split('**Oracles**')[0] ?? '').matchAll(
+        /^\d\. (.+?) - /gm
+      ),
+    ].map((match) => match[1]);
+    const pairs: [string[], string[]][] = [
+      [list('SFDIPOT dimensions'), DIMENSIONS],
+      [tours, TOURS],
+      [list('Oracles'), ORACLES],
+    ];
+    for (const [found, shared] of pairs) {
+      if (found.join() !== shared.join()) report(file, `lists "${found.join(', ')}"`);
+    }
+  }
+}
+
+// Per docs/INTENT.md §4: every P0 and P1 scenario has a test that names it, or a reason.
+// Whether the test passes is CI's to show.
+function checkScenarioLinks(): void {
+  for (const file of listFiles(SPECS_DIR).filter((name) => name.endsWith('.plan.md'))) {
+    // A heading that looks like a scenario but is not parsed would hide it.
+    for (const [heading] of read(file).matchAll(/^#+\s+\W*(?:SC|VIS|AUD)-?\d.*$/gm)) {
+      if (!/^#{3,4} (SC|VIS|AUD)-\d{3} - /.test(heading)) {
+        report(file, `"${heading}" is not a scenario heading`);
+      }
+    }
+    for (const { id, body } of scenarios(read(file))) {
+      const priority = /^`(P[012])`/.exec(field(body, 'Priority'))?.[1];
+      if (!priority) report(file, `${id} has no priority \`P0\`, \`P1\` or \`P2\``);
+      if (priority !== 'P0' && priority !== 'P1') continue;
+      const decision = field(body, 'Decision');
+      if (!/^`Automate( \(known-defect\))?`/.test(decision)) {
+        if (!/^`(Charter|Not covered)`.*\([^<)][^)]*\)/.test(decision))
+          report(file, `${id} is not automated and gives no reason`);
+        continue;
+      }
+      const spec = /Spec:\s*`([^`]+)`/.exec(body)?.[1] ?? '';
+      if (!/^tests\/.+\.spec\.ts$/.test(spec) || !fs.existsSync(spec)) {
+        report(file, `${id} links to "${spec}", which is missing or not a spec`);
+        continue;
+      }
+      // Comments are dropped first, so a commented-out test does not count.
+      const code = read(spec).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+      if (!/\btest(\.fail)?\(/.test(code) || !new RegExp(`['"\`]${id}\\b`).test(code)) {
+        report(file, `${id}: ${spec} does not name it`);
+      }
+      if (/\btest\s*(\.\s*describe(\s*\.\s*\w+)?)?\s*\.\s*(skip|fixme)\s*\(/.test(code)) {
+        report(file, `${id}: ${spec} has a skipped test`);
+      }
     }
   }
 }
@@ -377,6 +472,8 @@ async function main(): Promise<void> {
   checkInstructionStubs();
   checkAgentsDigest();
   checkConfidenceBlocks();
+  checkVocabulary();
+  checkScenarioLinks();
   checkNoHardcodedOrigins();
   const targets = await loadTargets();
   checkProcessLayerAgnostic(targets);
