@@ -19,6 +19,7 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | `npm run test:baseline`       | Run the baseline for the target named by `TARGET`                  |
 | `npm run targets:sync`        | Write the allowed browser origins from the target files            |
 | `npm run eval:targets`        | Check the target-file schema and resolver cases                    |
+| `npm run heal:verify <file>`  | Downgrade a heal verdict to ASK when it is not verified            |
 | `npm run guardrails:check`    | Run pure TypeScript rule checker on staged/modified files          |
 
 ---
@@ -44,16 +45,19 @@ Native Playwright, modular composition, and high-signal diagnostics.
 
 Eliminate flakiness, coupling, and maintenance nightmares.
 
-| Anti-Pattern          | Why We Avoid It                                                                                                                                                               |
-| :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **No Hard Sleeps**    | Never use `page.waitForTimeout()`. Rely on auto-waiting assertions.                                                                                                           |
-| **No XPath**          | Never use `//...` or fragile CSS selector chains. Use semantic accessible locators.                                                                                           |
-| **No God Objects**    | Never create a monolithic BasePage. Break UI into small components via fixtures.                                                                                              |
-| **No Pseudo-Gherkin** | Do not write `GIVEN/WHEN/THEN` strings. Write clear, natural action descriptions.                                                                                             |
-| **No Untyped Data**   | Do not use raw `.json` files. Use typed `.ts` constants (`as const`) or data factories.                                                                                       |
-| **No Speculation**    | Never write code or assertions without live DOM or documented API contracts.                                                                                                  |
-| **No Skip**           | Never use `test.skip()`. A check that sometimes doesn't apply must be designed to hold vacuously true (see Code Standards: Universal checks), never silently skipped.         |
-| **No Conditional**    | Never use `if`/branching inside a test body. A test's path must be fixed by its setup (fixtures, project config), not decided at runtime by what the page happens to contain. |
+| Anti-Pattern           | Why We Avoid It                                                                                                                                                               |
+| :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No Hard Sleeps**     | Never use `page.waitForTimeout()` or a timer as a sleep. Rely on auto-waiting assertions.                                                                                     |
+| **No XPath**           | Never use `//...` or fragile CSS selector chains. Use semantic accessible locators.                                                                                           |
+| **No God Objects**     | Never create a monolithic BasePage. Break UI into small components via fixtures.                                                                                              |
+| **No Pseudo-Gherkin**  | Do not write `GIVEN/WHEN/THEN` strings. Write clear, natural action descriptions.                                                                                             |
+| **No Untyped Data**    | Do not use raw `.json` files. Use typed `.ts` constants (`as const`) or data factories.                                                                                       |
+| **No Speculation**     | Never write code or assertions without live DOM or documented API contracts.                                                                                                  |
+| **No Skip**            | Never use `test.skip()`. A check that sometimes doesn't apply must be designed to hold vacuously true (see Code Standards: Universal checks), never silently skipped.         |
+| **No Conditional**     | Never use `if`/branching inside a test body. A test's path must be fixed by its setup (fixtures, project config), not decided at runtime by what the page happens to contain. |
+| **No Fixme**           | Never use `test.fixme()`. A failing test is reported, not parked.                                                                                                             |
+| **No Added Retries**   | Never add retries or lengthen a timeout to turn a failing test green.                                                                                                         |
+| **No Unproven Change** | Never change an expected value without evidence from a documented contract, the target file or a defect entry.                                                                |
 
 ---
 

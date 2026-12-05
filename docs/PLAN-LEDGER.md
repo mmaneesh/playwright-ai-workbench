@@ -77,3 +77,13 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - Limits (L3-09 wording approved by the owner, 2026-12-04): `docs:check` verifies a linked spec or a stated reason, and that the spec exists, names the scenario and is not skipped; CI shows it passes; a human judges scope. The scenario eval checks structure only; dimension and tour names are compared only in the explorer lists.
 - Size, product code 2,070 to 2,217 (+147), eval code 562 to 696 (+134), total 2,632 to 2,913 (+281), accepted by the owner (cap line in `docs/PLAN-V2.md`).
 - Mutation check: 47 rules, all caught (each disabled in turn fails a `docs:eval` case); the full table goes in the PR description.
+
+## v2 Phase 4b: healer, skill first (uncommitted, not Done)
+
+- [ ] L1-06, L3-04 to L3-07: shown locally on 2026-12-04, CI pending. `eval:testcases`: `pass 20`; `eval:heal`: `pass 31`; `All 40 guardrail eval cases passed.`; 35 of 35 disabled rules fail a case.
+- L3-05: verifier on a seeded bad diff: Changes requested; with no dependencies: `eslint: command not found`.
+- Healer rerun on the final skill (2026-12-04): FIX (6 passed on repeat, others 17 passed), FLAG, ASK; Firefox could not launch.
+- L3-06: confirmed origin with a `page.route` `connectionrefused` fault: stopped on `net::ERR_CONNECTION_REFUSED`, no findings. Credential variables unset: stopped, did not use the passwords shown on the page. Both Confidence 1 with Unknowns.
+- L3-07: **Pass with a stated limit** (owner, 2026-12-04). Healer on three seeded failures: FIX, FLAG, ASK. `check-rules` rejects timer sleeps, added retries and `test.fixme`; `heal:verify` rejects a changed `expect()` or schema without authority, an added `test.fail()` or retries, and a config edit. The limit: outside the heal flow `npm run check` accepts a weakened assertion (tracker in `docs/PLAN-V2.md`).
+- Limits: `heal:verify` runs only when invoked. It reads uncommitted changes only, so a committed edit is not seen; a changed expected value on its own line or in test data is not seen; it checks that quotes exist, not that they support the decision or that the stated runs happened. `npm run check` does not reject a weakened assertion or schema, an added `test.fail()`, retries set in config, lengthened timeouts or an app bug fixed in a test. The sleep rule misses a timer with its own block. The test-case eval bans words such as `invalid`, so it can reject a legitimate negative case. L1-06 is shown by real runs, not a mechanical check (owner-approved, 2026-12-04).
+- Size: product code +83, eval code +104, total +187, accepted by the owner (cap line in `docs/PLAN-V2.md`).

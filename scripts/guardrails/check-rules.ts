@@ -17,6 +17,22 @@ const VIOLATION_RULES = [
       'Arbitrary sleeps (waitForTimeout) are forbidden by CORE_PRINCIPLES. Use web-first assertions or state predicates.',
   },
   {
+    id: 'NO_SLEEP',
+    // A timer that only resolves a promise. A timer with its own block of work is not one.
+    pattern: /setTimeout\(\s*(\w+\s*,|\(\)\s*=>\s*\w+\(\))|timers\/promises/,
+    description: 'A timer used as a sleep is forbidden. Wait for a real condition.',
+  },
+  {
+    id: 'NO_ADDED_RETRIES',
+    pattern: /\bretries\s*:(?!\s*0\b)/,
+    description: 'Retries added in test code hide failures. Only the suite configs set them.',
+  },
+  {
+    id: 'NO_FIXME',
+    pattern: /\btest(\.describe(\.\w+)?)?\.fixme\(/,
+    description: 'test.fixme() is forbidden: a failing test is reported, not parked.',
+  },
+  {
     id: 'NO_XPATH',
     // A quote immediately followed by // is an XPath locator - matched without
     // requiring the closing quote, since the old [^'"`]* middle broke on a

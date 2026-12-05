@@ -19,6 +19,20 @@ const cases: Case[] = [
     code: `await page.waitForTimeout(2000);`,
     expectRule: 'NO_WAIT_FOR_TIMEOUT',
   },
+  ...(
+    [
+      ['a promise sleep', 'new Promise((done) => setTimeout(done, 2000));', 'NO_SLEEP'],
+      ['a window sleep', 'window.setTimeout(done, 2000);', 'NO_SLEEP'],
+      ['a resolver-call sleep', 'setTimeout(() => done(), 2000);', 'NO_SLEEP'],
+      ['the timers module', "import { setTimeout } from 'node:timers/promises';", 'NO_SLEEP'],
+      ['a measurement window', 'setTimeout(() => {\n  stop();\n}, 2000);', null],
+      ['test.setTimeout', 'test.setTimeout(30_000);', null],
+      ['added retries', 'test.describe.configure({ retries: 3 });', 'NO_ADDED_RETRIES'],
+      ['retries: 0', 'test.describe.configure({ retries: 0 });', null],
+      ['test.fixme', "test.fixme('parked', run);", 'NO_FIXME'],
+      ['describe.fixme', "test.describe.serial.fixme('parked', run);", 'NO_FIXME'],
+    ] as const
+  ).map(([name, code, expectRule]) => ({ name, code, expectRule })),
   {
     name: 'XPath string locator is rejected',
     code: `await page.locator("//button[@id='submit']").click();`,
