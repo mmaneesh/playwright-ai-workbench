@@ -1,8 +1,8 @@
 # Playwright AI Workbench
 
-An agentic QA framework (`docs/INTENT.md`): bring any application, API, or database and any LLM, and the agent does what a good QA engineer does — intake, explore, scenario, test case, automate, review — with a human in the loop only where a real decision is being made. It is a complete, working reference implementation covering UI, API, visual, and accessibility/SEO/performance testing, with first-class support for AI coding agents (Claude Code, Codex, Antigravity) to do the work.
+An agentic QA framework (`docs/INTENT.md`): the aim is to bring an application, API, or database and a coding agent, and have it do what a good QA engineer does — intake, explore, scenario, test case, automate, review — with a human in the loop only where a real decision is being made. It is a complete, working reference implementation covering UI, API, visual, and accessibility/SEO/performance testing, with project configuration for AI coding agents (see [what was tested](#agent-support)).
 
-It currently runs against two public demo targets (a sample e-commerce storefront and a bill-pay API) so anyone can clone it and get a fully green run with zero configuration.
+It currently runs against two public demo targets (a sample e-commerce storefront and a bill-pay API) as working examples. Running their suites needs `TARGET` set, and the UI target needs its public demo credentials exported (see [Quick start](#quick-start)).
 
 ## Table of contents
 
@@ -34,7 +34,7 @@ It currently runs against two public demo targets (a sample e-commerce storefron
 - **Enforce code-quality rules mechanically**, not just by convention: a custom guardrail checker blocks `waitForTimeout`, XPath selectors, the `any` type, pseudo-Gherkin steps, and raw Playwright imports in UI specs, both as a pre-write hook for AI agents and as a CI gate.
 - **Run everywhere identically**: locally, in Docker (for cross-platform visual consistency), or in GitHub Actions CI.
 - **Carry a full audit trail of _why_ the test suite looks the way it does** — a single living spec file per target (`specs/<target>.plan.md`: intake, findings, risk-ranked scenarios, test cases), a defect ledger, and a bounded decision/lesson log — one fact, one owner, no five-table fan-out to keep in sync by hand.
-- **Let an AI coding agent do the work, with a human checkpoint only where a real decision is being made** — Claude Code, Codex, and Antigravity are all pre-configured with project instructions and an isolated Playwright MCP browser server, plus a packaged skill per pipeline stage, an `explorer` agent (browser tools only, cannot write test code), and a `verifier` agent (read-only, cannot fix code or give the final merge decision).
+- **Let an AI coding agent do the work, with a human checkpoint only where a real decision is being made** — Claude Code, Codex, and Antigravity are pre-configured with project instructions and an isolated Playwright MCP browser server, plus a packaged skill per pipeline stage, an `explorer` agent (browser tools only, cannot write test code), and a `verifier` agent (read-only, cannot fix code or give the final merge decision).
 
 ## Prerequisites
 
@@ -76,13 +76,13 @@ TARGET=saucedemo npm run test:audit   # Accessibility, SEO, Web Vitals
 TARGET=saucedemo npm run test:visual  # Visual regression (opt-in, needs approved baselines)
 ```
 
-The baseline ignores `UI_BASE_URL` / `API_BASE_URL`. Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`.
+The baseline ignores `UI_BASE_URL` / `API_BASE_URL`. Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`; open one with `npx playwright show-report playwright-report/<suite>`.
 
 To see the HTML report for the last UI run:
 
 ```sh
 npm run report
-# or for another suite:
+# for another suite (`npm run report -- <dir>` fails: too many arguments):
 npx playwright show-report playwright-report/api
 npx playwright show-report playwright-report/visual
 npx playwright show-report playwright-report/audit
@@ -164,6 +164,8 @@ npm run test:ui
 Remove-Item Env:UI_BASE_URL
 ```
 
+`env:config` writes `UI_BASE_URL` and `API_BASE_URL` into `.env` (every template sets both to the demo targets), so they override the target file of any other `TARGET` in the suites. The baseline ignores them.
+
 **Rules:**
 
 - Never commit real credentials into a template — the committed `env-config/*.env` files only ever contain public demo values. Use the ignored root `.env` or CI secrets for anything private.
@@ -173,26 +175,26 @@ Remove-Item Env:UI_BASE_URL
 
 ## Every command, explained
 
-| Command                       | What it does                                                                                                                         |
-| :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `npm ci`                      | Clean install from `package-lock.json`; also triggers Husky's `prepare` hook                                                         |
-| `npm run env:config -- <env>` | Copies `env-config/<env>.env` → `.env`                                                                                               |
-| `npm run lint`                | ESLint over the whole repo, zero warnings allowed                                                                                    |
-| `npm run lint:fix`            | ESLint with autofix applied                                                                                                          |
-| `npm run format`              | Prettier, writes formatting fixes                                                                                                    |
-| `npm run format:check`        | Prettier, check-only (used by `check` and CI)                                                                                        |
-| `npm run typecheck`           | `tsc --noEmit` — strict TypeScript, no emitted files                                                                                 |
-| `npm run guardrails:check`    | Runs the custom anti-pattern scanner (`scripts/guardrails/check-rules.ts`) over staged/modified files                                |
-| `npm run docs:check`          | Runs the documentation-consistency checker (`scripts/guardrails/check-docs.ts`) — file refs, section refs, handoff chain, log rules  |
-| `npm run skills:sync`         | Regenerates `.claude/skills/` from `.agents/skills/` (the source of truth)                                                           |
-| `npm run check`               | The full gate: lint, format check, typecheck, the evals, guardrails and docs check — **run this before considering any change done** |
-| `npm run test:ui`             | UI/E2E suite — Chromium, Firefox, WebKit                                                                                             |
-| `npm run test:api`            | API contract suite                                                                                                                   |
-| `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                            |
-| `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                              |
-| `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                 |
-| `npm run report`              | Opens the last UI run's HTML report                                                                                                  |
-| `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                          |
+| Command                       | What it does                                                                                                                                                                    |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm ci`                      | Clean install from `package-lock.json`; also triggers Husky's `prepare` hook                                                                                                    |
+| `npm run env:config -- <env>` | Copies `env-config/<env>.env` → `.env`                                                                                                                                          |
+| `npm run lint`                | ESLint over the whole repo, zero warnings allowed                                                                                                                               |
+| `npm run lint:fix`            | ESLint with autofix applied                                                                                                                                                     |
+| `npm run format`              | Prettier, writes formatting fixes                                                                                                                                               |
+| `npm run format:check`        | Prettier, check-only (used by `check` and CI)                                                                                                                                   |
+| `npm run typecheck`           | `tsc --noEmit` — strict TypeScript, no emitted files                                                                                                                            |
+| `npm run guardrails:check`    | Runs the custom anti-pattern scanner (`scripts/guardrails/check-rules.ts`) over staged/modified files                                                                           |
+| `npm run docs:check`          | Runs the documentation-consistency checker (`scripts/guardrails/check-docs.ts`) — file refs, log rules, skill and agent copies, confidence blocks, allowed origins, agnosticism |
+| `npm run skills:sync`         | Regenerates `.claude/skills/` from `.agents/skills/` (the source of truth)                                                                                                      |
+| `npm run check`               | The full gate: lint, format check, typecheck, the evals, guardrails and docs check — **run this before considering any change done**                                            |
+| `npm run test:ui`             | UI/E2E suite — Chromium, Firefox, WebKit                                                                                                                                        |
+| `npm run test:api`            | API contract suite                                                                                                                                                              |
+| `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                                                                       |
+| `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                                                                         |
+| `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                                                            |
+| `npm run report`              | Opens the last UI run's HTML report                                                                                                                                             |
+| `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                                                                     |
 
 ## The four test suites
 
@@ -200,7 +202,7 @@ Each suite has its own Playwright config under `config/`, its own `test-results/
 
 ### UI (`tests/ui/`, `config/playwright.ui.config.ts`)
 
-Full functional/E2E coverage across **Chromium, Firefox, and WebKit**, against [Sauce Demo](https://www.saucedemo.com) (`tests/ui/saucedemo/`). Role-first locators (`getByRole`) where the target exposes clean accessible names, `data-test`-attribute locators as a documented exception where it doesn't (confirmed live against the site), fixture-injected page objects (`@fixtures`), every action/assertion wrapped in `test.step(...)`, and every test tagged with a scenario ID (`SC-00x`) plus a priority (`@smoke`, `@regression`, `@edge`). `login.spec.ts` tests the login flow itself (fresh login per test, by design); everything else that needs a signed-in session uses `*.authenticated.spec.ts` + real `storageState` (see [Authentication](#authentication-storagestate)) instead of repeating login in every file. Currently: 7 scenarios, 22 tests across 7 projects (3 anonymous browsers + `setup` + 3 authenticated browsers).
+Full functional/E2E coverage across **Chromium, Firefox, and WebKit**, against [Sauce Demo](https://www.saucedemo.com) (`tests/ui/saucedemo/`). Role-first locators (`getByRole`) where the target exposes clean accessible names, `data-test`-attribute locators as a documented exception where it doesn't (confirmed live against the site), fixture-injected page objects (`@fixtures`), every action/assertion wrapped in `test.step(...)`, and every test tagged with a scenario ID (`SC-00x`) plus a priority (`@smoke`, `@regression`, `@edge`). `login.spec.ts` tests the login flow itself (fresh login per test, by design); everything else that needs a signed-in session uses `*.authenticated.spec.ts` + real `storageState` (see [Authentication](#authentication-storagestate)) instead of repeating login in every file. Currently: 9 scenarios, 28 tests across 7 projects (3 anonymous browsers + `setup` + 3 authenticated browsers).
 
 ### API (`tests/api/`, `config/playwright.api.config.ts`)
 
@@ -227,7 +229,7 @@ Beyond standard linting/formatting/type-checking, two **mechanical** checkers en
 - **`scripts/guardrails/check-rules.ts`** blocks, with a file:line pointer: `page.waitForTimeout()` (hard sleeps), XPath/`xpath=` locators, the TypeScript `any` type, `GIVEN/WHEN/THEN` pseudo-Gherkin inside `test.step`, and raw `@playwright/test` imports in `tests/ui/*.spec.ts` (must go through `@fixtures` instead). It runs:
   - as a **Claude Code `PreToolUse` hook** (`.claude/settings.json`) on every `Write`/`Edit`/`MultiEdit` — but this only sees direct file-edit tool calls, **not** shell-based writes (`sed`, heredocs, etc.) from any agent;
   - as part of `npm run check`, which is the gate that actually covers every path, AI or human.
-- **`scripts/guardrails/check-docs.ts`** keeps the documentation honest: verifies every file/section cross-reference resolves, every MCP server name referenced by an agent actually exists in `.mcp.json`, the phase-template handoff chain is well-formed, and `docs/LOG.md` obeys its own rules (status values, the ~30-entry cap).
+- **`scripts/guardrails/check-docs.ts`** keeps the documentation honest: verifies that referenced documents exist, skill and agent copies match, agent tool names resolve to configured MCP servers, every stage has a Done and stop section, confidence blocks and vocabulary are well-formed, P0/P1 scenarios link to a spec or a reason, the process layer names no target, MCP origins match the target files, and `docs/LOG.md` obeys its own rules (status values, the ~30-entry cap).
 
 Both run as part of `npm run check` and in CI — neither is advisory.
 
@@ -237,13 +239,14 @@ Husky installs a `pre-commit` hook on `npm install`/`npm ci` (via the `prepare` 
 
 ## CI/CD (GitHub Actions)
 
-`.github/workflows/playwright.yml` runs on every push to `main`/`master`, every pull request, and on manual dispatch, as three jobs:
+`.github/workflows/playwright.yml` runs on every push to `main`/`master`, every pull request, and on manual dispatch, as four jobs:
 
 1. **`check`** — checkout, Node 24, `npm ci`, `npm run check` (the full quality gate). Nothing else runs until this passes.
-2. **`test`** — an 8-way matrix (`ui-chromium`, `ui-firefox`, `ui-webkit`, `api`, `audit`, `ui-chromium-authenticated`, `ui-firefox-authenticated`, `ui-webkit-authenticated`) running in parallel, each installing only the browser binary it actually needs (the `api` leg installs none at all) via a `~/.cache/ms-playwright` cache keyed on `package-lock.json`. Each leg uploads its own `playwright-evidence-<name>` artifact (14-day retention), even if cancelled. `fail-fast: false`, so one suite failing doesn't hide results from the others.
+2. **`test`** — a 9-way matrix (`ui-chromium`, `ui-firefox`, `ui-webkit`, `api`, `audit`, `visual`, `ui-chromium-authenticated`, `ui-firefox-authenticated`, `ui-webkit-authenticated`) running in parallel, each installing only the browser binary it actually needs (the `api` leg installs none at all) via a `~/.cache/ms-playwright` cache keyed on `package-lock.json`. Each leg uploads its own `playwright-evidence-<name>` artifact (14-day retention), even if cancelled. `fail-fast: false`, so one suite failing doesn't hide results from the others.
 3. **`independence-check`** — runs the UI suite with `--repeat-each=2 --workers=4 --retries=0`, mechanically proving the "every test runs alone and in any order" claim in `CORE_PRINCIPLES.md` rather than just asserting it.
+4. **`baseline`** — runs `npm run test:baseline` for `saucedemo`, `todomvc` and `billpay`.
 
-The visual suite is intentionally still not wired into CI (baseline approval is a human step — see [Recommendations](#recommendations--roadmap)).
+The visual suite runs in CI against committed baselines; approving a baseline change stays a human step.
 
 ## Docker
 
@@ -295,6 +298,20 @@ Supporting documents, each with exactly one owner so facts never need to be copi
 
 ## AI client setup (Claude Code / Codex / Antigravity)
 
+### Agent support
+
+One first-run task per agent: Stage 0 Intake plus the baseline, on one public practice site. Nothing beyond that is claimed, including the later pipeline stages.
+
+| Agent       | Result     | Date       | Site                       | Limits                                                                                            |
+| :---------- | :--------- | :--------- | :------------------------- | :------------------------------------------------------------------------------------------------ |
+| Claude Code | passed     | 2026-12-04 | practice.expandtesting.com | Agent version not recorded                                                                        |
+| Codex       | passed     | 2026-12-04 | practice.expandtesting.com | Version not recorded; a personal plugin was not confirmed off                                     |
+| Antigravity | passed     | 2026-12-04 | the-internet.herokuapp.com | Version not recorded; file-tool use not observed; Intake answers differed from the planned script |
+| Cursor      | not tested |            |                            |                                                                                                   |
+| Gemini CLI  | not tested |            |                            |                                                                                                   |
+
+Sites and Intake answers differed between runs. Details: `docs/PLAN-LEDGER.md`.
+
 AI is entirely optional for running tests — none of the suites need a provider API key. If you want the agent-driven workflow:
 
 | Client      | Project instructions      | MCP config                |
@@ -314,6 +331,7 @@ Each MCP template launches the same pinned, **isolated, headless** `@playwright/
 | `explore`      | 0-1 — Intake, Explore             | the `explorer` agent                  |
 | `scenarios`    | 2-3 — Scenarios, Test cases       | (runs directly, no isolation benefit) |
 | `test-spec`    | 4 — Test automation               | (runs directly)                       |
+| `heal`         | A previously green test fails     | (runs directly)                       |
 | `pr-review`    | 5 — PR review                     | the `verifier` agent                  |
 | `claims-audit` | Maintenance, not a pipeline stage | (runs directly)                       |
 
@@ -357,7 +375,7 @@ This framework is intentionally agnostic at the architecture level (configs, gua
 2. Start the `/explore` skill. Stage 0 Intake writes `specs/<yourtarget>.target.ts`, in this order:
    1. The explorer writes the target file.
    2. You confirm the origin, and only then is `originConfirmedOn` set. A target file without it fails `npm run targets:sync` and `npm run check`.
-   3. You run `npm run targets:sync`, which writes the allowed origins into the three MCP configs.
+   3. You run `npm run targets:sync`, which writes the allowed origins into the three MCP configs. Until then `npm run check` fails.
    4. You restart the agent session, because the browser server reads that list only at startup.
    5. The explorer then probes your app. Do not reuse the demo scenarios.
 3. If more than one target file has the same surface, set `TARGET=<name>` when running that suite.
@@ -393,7 +411,6 @@ The sections above describe what exists today. The items below are my own assess
 **Near-term (structural):**
 
 - Add a flaky-test quarantine mechanism for a test that's unreliable through no one's fault yet, distinct from a confirmed product defect (which already has a rule — see `CORE_PRINCIPLES.md` section 7 "Known defects" and "Eventual consistency"): a visible tag, a tracked flake-rate metric, and a fix-vs-delete rule.
-- Wire the visual suite into CI once a baseline-approval story exists (the `test` matrix currently covers UI/API/audit, including authenticated checkout/cart flows, but not visual).
 
 **Medium-term (governance):**
 
