@@ -14,6 +14,9 @@ const baseUrl = z
   .refine((value) => /^https?:\/\//.test(value), 'must be an http(s) URL')
   .refine((value) => !/\/\/[^/]*@/.test(value), 'must not embed credentials');
 const urlPath = z.string().startsWith('/');
+// An environment name is also the name of its file in env-config/.
+export const ENV_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const addresses = z.object({ ui: baseUrl.optional(), api: baseUrl.optional() }).strict();
 
 const uiSchema = z
   .object({
@@ -85,6 +88,10 @@ export const TargetSchema = z
     summary: text,
     ui: uiSchema.optional(),
     api: apiSchema.optional(),
+    // Addresses per ENV=<name>; the target file is their only home. Never secrets.
+    environments: z
+      .record(z.string().regex(ENV_NAME, 'must be an environment name'), addresses)
+      .optional(),
     database: databaseSchema,
     auth: authSchema,
     constraints: z.array(text),

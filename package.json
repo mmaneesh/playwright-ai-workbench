@@ -35,8 +35,7 @@
     "prepare": "husky",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix --max-warnings=0",
-    "format": "prettier . --write",
-    "env:config": "node -e \"require('fs').copyFileSync('env-config/'+process.argv[1]+'.env','.env')\""
+    "format": "prettier . --write"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.10.1",

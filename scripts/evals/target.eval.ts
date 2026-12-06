@@ -44,6 +44,21 @@ function reject(label: string, change: object, message: RegExp): void {
 expectName('a valid file is accepted', () => parseTarget(web, 'fixture'), 'web-one');
 reject('a missing field is rejected', { scope: undefined }, /scope: Required/);
 reject('a file with no surface is rejected', { ui: undefined }, /at least one surface/);
+expectName(
+  'addresses per environment are accepted',
+  () => parseTarget({ ...web, environments: { stg: { ui: 'https://stg.example' } } }, 'fixture'),
+  'web-one'
+);
+reject(
+  'a secret in an environment entry is rejected',
+  { environments: { stg: { ui: 'https://stg.example', token: 'abc' } } },
+  /Unrecognized key.*token/
+);
+reject(
+  'a non-URL address in an environment is rejected',
+  { environments: { stg: { ui: 'stg.example' } } },
+  /environments\.stg\.ui/
+);
 reject('an unknown key is rejected', { password: 'hunter2' }, /Unrecognized key.*password/);
 reject(
   'a secret value where a variable name belongs is rejected',

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
 import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
 

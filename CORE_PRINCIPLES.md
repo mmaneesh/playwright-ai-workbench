@@ -8,18 +8,18 @@ This document defines the core principles of our test automation framework. Ever
 
 Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 
-| Command                       | Purpose                                                            |
-| :---------------------------- | :----------------------------------------------------------------- |
-| `npm run env:config -- <env>` | Atomic environment switch (`dev`, `stg`, `uat`, `prod`)            |
-| `npm run check`               | Quality check: runs linter, format check, and typecheck            |
-| `npm run test:ui`             | Run UI and E2E tests                                               |
-| `npm run test:api`            | Run API contract tests                                             |
-| `npm run test:visual`         | Run visual regression tests (Docker: `npm run test:visual:docker`) |
-| `npm run test:audit`          | Run Accessibility, Web Vitals, and SEO audits                      |
-| `npm run test:baseline`       | Run the baseline for the target named by `TARGET`                  |
-| `npm run eval:targets`        | Check the target-file schema and resolver cases                    |
-| `npm run heal:verify <file>`  | Downgrade a heal verdict to ASK when it is not verified            |
-| `npm run guardrails:check`    | Run pure TypeScript rule checker on staged/modified files          |
+| Command                        | Purpose                                                            |
+| :----------------------------- | :----------------------------------------------------------------- |
+| `ENV=<name> npm run <command>` | Load `env-config/<name>.env` directly (git-ignored, secrets only)  |
+| `npm run check`                | Quality check: runs linter, format check, and typecheck            |
+| `npm run test:ui`              | Run UI and E2E tests                                               |
+| `npm run test:api`             | Run API contract tests                                             |
+| `npm run test:visual`          | Run visual regression tests (Docker: `npm run test:visual:docker`) |
+| `npm run test:audit`           | Run Accessibility, Web Vitals, and SEO audits                      |
+| `npm run test:baseline`        | Run the baseline for the target named by `TARGET`                  |
+| `npm run eval:targets`         | Check the target-file schema and resolver cases                    |
+| `npm run heal:verify <file>`   | Downgrade a heal verdict to ASK when it is not verified            |
+| `npm run guardrails:check`     | Run pure TypeScript rule checker on staged/modified files          |
 
 ---
 

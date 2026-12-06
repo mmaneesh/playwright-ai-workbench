@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../helpers/env.helper';
 import { test as base, type APIRequestContext } from '@playwright/test';
 import { baseUrlFor } from '../helpers/target.helper';
 import { UserResponseSchema } from '../types/schemas/user.schema';

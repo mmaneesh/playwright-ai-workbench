@@ -8,7 +8,6 @@ import { TargetSchema, type Surface, type Target } from '../types/schemas/target
 
 const SPECS_DIR = fileURLToPath(new URL('../specs', import.meta.url));
 const ARTICLE: Record<Surface, string> = { ui: 'a ui', api: 'an api' };
-const URL_OVERRIDES: Record<Surface, string> = { ui: 'UI_BASE_URL', api: 'API_BASE_URL' };
 
 export function parseTarget(input: unknown, source: string): Target {
   const result = TargetSchema.safeParse(input);
@@ -54,12 +53,16 @@ export function pickTarget(targets: Target[], surface: Surface, requested?: stri
   return matches[0];
 }
 
-// An explicit UI_BASE_URL / API_BASE_URL still wins over the target file.
+// The address comes from the target file; with ENV set, from that environment's entry.
 export async function baseUrlFor(surface: Surface): Promise<string> {
-  const override = process.env[URL_OVERRIDES[surface]];
-  if (override) return override;
   const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
-  const url = target[surface]!.baseUrl;
+  const env = process.env.ENV;
+  const url = env ? target.environments?.[env]?.[surface] : target[surface]!.baseUrl;
+  if (!url) {
+    throw new Error(
+      `ENV=${env} has no ${surface} address in specs/${target.name}.target.ts (environments.${env}.${surface})`
+    );
+  }
   // Workers reload the config; say it once, from the main process.
   if (process.env.TEST_WORKER_INDEX === undefined) {
     console.log(`Target for ${surface}: ${target.name} (${url})`);
@@ -67,8 +70,7 @@ export async function baseUrlFor(surface: Surface): Promise<string> {
   return url;
 }
 
-// The test-id attribute is a fact about the app, so it comes from the target file even
-// when a URL override is set.
+// The test-id attribute is a fact about the app, so it comes from the target file.
 export async function testIdAttributeFor(surface: 'ui'): Promise<string> {
   const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
   return target[surface]!.testIdAttribute ?? 'data-testid';

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../helpers/env.helper';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,11 +16,7 @@ if (!target) {
   process.exit(1);
 }
 
-for (const name of ['UI_BASE_URL', 'API_BASE_URL']) {
-  if (process.env[name]) console.warn(`Warning: ${name} is set and ignored by the baseline.`);
-}
-// Empty rather than deleted, so dotenv in the configs does not restore them from .env.
-const env = { ...process.env, UI_BASE_URL: '', API_BASE_URL: '', BASELINE_RUN: '1' };
+const env = { ...process.env, BASELINE_RUN: '1' };
 const results: string[] = [];
 let failed = false;
 let ran = 0;
