@@ -4,7 +4,7 @@ Amended 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); 
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
-happened to grow into. `docs/PLAN-V2.md` is the active
+happened to grow into. `docs/maintainers/PLAN-V2.md` is the active
 plan derived from this file (the earlier one is the shipped v1 plan, in git history); if a
 plan and this file disagree, this file wins and the plan is wrong.
 
@@ -62,7 +62,7 @@ getting real value on the first prompt is the actual bar, not an aspiration.
 
 The five stages above stay the way to do deeper work. A newcomer gets a shorter
 path on top of them. Owner-approved 2026-12-05. Built and run headless with Claude Code on public practice sites
-(2026-12-06; `docs/PLAN-V2.md` v2 Phase 5.5 and its "Built ahead" lines); the human
+(2026-12-06; `docs/maintainers/PLAN-V2.md` v2 Phase 5.5 and its "Built ahead" lines); the human
 trial is still open.
 
 1. The user asks how to get started.

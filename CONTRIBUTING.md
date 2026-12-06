@@ -18,7 +18,7 @@ Node.js 22 or newer. `npm ci` also installs the Husky pre-commit hook.
 - Run the tests your change touches against the real app and quote the result in the pull request. Browser tests are not part of `npm run check`.
 - Do not edit `.claude/skills/` by hand. Edit `.agents/skills/`, then run `npm run skills:sync`.
 - One fact has one owner: link to it, do not copy it. The process layer (`AGENTS.md`, `CORE_PRINCIPLES.md`, every agent and skill) never names a specific app. `npm run docs:check` enforces this.
-- Record only agreed decisions in `docs/LOG.md`. Update `docs/PLAN-LEDGER.md` in the same commit as the work, and tick an item only after it is verified.
+- Record only agreed decisions in `docs/LOG.md`. Update `docs/maintainers/PLAN-LEDGER.md` in the same commit as the work, and tick an item only after it is verified.
 - Never commit a password, key, token or saved session. `.env`, `env-config/*.env` (except `env-config/example.env`) and `playwright/.auth/` are git-ignored.
 
 ## Branches and pull requests
