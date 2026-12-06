@@ -61,8 +61,7 @@ npm ci
 # 2. Install the actual browser binaries Playwright drives
 npx playwright install --with-deps
 
-# 3. Pick a target environment (copies env-config/<name>.env -> .env)
-npm run env:config -- dev
+# 3. Optional: name an environment with ENV=<name> (see Environment configuration)
 
 # 4. Run the full quality gate (lint, format check, typecheck, guardrails, docs check)
 npm run check
@@ -78,7 +77,7 @@ TARGET=saucedemo npm run test:audit   # Accessibility, SEO, Web Vitals
 TARGET=saucedemo npm run test:visual  # Visual regression (opt-in, needs approved baselines)
 ```
 
-The baseline ignores `UI_BASE_URL` / `API_BASE_URL`. Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`; open one with `npx playwright show-report playwright-report/<suite>`.
+Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`; open one with `npx playwright show-report playwright-report/<suite>`.
 
 To see the HTML report for the last UI run:
 
@@ -110,7 +109,7 @@ playwright-ai-workbench/
 │   ├── PLAN-LEDGER.md          # What's actually been verified vs. just planned
 │   ├── templates/             # Shared vocabulary (IDs, priority, SFDIPOT, oracles) + defect record format
 │   └── targets/               # <target>-defects.md (that target's ledger)
-├── env-config/                 # Plain .env templates per environment (dev/stg/uat/prod)
+├── env-config/                 # One git-ignored <name>.env per environment (ENV=<name>); blank example.env
 ├── fixtures/                   # Composable Playwright fixtures (dependency injection)
 │   ├── ui.fixture.ts           # Injects page objects and components
 │   ├── api.fixture.ts          # Injects an authenticated APIRequestContext
@@ -141,62 +140,42 @@ playwright-ai-workbench/
 
 ## Environment configuration
 
-Base URLs come from the target files (`specs/<target>.target.ts`). `UI_BASE_URL` / `API_BASE_URL`, from the shell or `.env`, still win over them. Without an override, `helpers/target.helper.ts` uses `TARGET=<name>` if set, otherwise the only target file with the surface the suite needs.
+Web and API addresses come only from the target file (`specs/<target>.target.ts`). `UI_BASE_URL` / `API_BASE_URL` are rejected with a plain message wherever they are set. `helpers/target.helper.ts` uses `TARGET=<name>` if set, otherwise the only target file with the surface the suite needs.
 
-| Template                                      | Target                                                                                                                               |
-| :-------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `env-config/dev.env`                          | Sauce Demo + bill-pay API (default local dev)                                                                                        |
-| `env-config/stg.env` / `uat.env` / `prod.env` | Same Sauce Demo + bill-pay API values as `dev.env` today — overwrite with your own per-environment URLs once you bring a real target |
-
-Switch environments:
+An environment is a git-ignored file `env-config/<name>.env` (any name, same keys, secrets only), chosen with `ENV=<name>`. It is loaded directly and never copied over `.env`; the run prints `Environment: <name>`. Without `ENV`, the plain `.env` is used as before. An unknown name stops and lists the files found. With `ENV` set, the address comes from the target file's `environments` entry for that name (`environments: { stg: { ui: '...', api: '...' } }`); a missing entry fails.
 
 ```sh
-npm run env:config -- dev   # or stg / uat / prod
+cp env-config/example.env env-config/stg.env   # fill in the secrets
+ENV=stg TARGET=saucedemo npm run test:ui
 ```
-
-Override a single URL for one run without touching `.env` (shell/CI variables always win over `.env`):
-
-```sh
-# macOS/Linux
-UI_BASE_URL=https://your-test-app.example npm run test:ui
-
-# PowerShell
-$env:UI_BASE_URL = 'https://your-test-app.example'
-npm run test:ui
-Remove-Item Env:UI_BASE_URL
-```
-
-`env:config` writes `UI_BASE_URL` and `API_BASE_URL` into `.env` (every template sets both to the demo targets), so they override the target file of any other `TARGET` in the suites. The baseline ignores them.
 
 **Rules:**
 
-- Never commit real credentials into a template — the committed `env-config/*.env` files only ever contain public demo values. Use the ignored root `.env` or CI secrets for anything private.
-- `.env` and `.env.*` are gitignored (except `.env.example`, if you add one).
+- Only the blank `env-config/example.env` is committed; every other environment file, `.env` and `.env.*` is git-ignored. Use CI secrets for anything private.
 - TLS verification stays enabled; do not disable it to work around a private certificate — fix the trust chain instead.
 - Selecting `prod` does **not** authorize mutating test runs against it. Get explicit approval before running anything that writes data to a production target.
 
 ## Every command, explained
 
-| Command                       | What it does                                                                                                                                                                      |
-| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm ci`                      | Clean install from `package-lock.json`; also triggers Husky's `prepare` hook                                                                                                      |
-| `npm run env:config -- <env>` | Copies `env-config/<env>.env` → `.env`                                                                                                                                            |
-| `npm run lint`                | ESLint over the whole repo, zero warnings allowed                                                                                                                                 |
-| `npm run lint:fix`            | ESLint with autofix applied                                                                                                                                                       |
-| `npm run format`              | Prettier, writes formatting fixes                                                                                                                                                 |
-| `npm run format:check`        | Prettier, check-only (used by `check` and CI)                                                                                                                                     |
-| `npm run typecheck`           | `tsc --noEmit` — strict TypeScript, no emitted files                                                                                                                              |
-| `npm run guardrails:check`    | Runs the custom anti-pattern scanner (`scripts/guardrails/check-rules.ts`) over staged/modified files                                                                             |
-| `npm run docs:check`          | Runs the documentation-consistency checker (`scripts/guardrails/check-docs.ts`) — file refs, log rules, skill and agent copies, confidence blocks, hardcoded origins, agnosticism |
-| `npm run skills:sync`         | Regenerates `.claude/skills/` from `.agents/skills/` (the source of truth)                                                                                                        |
-| `npm run check`               | The full gate: lint, format check, typecheck, the evals, guardrails and docs check — **run this before considering any change done**                                              |
-| `npm run test:ui`             | UI/E2E suite — Chromium, Firefox, WebKit                                                                                                                                          |
-| `npm run test:api`            | API contract suite                                                                                                                                                                |
-| `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                                                                         |
-| `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                                                                           |
-| `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                                                              |
-| `npm run report`              | Opens the last UI run's HTML report                                                                                                                                               |
-| `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                                                                       |
+| Command                      | What it does                                                                                                                                                                      |
+| :--------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                     | Clean install from `package-lock.json`; also triggers Husky's `prepare` hook                                                                                                      |
+| `npm run lint`               | ESLint over the whole repo, zero warnings allowed                                                                                                                                 |
+| `npm run lint:fix`           | ESLint with autofix applied                                                                                                                                                       |
+| `npm run format`             | Prettier, writes formatting fixes                                                                                                                                                 |
+| `npm run format:check`       | Prettier, check-only (used by `check` and CI)                                                                                                                                     |
+| `npm run typecheck`          | `tsc --noEmit` — strict TypeScript, no emitted files                                                                                                                              |
+| `npm run guardrails:check`   | Runs the custom anti-pattern scanner (`scripts/guardrails/check-rules.ts`) over staged/modified files                                                                             |
+| `npm run docs:check`         | Runs the documentation-consistency checker (`scripts/guardrails/check-docs.ts`) — file refs, log rules, skill and agent copies, confidence blocks, hardcoded origins, agnosticism |
+| `npm run skills:sync`        | Regenerates `.claude/skills/` from `.agents/skills/` (the source of truth)                                                                                                        |
+| `npm run check`              | The full gate: lint, format check, typecheck, the evals, guardrails and docs check — **run this before considering any change done**                                              |
+| `npm run test:ui`            | UI/E2E suite — Chromium, Firefox, WebKit                                                                                                                                          |
+| `npm run test:api`           | API contract suite                                                                                                                                                                |
+| `npm run test:visual`        | Visual regression suite (desktop/tablet/mobile viewports)                                                                                                                         |
+| `npm run test:visual:docker` | Same, inside the `visual-tests` Docker service for consistent rendering                                                                                                           |
+| `npm run test:audit`         | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                                                              |
+| `npm run report`             | Opens the last UI run's HTML report                                                                                                                                               |
+| `npm run precommit`          | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                                                                       |
 
 ## The four test suites
 
@@ -372,9 +351,9 @@ Full rules, including test-structure conventions (one scenario per test, `test.d
 
 ## Adapting this to your own application
 
-This framework is intentionally agnostic at the architecture level (configs, guardrails, CI shape, the agentic pipeline, the generic audit suite — `docs/INTENT.md` §2) but **not** magically portable at the test level — swapping `UI_BASE_URL`/`API_BASE_URL` alone does not adapt page objects, locators, or scenarios to a different application. To point this at your own app:
+This framework is intentionally agnostic at the architecture level (configs, guardrails, CI shape, the agentic pipeline, the generic audit suite — `docs/INTENT.md` §2) but **not** magically portable at the test level — swapping the address alone does not adapt page objects, locators, or scenarios to a different application. To point this at your own app:
 
-1. Remove any `UI_BASE_URL` / `API_BASE_URL` left in `.env`: it overrides your target file.
+1. Remove any `UI_BASE_URL` / `API_BASE_URL` left in `.env`: it is rejected.
 2. Start the `/explore` skill. Stage 0 Intake writes `specs/<yourtarget>.target.ts`, in this order:
    1. The explorer writes the target file.
    2. You say whether you are allowed to test it and confirm the origin, and only then is `originConfirmedOn` set.
@@ -400,7 +379,7 @@ To point this framework at your own auth-gated application: write its real login
 | :----------------------------------------------------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run lint`/`npm run check` fails with a config-not-found error | A config file got mangled (e.g. renamed to `.txt` by an email/zip scanner) | Confirm `eslint.config.mjs` and `.husky/pre-commit` exist as real files, not `.txt`                                                      |
 | Browser tests fail immediately with a launch error                 | Playwright browser binaries not installed                                  | `npx playwright install --with-deps`                                                                                                     |
-| Tests hit the wrong URL                                            | No `.env` selected, or a shell variable is overriding it                   | `npm run env:config -- <env>`; check `echo $UI_BASE_URL` / `$env:UI_BASE_URL` isn't set                                                  |
+| Tests hit the wrong URL                                            | Wrong `TARGET`, or `ENV` is set                                            | The address is in the target file; check `TARGET`, and `ENV` against its `environments` entry                                            |
 | Visual tests fail on first run                                     | No baseline snapshots exist yet                                            | Run once locally/in Docker with `--update-snapshots`, get human approval, commit the baselines (see `CORE_PRINCIPLES.md` approval gates) |
 | Husky hook doesn't run on commit                                   | Dependencies installed with `--ignore-scripts`                             | Run `npm install` (or `npm ci` without `--ignore-scripts`) at least once to let `prepare` register the hook                              |
 | Docker visual tests render slightly differently than local         | Host OS font/GPU rendering differences                                     | Prefer `npm run test:visual:docker` for anything used as a shared baseline                                                               |

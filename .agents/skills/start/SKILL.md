@@ -32,9 +32,11 @@ covers web UI only, and offer the `explore` skill for deeper work.
    `loginPath`, `usernameEnv` and `passwordEnv` (e.g. `MYAPP_USERNAME`,
    `MYAPP_PASSWORD`). Use `method: 'none'` only for guest, SSO or one-time codes;
    for those, add a `constraints` line saying the app needs the session in
-   `playwright/.auth/<target>.json`.
-4. **Login.** Guest: skip. Otherwise run
-   `npx playwright open --save-storage=playwright/.auth/<target>.json <url>`, tell
+   the session file (step 4).
+4. **Login.** Guest: skip. The session file is `playwright/.auth/<target>.json`, or
+   `playwright/.auth/<target>-<env>.json` when `ENV` is set (one session per
+   environment). Otherwise run
+   `npx playwright open --save-storage=<session file> <url>`, tell
    the user to sign in by hand in the window and close it. The command ends only when
    the window closes, so start it without a short time limit (in the background, or
    with no timeout) and do not stop it: the file is written only when the window is
@@ -63,7 +65,7 @@ covers web UI only, and offer the `explore` skill for deeper work.
    apply any changes the user asks for and ask again.
 7. **Write 3-5 UI tests** with the `test-spec` skill (`CORE_PRINCIPLES.md` owns the
    rules) in `tests/ui/<target>/`. A logged-in spec sets
-   `test.use({ storageState: 'playwright/.auth/<target>.json' })` and is not named
+   `test.use({ storageState: <session file> })` and is not named
    `*.authenticated.spec.ts`: the UI config reserves that suffix for a different
    project. Test data: ask what may be created, use unique values, and say so when
    cleanup is not possible. Never put a password in a spec or a report. Assert every

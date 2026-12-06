@@ -4,8 +4,7 @@ services:
     init: true
     shm_size: '1gb'
     environment:
-      UI_BASE_URL: ${UI_BASE_URL:-}
-      API_BASE_URL: ${API_BASE_URL:-}
+      ENV: ${ENV:-}
       TARGET: ${TARGET:-}
       SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
@@ -24,7 +23,7 @@ services:
     init: true
     shm_size: '1gb'
     environment:
-      UI_BASE_URL: ${UI_BASE_URL:-}
+      ENV: ${ENV:-}
       TARGET: ${TARGET:-}
       SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}

@@ -2,7 +2,7 @@
 
 - **Target Application**: BillPay practice API (third party)
 - **Target URL**: `https://billpay-api.gauravkhurana-practice-api.workers.dev`
-- **Environment**: `env-config/{dev,stg,uat,prod}.env` (`API_BASE_URL`)
+- **Environment**: the target file `specs/billpay.target.ts`
 - **Created**: December 4, 2026
 - **Status**: Active Ledger
 - **Defect tool**: none
