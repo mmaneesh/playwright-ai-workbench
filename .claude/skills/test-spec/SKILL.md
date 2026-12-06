@@ -41,6 +41,12 @@ These two rules own the first run going green; `start` and `change` point here.
   whitespace) or a pattern that allows for it (for example a regular expression with
   `\s*`), never a string copied exactly from a padded element.
 
+## Test data
+
+A test that creates records gives each run its own unique values and removes them in
+the fixture (`fixtures/`) when the test ends, pass or fail. If the app does not allow
+removal, the test says so plainly (a comment and the plan's Unknowns) and the user is told.
+
 ## Procedure
 
 1. Write the page object / fixture / spec per `CORE_PRINCIPLES.md`.

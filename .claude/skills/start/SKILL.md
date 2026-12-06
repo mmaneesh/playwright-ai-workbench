@@ -57,7 +57,9 @@ covers web UI only, and offer the `explore` skill for deeper work.
    line. A saved session carries cookies and localStorage, not sessionStorage. SSO
    and one-time codes work for exploration only.
 5. **Short exploration** of the chosen part only, with the explorer's rules
-   (inspect the live app, never guess a locator). It is not the full Stage 1
+   (inspect the live app, never guess a locator). Anything created in the app while
+   exploring is listed in the plan and removed, or the plan and the user are told why
+   it could not be. It is not the full Stage 1
    checklist: record that in `specs/<target>.plan.md` and in its Confidence Log
    (format in `specs/TEMPLATE.md`), with what was not explored under Unknowns.
 6. **Expected results in plain words**: 3-5 short statements of what the user

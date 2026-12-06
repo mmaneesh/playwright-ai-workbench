@@ -5,6 +5,15 @@ database and any LLM: the agent does what a good QA engineer does - intake,
 explore, scenario, test case, automate, review - with a human in the loop only
 where a real decision is being made.
 
+## Everyday requests
+
+- A request to add, change, delete, run or review a test, a test that fails
+  because the app changed, or "where was I": use the `change` skill
+  (`.agents/skills/change/SKILL.md`) BEFORE any file is touched.
+- What a test checks is never changed, and a test is never deleted, before the
+  user has seen it and said yes. Fixing a wrong step or locator in a test you
+  just wrote needs no yes, but say what you changed.
+
 ## Rules that cannot wait
 
 - The decision layer stays with the human. Agents recommend; a human decides
