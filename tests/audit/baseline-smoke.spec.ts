@@ -1,7 +1,9 @@
 import { test, expect } from '@fixtures';
+import { secretSafe } from '@helpers/secret.helper';
 import { baselineTarget, openKeyPage, statusProblem } from '@helpers/baseline.helper';
 
 const target = await baselineTarget();
+secretSafe(test, target);
 
 test.describe('Baseline smoke', { tag: '@baseline' }, () => {
   test('every key page loads without errors', async ({ page }) => {

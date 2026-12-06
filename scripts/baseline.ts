@@ -2,6 +2,7 @@ import '../helpers/env.helper';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { secretNames } from '../helpers/secret.helper';
 import { loadTargets } from '../helpers/target.helper';
 
 // Runs the baseline for one target on the existing configs (docs/INTENT.md §13):
@@ -17,6 +18,7 @@ if (!target) {
 }
 
 const env = { ...process.env, BASELINE_RUN: '1' };
+const redactNames = secretNames(target).join(',');
 const results: string[] = [];
 let failed = false;
 let ran = 0;
@@ -26,7 +28,12 @@ function run(label: string, config: string, args: string[]): boolean {
   const command = ['playwright', 'test', `--config=config/playwright.${config}.config.ts`];
   const json = path.resolve('test-results', `baseline-${config}.json`);
   fs.rmSync(json, { force: true });
-  const flags = ['--workers=1', '--retries=0', '--reporter=list,html,json'];
+  // The redact reporter first: it scrubs this target's secrets from what a test leaves behind.
+  const flags = [
+    '--workers=1',
+    '--retries=0',
+    '--reporter=./helpers/redact.reporter.ts,list,html,json',
+  ];
   const argv = [...command, ...flags, ...args];
   // Printed so a CI log shows the flags the run actually had.
   console.log(`$ npx ${argv.join(' ')}`);
@@ -34,6 +41,7 @@ function run(label: string, config: string, args: string[]): boolean {
     stdio: 'inherit',
     env: {
       ...env,
+      REDACT_ENV_NAMES: redactNames,
       PLAYWRIGHT_HTML_OUTPUT_DIR: path.resolve('playwright-report', config),
       PLAYWRIGHT_HTML_OPEN: 'never',
       PLAYWRIGHT_JSON_OUTPUT_NAME: json,

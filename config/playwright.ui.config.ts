@@ -1,7 +1,12 @@
 import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
 import { testDirFor } from '../helpers/suite.helper';
+import { redactReporter } from '../helpers/secret.helper';
+import { sessionFileFor } from '../helpers/session.helper';
 import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
+
+const redact = await redactReporter('ui');
+const session = await sessionFileFor();
 
 export default defineConfig({
   testDir: testDirFor('ui'),
@@ -11,7 +16,11 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 3,
   timeout: 30_000,
-  reporter: [['list'], ['html', { outputFolder: '../playwright-report/ui', open: 'never' }]],
+  reporter: [
+    redact,
+    ['list'],
+    ['html', { outputFolder: '../playwright-report/ui', open: 'never' }],
+  ],
   use: {
     baseURL: await baseUrlFor('ui'),
     testIdAttribute: await testIdAttributeFor('ui'),
@@ -37,24 +46,25 @@ export default defineConfig({
     // Logs in once, saves the session; everything tagged *.authenticated.spec.ts reuses
     // it instead of re-logging-in per test. storageState is just serialized cookies/
     // origin storage, so one login run covers all three browser-authenticated projects.
-    { name: 'setup', testMatch: '**/*.setup.ts' },
+    // Setup types the credentials: no trace, which would record every typed value.
+    { name: 'setup', testMatch: '**/*.setup.ts', use: { trace: 'off' } },
     {
       name: 'chromium-authenticated',
       testMatch: '**/*.authenticated.spec.ts',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      use: { ...devices['Desktop Chrome'], storageState: session },
     },
     {
       name: 'firefox-authenticated',
       testMatch: '**/*.authenticated.spec.ts',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Firefox'], storageState: 'playwright/.auth/user.json' },
+      use: { ...devices['Desktop Firefox'], storageState: session },
     },
     {
       name: 'webkit-authenticated',
       testMatch: '**/*.authenticated.spec.ts',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Safari'], storageState: 'playwright/.auth/user.json' },
+      use: { ...devices['Desktop Safari'], storageState: session },
     },
   ],
 });

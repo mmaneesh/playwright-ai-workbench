@@ -162,7 +162,32 @@ export function checkContent(filePath: string, content: string): Violation[] {
   });
 
   violations.push(...checkAssertions(filePath, content));
+  violations.push(...checkSecretSafe(filePath, content));
   return [...violations, ...checkLocators(filePath, content)];
+}
+
+// A spec that signs in with credentials from the environment (credentialsFromEnv) or
+// through the baseline helper (openKeyPage, which signs in when a page needs it) must call
+// secretSafe, so it records no trace of what it typed. Setup files are covered by the
+// `setup` project, and the helpers by the specs that call them, so only *.spec.ts is judged.
+const SIGNS_IN = /\b(credentialsFromEnv|openKeyPage)\s*\(/;
+const SECRET_SAFE = /\bsecretSafe\s*\(/;
+
+function checkSecretSafe(filePath: string, content: string): Violation[] {
+  if (!filePath.endsWith('.spec.ts')) return [];
+  const lines = content.split('\n');
+  const code = lines.filter((line) => !isComment(line));
+  if (code.some((line) => SECRET_SAFE.test(line))) return [];
+  const index = lines.findIndex((line) => !isComment(line) && SIGNS_IN.test(line));
+  if (index === -1) return [];
+  return [
+    {
+      file: filePath,
+      line: index + 1,
+      rule: 'SECRET_SAFE_REQUIRED',
+      snippet: lines[index].trim(),
+    },
+  ];
 }
 
 // Matched over the whole file, so a wrapped assertion is still seen.
@@ -269,7 +294,10 @@ async function handleClaudeHook(): Promise<void> {
         .join('\n');
     }
 
-    const violations = checkContent(targetPath, textToCheck);
+    // An Edit shows only a fragment, which cannot show whether the file calls secretSafe.
+    const violations = checkContent(targetPath, textToCheck).filter(
+      (v) => v.rule !== 'SECRET_SAFE_REQUIRED' || payload.tool_name === 'Write'
+    );
 
     if (violations.length > 0) {
       console.error(

@@ -1,7 +1,9 @@
 import { test, expect } from '@fixtures';
+import { secretSafe } from '@helpers/secret.helper';
 import { baselineTarget, openKeyPage } from '@helpers/baseline.helper';
 
 const target = await baselineTarget();
+secretSafe(test, target);
 
 /**
  * ============================================================================
