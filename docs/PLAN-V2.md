@@ -203,7 +203,7 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 ### v2 Phase 5.5: frictionless first-time journey (INTENT §1 journey, §2, §7)
 
-- **Status:** built and merged in pull requests #19 to #30; reconciled 2026-12-06. Step 1 is ticked in `docs/PLAN-LEDGER.md`; steps 2 to 5 are not, and the ledger says why. Nothing is ticked until its check has run.
+- **Status:** built and merged in pull requests #19 to #30; reconciled 2026-12-06. Steps 1 and 4 are ticked in `docs/PLAN-LEDGER.md`; steps 2, 3 and 5 are not, and the ledger says why. Nothing is ticked until its check has run.
 - **Build and test with Claude Code first.** Earlier Codex and Antigravity results apply to the old journey. All supported agents stay; the support table (L3-10†) claims an agent for the new journey only after it has run it. Instructions must not rely on one agent's features (INTENT §12.1).
 - **Evidence (ran, 2026-12-05):** `@playwright/mcp` 0.0.83 loaded a hand-saved session on Sauce Demo in Claude Code with no restart (cookies and localStorage; sessionStorage is not carried). Without Chrome, `--browser chrome` fails.
 - **Trade-off, stated:** removing the allowlist loses the configured list of origins the browser tool accepts and the check that kept it equal to the target files. The Playwright MCP README says `--allowed-origins` is not a security boundary and does not affect redirects, so no redirect protection is lost. What remains is the authorization question and the recorded `originConfirmedOn`.
@@ -241,6 +241,8 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 - **Built ahead (branch `v2-first-run-polish`, not ticked):** skill text only: every locator resolved on the live page and whitespace-tolerant text assertions before a first run (in `test-spec`, pointed to from `start` and `change`), and the report opened on a free port (`show-report --port 0`). Shown by three headless trials in scratch copies; not yet by the fresh-copy tester.
 
 - **Built ahead (branch `v2-phase-6-documentation`, merged in PR #30, not ticked):** the README is rewritten as a short front door; `docs/USING.md` (`D-033`), `CONTRIBUTING.md`, `SECURITY.md`, issue and pull request templates added; this plan file cleaned; `npm audit` at 0 (zod 4); `DEF-001` status aligned; `npm run report -- <folder>` works. The human first-run trial this phase requires is not done.
+
+- **Step 4 shown (2026-12-06, not human):** 15 headless runs on a local app after a routing fix in `AGENTS.md` ("Everyday requests") and the skills (`change` description and rules, one test-data rule in `test-spec`, cleanup of exploration data in `start` and `explore`); evidence in `docs/PLAN-LEDGER.md`.
 
 **5. Fresh-copy trial with one tester**
 

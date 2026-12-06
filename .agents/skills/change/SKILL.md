@@ -1,6 +1,6 @@
 ---
 name: change
-description: Everyday requests after the first run - add, change or delete a test, "where was I", test data and failing tests. Shows the expected result in plain words and waits for a yes before any test is written, changed or removed. Runs every command itself and opens the report.
+description: Everyday requests after the first run. Use it BEFORE touching any file when the user says things like: add a test; the button was renamed, now says, was changed on purpose, the label changed and it is intended, update the test; remove or delete a test; run my tests; the test is failing; what did I do last time; where was I. Shows what will change in plain words and waits for a yes before a test is written, what it checks is changed, or a test is removed. Runs every command itself and opens the report.
 ---
 
 # /change: add, change or delete a test
@@ -10,6 +10,9 @@ this file only sequences them. The user types no terminal commands: run every co
 yourself. Do not commit, push or open a pull request. A human decides what merges.
 Plain words only: no internal terms (skill, agent, stage names, fixture, locator).
 Start from the target file `specs/<target>.target.ts` and the tests in `tests/` for it.
+What a test checks is never changed, and a test is never deleted, before the user has
+seen it and said yes; a new test is not written before the yes. Fixing a wrong step or
+locator in a test you just wrote needs no yes, but say what you changed.
 Which app is meant? If more than one target file exists and the user did not say, ask.
 
 ## Add a test
@@ -44,21 +47,20 @@ test (and the file if it is now empty), and run the rest.
 
 When the user returns, say before anything else, in plain words:
 
-- what exists: the app, and the tests per area;
+- what exists: the app, and the tests per area, and what the tests expect (from the test
+  files);
 - what last ran, and when (from `playwright-report/`, by modification time);
 - what passed and what failed, and the next step.
 
 Read the report files; do not ask the user to run anything. If nothing has run yet, say
-so.
+so. Describe the app's current state only if you checked it live in this session;
+otherwise say the app was not checked live.
 
 ## Test data
 
 - Ask what may be created in the app. Never use records that other tests or other
   people use.
-- Every run creates its own records with unique values, in the fixtures
-  (`fixtures/`), and removes them there when the app allows it.
-- If the app does not allow removal, say so in plain words, and put it in the target
-  file's `constraints` once the user agrees.
+- Creating and removing records follows "Test data" in the `test-spec` skill.
 - Never put a password, key or token in a test, a fixture or a report: names of
   environment variables only.
 
