@@ -75,3 +75,30 @@ export async function testIdAttributeFor(surface: 'ui'): Promise<string> {
   const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
   return target[surface]!.testIdAttribute ?? 'data-testid';
 }
+
+// The API key travels in the header the target file names; its value comes from the
+// environment variable the target file names. There is no built-in fallback value.
+export async function apiKeyFor(): Promise<{ header: string; value: string }> {
+  const target = pickTarget(await loadTargets(), 'api', process.env.TARGET);
+  return apiKeyOf(target, process.env);
+}
+
+export function apiKeyOf(
+  target: Target,
+  env: Record<string, string | undefined>
+): { header: string; value: string } {
+  if (target.auth.method !== 'apiKey') {
+    throw new Error(
+      `specs/${target.name}.target.ts declares auth method "${target.auth.method}", not apiKey`
+    );
+  }
+  const { header, keyEnv } = target.auth;
+  const value = env[keyEnv]?.trim();
+  if (!value) {
+    throw new Error(
+      `${keyEnv} is empty. specs/${target.name}.target.ts sends it in the ${header} header: ` +
+        `set ${keyEnv} in .env (or the ENV file, or the CI secret)`
+    );
+  }
+  return { header, value };
+}

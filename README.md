@@ -310,6 +310,7 @@ Each MCP template launches the same pinned, **isolated, headless** `@playwright/
 | Skill          | Stage(s)                          | Dispatches to                         |
 | :------------- | :-------------------------------- | :------------------------------------ |
 | `start`        | First-time journey (web UI)       | (runs directly; uses `explorer`)      |
+| `change`       | Add, change, delete a test        | (runs directly)                       |
 | `explore`      | 0-1 — Intake, Explore             | the `explorer` agent                  |
 | `scenarios`    | 2-3 — Scenarios, Test cases       | (runs directly, no isolation benefit) |
 | `test-spec`    | 4 — Test automation               | (runs directly)                       |
