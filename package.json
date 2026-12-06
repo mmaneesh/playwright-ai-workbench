@@ -20,7 +20,6 @@
     "eval:explorer": "tsx scripts/evals/explorer.eval.ts",
     "eval:targets": "tsx scripts/evals/target.eval.ts",
     "eval:payments": "tsx scripts/evals/payment.eval.ts",
-    "targets:sync": "tsx scripts/targets/sync-origins.ts",
     "docs:check": "tsx scripts/guardrails/check-docs.ts",
     "docs:eval": "tsx scripts/evals/docs.eval.ts",
     "eval:scenarios": "tsx scripts/evals/scenarios.eval.ts",

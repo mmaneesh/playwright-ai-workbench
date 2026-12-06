@@ -48,12 +48,10 @@ Then, in order:
 
 1. Write the target file. Put anything unanswered or unconfirmed in `unknowns`;
    don't assume a default scope.
-2. Confirm each origin with the user before any request to it. Set
-   `originConfirmedOn` only after they say yes.
-3. The browser server only reaches origins on its allowlist. For a new origin,
-   ask the user to run `npm run targets:sync` and restart the session. Never
-   edit the MCP configs yourself.
-4. If the user hasn't said enough to proceed, ask the specific missing question
+2. Ask the user whether they are allowed to test this target. Confirm each
+   origin with them before any request to it. Set `originConfirmedOn` only after
+   they say yes.
+3. If the user hasn't said enough to proceed, ask the specific missing question
    and stop there (`docs/INTENT.md` §4, Stage 0's stop condition).
 
 ## Stage 1 - Explore
@@ -91,7 +89,7 @@ No separate HTTP client needed - the same browser tools cover it:
    way a cross-origin call from elsewhere would be. `browser_network_requests`
    / `browser_network_request` then show the full request/response for the
    record.
-3. This still only reaches an origin already on `--allowed-origins` (Stage 0) - the same boundary that gates UI exploration gates this too.
+3. Only call origins the user confirmed at Stage 0 (`originConfirmedOn`).
 
 ### DB surfaces: not yet supported
 

@@ -17,7 +17,6 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | `npm run test:visual`         | Run visual regression tests (Docker: `npm run test:visual:docker`) |
 | `npm run test:audit`          | Run Accessibility, Web Vitals, and SEO audits                      |
 | `npm run test:baseline`       | Run the baseline for the target named by `TARGET`                  |
-| `npm run targets:sync`        | Write the allowed browser origins from the target files            |
 | `npm run eval:targets`        | Check the target-file schema and resolver cases                    |
 | `npm run heal:verify <file>`  | Downgrade a heal verdict to ASK when it is not verified            |
 | `npm run guardrails:check`    | Run pure TypeScript rule checker on staged/modified files          |

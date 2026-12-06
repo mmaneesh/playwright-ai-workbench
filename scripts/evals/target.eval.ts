@@ -4,7 +4,7 @@ import type { TestInfo } from '@playwright/test';
 import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
 import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
-import { hardcodedOrigins, originsOf } from '../targets/sync-origins';
+import { hardcodedOrigins } from '../targets/origins';
 
 // Schema and resolver cases for the target files (docs/INTENT.md §13). The fixtures
 // are invented; the last case validates every real specs/*.target.ts.
@@ -86,12 +86,6 @@ expectThrow(
   'a TARGET without the surface fails',
   () => pickTarget([web, service], 'api', 'web-one'),
   /declares no api surface/
-);
-
-expectThrow(
-  'an unconfirmed origin is refused',
-  () => originsOf([web]),
-  /web-one has no originConfirmedOn/
 );
 
 reject(
