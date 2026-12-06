@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { TestInfo } from '@playwright/test';
 import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
-import { loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
+import { apiKeyOf, loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins } from '../targets/origins';
 
@@ -214,6 +214,24 @@ function expectFound(label: string, content: string, count: number): void {
 expectFound('a protocol-relative origin is caught', "baseURL: '//one.example',", 1);
 expectFound('a compose default without a scheme is caught', 'X: ${X:-//one.example}', 1);
 expectFound('comments and globs are not origins', "//note\n// note\ntestMatch: '**/*.setup.ts'", 0);
+
+const keyed: Target = {
+  ...service,
+  auth: { method: 'apiKey', header: 'X-Token', keyEnv: 'SERVICE_KEY' },
+};
+void test('the key header and value come from the target file and its env var', () =>
+  assert.deepEqual(apiKeyOf(keyed, { SERVICE_KEY: 'k1' }), { header: 'X-Token', value: 'k1' }));
+expectThrow(
+  'an empty key variable is a clear error',
+  () => apiKeyOf(keyed, {}),
+  /SERVICE_KEY is empty.*X-Token/
+);
+expectThrow(
+  'a blank key variable is a clear error',
+  () => apiKeyOf(keyed, { SERVICE_KEY: '  ' }),
+  /SERVICE_KEY is empty/
+);
+expectThrow('a target without apiKey auth is refused', () => apiKeyOf(service, {}), /not apiKey/);
 
 // A target file that fails to load must be reported as a failed case.
 const loaded = await loadTargets().then(

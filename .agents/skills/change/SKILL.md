@@ -1,0 +1,90 @@
+---
+name: change
+description: Everyday requests after the first run - add, change or delete a test, "where was I", test data and failing tests. Shows the expected result in plain words and waits for a yes before any test is written, changed or removed. Runs every command itself and opens the report.
+---
+
+# /change: add, change or delete a test
+
+`docs/INTENT.md` §1 owns the rules (changing tests, test data, returning, results);
+this file only sequences them. The user types no terminal commands: run every command
+yourself. Do not commit, push or open a pull request. A human decides what merges.
+Plain words only: no internal terms (skill, agent, stage names, fixture, locator).
+Start from the target file `specs/<target>.target.ts` and the tests in `tests/` for it.
+Which app is meant? If more than one target file exists and the user did not say, ask.
+
+## Add a test
+
+1. Ask in plain words what should be checked, if it is not clear.
+2. Look at the live app for that part (the explorer's rules: never guess a locator).
+3. Show the expected result in one or two plain sentences, taken from the live app.
+   Say first anything that cannot be asserted. Wait for a yes. Write nothing before it;
+   apply requested changes and ask again.
+4. Write it with the `test-spec` skill (`CORE_PRINCIPLES.md` owns the rules), in the
+   folder the target's other tests use.
+5. Run it (see "Run and report"). Quote the real result.
+
+## Change a test
+
+- **The app changed on purpose** (the user says so): show the old expectation and the
+  new one side by side, in plain words, from the test and the live app. Change the test
+  only after a yes. Without the user saying it was on purpose, do not treat a failure
+  as a change: use "A test fails" below.
+- **The test itself is wrong** (a wrong step, not a wrong expectation): say what is
+  wrong and what you will change, then change it.
+
+## Delete a test
+
+Say which file and which test, and what it checks. Wait for a yes. Then remove only that
+test (and the file if it is now empty), and run the rest.
+
+## Where was I
+
+When the user returns, say before anything else, in plain words:
+
+- what exists: the app, and the tests per area;
+- what last ran, and when (from `playwright-report/`, by modification time);
+- what passed and what failed, and the next step.
+
+Read the report files; do not ask the user to run anything. If nothing has run yet, say
+so.
+
+## Test data
+
+- Ask what may be created in the app. Never use records that other tests or other
+  people use.
+- Every run creates its own records with unique values, in the fixtures
+  (`fixtures/`), and removes them there when the app allows it.
+- If the app does not allow removal, say so in plain words, and put it in the target
+  file's `constraints` once the user agrees.
+- Never put a password, key or token in a test, a fixture or a report: names of
+  environment variables only.
+
+## A test fails (the heal rule)
+
+Follow the `heal` skill. In short:
+
+- A fix needs evidence: say what changed on the page (what it was, what it is now,
+  where you saw it). A fix with no such evidence is not made: ask the user.
+- Never loosen a check to make a test pass. If the app looks wrong, say so as a defect.
+
+## Run and report
+
+1. `npm run check`.
+2. Run only the affected tests, Chromium only, with `TARGET` set in the environment:
+   `npx playwright test --config=config/playwright.<ui|api>.config.ts --project=chromium <path>`
+   (the API config has no project flag). Quote the real result.
+3. Check results by reading the output and the report files yourself. A failing test is
+   reported in plain words, never loosened.
+4. Open the report without blocking: start `npx playwright show-report playwright-report/ui`
+   (for the API suite, its report folder) in the background, open the address it
+   prints in the user's browser (`open` on macOS, `xdg-open` on Linux, `start` on
+   Windows), and also give the user the address.
+
+## Done / stop conditions
+
+**Done when**: the user said yes where a yes is required (add, an intentional change,
+delete), the affected tests ran against the real app with the result quoted, and the
+report is open.
+**Stop and ask when**: there is no evidence for a fix; the app cannot be reached; an
+expected result cannot be taken from the live app; or the request would change records
+other people use. Report the specific blocker; never invent an outcome.

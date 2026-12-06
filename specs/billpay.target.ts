@@ -46,7 +46,7 @@ export default defineTarget({
     'Environment type and data policy: whether data is reset, how long it is kept, and who else uses it',
     'Whether the owner of the service permits automated writes, and how much',
     'Auth: whether a Bearer token is also a supported method (the tests only send an invalid one), and which endpoints need no key',
-    'API_KEY: where a real value should come from; the fixture carries a public demo fallback',
+    'API_KEY: the practice API publishes a demo key (in its docs); there is no fallback in the code, so set API_KEY in .env, the ENV file or CI, and where a real value should come from is not confirmed',
     'Whether an OpenAPI or other published contract exists',
     'The full list of endpoints and methods beyond those the existing tests call',
     'Whether the recorded DELETE behaviour (405 and 409) still holds; not re-checked at Intake',

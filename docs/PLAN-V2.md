@@ -232,6 +232,8 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 - **Do:** the journey itself, as a short agent path on top of the five stages: plain questions in one go, a yes on plain-word expected results before any test is written, 3-5 tests, run, report opened. Add, change and delete paths; intentional app change accepted only after old vs new expectation is shown and the user says yes; test-data rules (ask what may be created, unique values, clean up in fixtures, else say so); on return, what is done and what is next; results checked with no terminal command typed by the user.
 - **Done when (shown by Claude Code runs on an app the repo has not seen):** all questions arrive in one message; no test exists before the yes; add, change and delete each complete once; a seeded intentional change is refused without the old vs new view and accepted with it; created data is unique and removed, or the report says why not; a returning session opens with done and next.
 
+- **Built ahead (branch `v2-common-requests`, not ticked):** the `change` skill (add, change, delete, where was I, test data, heal rule) and the API key read from the target file's `auth` (`header`, `keyEnv`) with no fallback in `fixtures/api.fixture.ts`; CI sets the public demo key as `API_KEY`. Not yet shown by runs on an unseen app.
+
 **5. Fresh-copy trial with one tester**
 
 - **Do:** one tester who has not seen the repo, on a fresh copy, with no help, using Claude Code.

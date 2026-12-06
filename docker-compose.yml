@@ -6,6 +6,7 @@ services:
     environment:
       ENV: ${ENV:-}
       TARGET: ${TARGET:-}
+      API_KEY: ${API_KEY:-}
       SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
       CI: 'true'
@@ -26,6 +27,7 @@ services:
     environment:
       ENV: ${ENV:-}
       TARGET: ${TARGET:-}
+      API_KEY: ${API_KEY:-}
       SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
       CI: 'true'

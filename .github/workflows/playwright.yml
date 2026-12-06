@@ -28,6 +28,8 @@ jobs:
       # Public demo values printed on the login page, not secrets.
       SAUCEDEMO_USERNAME: standard_user
       SAUCEDEMO_PASSWORD: secret_sauce
+      # Public demo key of the practice API (billpay's keyEnv), not a secret.
+      API_KEY: demo-api-key-123
     strategy:
       fail-fast: false
       matrix:
@@ -113,6 +115,8 @@ jobs:
       TARGET: ${{ matrix.target }}
       SAUCEDEMO_USERNAME: standard_user
       SAUCEDEMO_PASSWORD: secret_sauce
+      # Public demo key of the practice API (billpay's keyEnv), not a secret.
+      API_KEY: demo-api-key-123
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
