@@ -1,7 +1,10 @@
 import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
 import { testDirFor } from '../helpers/suite.helper';
+import { redactReporter } from '../helpers/secret.helper';
 import { baseUrlFor } from '../helpers/target.helper';
+
+const redact = await redactReporter('ui');
 
 export default defineConfig({
   testDir: testDirFor('audit'),
@@ -13,7 +16,11 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 2,
   timeout: 30_000,
-  reporter: [['list'], ['html', { outputFolder: '../playwright-report/audit', open: 'never' }]],
+  reporter: [
+    redact,
+    ['list'],
+    ['html', { outputFolder: '../playwright-report/audit', open: 'never' }],
+  ],
   use: {
     baseURL: await baseUrlFor('ui'),
     trace: 'retain-on-failure',

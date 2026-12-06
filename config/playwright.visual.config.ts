@@ -1,10 +1,13 @@
 import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
 import { testDirFor, snapshotDirFor } from '../helpers/suite.helper';
+import { redactReporter } from '../helpers/secret.helper';
 import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
 
 // The baseline uses Chromium only, at all three viewports.
 const engine = process.env.BASELINE_RUN ? { browserName: 'chromium' as const } : {};
+
+const redact = await redactReporter('ui');
 
 export default defineConfig({
   testDir: testDirFor('visual'),
@@ -17,7 +20,11 @@ export default defineConfig({
   timeout: 30_000,
   snapshotDir: snapshotDirFor(),
   snapshotPathTemplate: '{snapshotDir}/{projectName}/{testFileDir}/{arg}{ext}',
-  reporter: [['list'], ['html', { outputFolder: '../playwright-report/visual', open: 'never' }]],
+  reporter: [
+    redact,
+    ['list'],
+    ['html', { outputFolder: '../playwright-report/visual', open: 'never' }],
+  ],
   use: {
     baseURL: await baseUrlFor('ui'),
     testIdAttribute: await testIdAttributeFor('ui'),

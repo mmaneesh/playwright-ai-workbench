@@ -236,6 +236,8 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 - **Built ahead (branch `v2-examples-move`, not ticked):** the three demo apps moved into self-contained `examples/<app>/` (tests, page objects, fixtures, data, target file, defect notes, screenshots and baselines, demo values in `demo.env`); `EXAMPLE=<app>` runs one on request (`npm run example -- <app>`) and in the existing CI jobs; a normal run reads only `specs/`, `tests/ui`, `tests/api`. Per-job test counts unchanged. Not yet run on GitHub.
 
+- **Built ahead (branch `v2-secrets-session`, not ticked):** credential-using tests (setup, sign-in specs, API suites that send a key) record no trace; a reporter scrubs the target's password and key from error text, step titles and text attachments; one helper (`helpers/session.helper.ts`) owns the saved-session path per app and environment. Shown with a canary run in a scratch copy; not yet run on GitHub or by the fresh-copy tester.
+
 **5. Fresh-copy trial with one tester**
 
 - **Do:** one tester who has not seen the repo, on a fresh copy, with no help, using Claude Code.

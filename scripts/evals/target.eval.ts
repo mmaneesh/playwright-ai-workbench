@@ -10,6 +10,9 @@ import {
   parseTarget,
   pickTarget,
 } from '../../helpers/target.helper';
+import RedactReporter from '../../helpers/redact.reporter';
+import { secretNames } from '../../helpers/secret.helper';
+import { sessionFile } from '../../helpers/session.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins } from '../targets/origins';
 
@@ -277,4 +280,33 @@ for (const example of exampleNames()) {
 void test('TARGET naming an example points at EXAMPLE', () => {
   const [name] = exampleNames();
   if (name) assert.throws(() => pickTarget([web], 'ui', name), new RegExp(`EXAMPLE=${name}`));
+});
+
+void test('a session file is per app, and per environment when ENV is set', () => {
+  assert.equal(sessionFile('one', undefined), 'playwright/.auth/one.json');
+  assert.equal(sessionFile('one', 'stg'), 'playwright/.auth/one-stg.json');
+  assert.notEqual(sessionFile('one', 'a'), sessionFile('two', 'a'));
+  assert.notEqual(sessionFile('one', 'a'), sessionFile('one', 'b'));
+});
+
+void test('only the secret variable of a login or key is named, never a value', () => {
+  assert.deepEqual(secretNames(web), ['APP_PASSWORD']);
+  assert.deepEqual(secretNames(keyed), ['SERVICE_KEY']);
+  assert.deepEqual(secretNames(service), []);
+});
+
+void test('the redact reporter scrubs a secret from errors, step titles and attachments', () => {
+  process.env.EVAL_SECRET = 'eval-secret-value';
+  const reporter = new RedactReporter({ envNames: ['EVAL_SECRET'] });
+  const result = {
+    errors: [{ message: 'typed eval-secret-value' }],
+    steps: [{ title: 'Fill "eval-secret-value"', steps: [] }],
+    attachments: [
+      { contentType: 'text/markdown', body: Buffer.from('- textbox: eval-secret-value') },
+    ],
+  };
+  reporter.onTestEnd({} as never, result as never);
+  assert.ok(!JSON.stringify(result).includes('eval-secret-value'));
+  assert.match(result.steps[0].title, /\[redacted\]/);
+  delete process.env.EVAL_SECRET;
 });

@@ -1,4 +1,5 @@
 import { test, expect } from '@fixtures';
+import { secretSafe } from '@helpers/secret.helper';
 import AxeBuilder from '@axe-core/playwright';
 import {
   baselineTarget,
@@ -11,6 +12,7 @@ import {
 } from '@helpers/baseline.helper';
 
 const target = await baselineTarget();
+secretSafe(test, target);
 
 /**
  * ============================================================================

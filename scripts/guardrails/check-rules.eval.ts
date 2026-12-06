@@ -57,6 +57,32 @@ const cases: Case[] = [
     '// expect(true).toBe(true);',
   ].map((code) => ({ name: `can fail or is a comment: ${code}`, code, expectRule: null })),
   {
+    name: 'a spec that signs in from the environment without secretSafe is rejected',
+    code: `const creds = credentialsFromEnv(auth);\nawait signIn(page, auth, creds);`,
+    expectRule: 'SECRET_SAFE_REQUIRED',
+  },
+  {
+    name: 'a spec that opens key pages (may sign in) without secretSafe is rejected',
+    code: `await openKeyPage(page, target, keyPage);`,
+    expectRule: 'SECRET_SAFE_REQUIRED',
+  },
+  {
+    name: 'a spec that signs in from the environment with secretSafe passes',
+    code: `secretSafe(test, target);\nconst creds = credentialsFromEnv(auth);`,
+    expectRule: null,
+  },
+  {
+    name: 'secretSafe only in a comment does not count',
+    code: `// secretSafe(test, target);\nconst creds = credentialsFromEnv(auth);`,
+    expectRule: 'SECRET_SAFE_REQUIRED',
+  },
+  {
+    name: 'a setup file is not judged by the secretSafe rule',
+    code: `const creds = credentialsFromEnv(auth);`,
+    file: 'tests/ui/login.setup.ts',
+    expectRule: null,
+  },
+  {
     name: 'XPath string locator is rejected',
     code: `await page.locator("//button[@id='submit']").click();`,
     expectRule: 'NO_XPATH',

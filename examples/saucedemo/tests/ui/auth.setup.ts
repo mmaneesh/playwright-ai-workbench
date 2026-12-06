@@ -2,13 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test as setup, expect } from '@examples/saucedemo/fixtures';
 import { formAuth, signIn } from '@helpers/login.helper';
+import { sessionFileFor } from '@helpers/session.helper';
 import { loadTargets, pickTarget } from '@helpers/target.helper';
 import {
   SAUCEDEMO_ACCOUNTS,
   SAUCEDEMO_PASSWORD,
 } from '@examples/saucedemo/test-data/saucedemo-accounts.data';
-
-const authFile = path.join('playwright', '.auth', 'user.json');
 
 // Runs unconditionally: Sauce Labs publishes these credentials for exactly this
 // purpose. For private credentials, pass credentialsFromEnv(auth) to signIn instead.
@@ -21,6 +20,7 @@ setup('authenticate as standard_user and save storage state', async ({ page }, t
   // The test timeout from the config, which is what bounded the earlier waitForURL.
   await expect(page).toHaveURL(/inventory\.html$/, { timeout: testInfo.timeout });
 
+  const authFile = await sessionFileFor();
   fs.mkdirSync(path.dirname(authFile), { recursive: true });
   await page.context().storageState({ path: authFile });
 });

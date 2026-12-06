@@ -1,7 +1,12 @@
 import '../helpers/env.helper';
 import { defineConfig } from '@playwright/test';
 import { testDirFor } from '../helpers/suite.helper';
+import { apiTrace, redactReporter } from '../helpers/secret.helper';
 import { baseUrlFor } from '../helpers/target.helper';
+
+// The key travels in a header on every call: no trace when the target has one.
+const trace = await apiTrace();
+const redact = await redactReporter('api');
 
 export default defineConfig({
   testDir: testDirFor('api'),
@@ -12,9 +17,13 @@ export default defineConfig({
   retries: 0,
   workers: process.env.CI ? 2 : 3,
   timeout: 30_000,
-  reporter: [['list'], ['html', { outputFolder: '../playwright-report/api', open: 'never' }]],
+  reporter: [
+    redact,
+    ['list'],
+    ['html', { outputFolder: '../playwright-report/api', open: 'never' }],
+  ],
   use: {
     baseURL: await baseUrlFor('api'),
-    trace: 'retain-on-failure',
+    trace,
   },
 });
