@@ -1,6 +1,6 @@
 # Project Intent
 
-Amended 2026-12-04 (v2: baseline, engineering principles, done rubric)
+Amended 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
@@ -58,6 +58,64 @@ before - see §10). It is specifically: an agent-first pipeline that does
 professional-grade QA work, lightly enough that bringing a fresh LLM to it and
 getting real value on the first prompt is the actual bar, not an aspiration.
 
+### The first-time journey (agreed 2026-12-05)
+
+The five stages above stay the way to do deeper work. A newcomer gets a shorter
+path on top of them. Owner-approved 2026-12-05. Nothing in this section is built
+yet; the plan is `docs/PLAN-V2.md` (v2 Phase 5.5).
+
+1. The user asks how to get started.
+2. The agent installs whatever is missing.
+3. It asks plain questions in one go: the URL or API, what the app does, which
+   part to test, UI / API / DB, how login works, and "are you allowed to test
+   this?".
+4. It handles login (below).
+5. A short exploration.
+6. It shows the expected results in plain words and waits for a yes.
+7. It writes 3-5 tests, runs them, and opens the report.
+8. It offers to add, change or delete tests.
+
+Rules for the journey:
+
+- **A human still decides what merges.** The "yes" in step 6 is a real
+  decision (§3): the user approves what "correct" means before any test encodes it.
+- **Authorization.** The authorization question stays, and the answer is recorded
+  in the target file as `originConfirmedOn`. The browser origin allowlist, the
+  `targets:sync` step and the session restart are removed. **Trade-off:** what
+  is lost is the configured list of origins the browser tool accepts for
+  navigation, and the check that kept that list equal to the target files. The
+  Playwright MCP documentation says `--allowed-origins` is not a security
+  boundary and does not affect redirects, so it never blocked redirects and its
+  removal does not change that. What remains is the user's recorded answer and
+  the agent's instructions. Accepted by the owner for first-run simplicity.
+- **Login.** Either continue as guest, or the user signs in by hand in a window
+  and the agent's browser loads that saved session (this needs the browser
+  tool's storage capability). Unattended test runs read credentials from `.env`.
+  Credentials are never typed into chat. The agent never reads `.env` or saved
+  session files. Passwords must not appear in reports.
+- **Limits.** SSO and one-time codes work for exploration only; unattended runs
+  are not supported for them. One saved session per app. API key settings come
+  from each target file. A saved session carries cookies and localStorage, not
+  sessionStorage (evidence below).
+- **Changing tests.** Add, change and delete each have a path. An intentional app
+  change is accepted only after the user sees the old and the new expectation
+  and says yes.
+- **Test data.** The agent asks what may be created, uses unique values, and
+  cleans up in fixtures where the app allows; where it does not, it says so.
+- **Returning.** On return the agent says what is done and what is next.
+- **Results** are checked without the user typing terminal commands.
+- **Setup** works without Google Chrome installed.
+- **URLs and secrets.** URLs live only in target files; `.env` holds only secrets,
+  and a blank `.env.example` ships. Switching environments with one command is
+  dropped for now.
+- **Agents.** All supported agents stay. The journey is built and tested with
+  Claude Code first; earlier Codex and Antigravity results apply to the old
+  journey. Journey instructions must not rely on one agent's features (§12.1).
+
+Evidence (2026-12-05): `@playwright/mcp` 0.0.83 loaded a hand-saved session on
+Sauce Demo in Claude Code with no restart (cookies and localStorage; sessionStorage
+is not carried). Without Chrome installed, `--browser chrome` fails.
+
 ## 2. App / API / DB agnosticism
 
 The pipeline in §1 must work for whatever a user brings, not just the targets
@@ -83,7 +141,7 @@ structural requirement, not a hope:
   construction** - they describe how to look at _any_ product, not this one.
   That's why they survive unchanged; nothing about them is Sauce-Demo-shaped.
 - **Sauce Demo and the BillPay API are example targets and demo material**; the process layer still never names them.
-- **They stay where they are for now**; moving them into a `targets/` folder is deferred and needs its own decision, because it touches paths and CI protected by §7.
+- **They move into `examples/`, each self-contained, with their own target files** (decided 2026-12-05; replaces "they stay where they are for now"). A user's own files stay where they are today (`specs/`, `tests/ui`, `tests/api`). The examples never run with a user's own tests, but still run on request and in CI. The move touches paths, CI and Docker that §7 protects, so §7 now names what may change.
 
 ## 3. What "truly agentic" means here
 
@@ -182,6 +240,15 @@ guardrail or scenario it's based on.
 report that exactly; never approve on the assumption it would have passed. The
 merge decision itself is always the human's, never the agent's.
 
+### The first-time journey
+
+**Done when**: the user has seen expected results in plain words and said yes,
+3-5 tests ran against the real target and the report was opened, and the user
+was offered add, change and delete. Reported with the same confidence block as a stage.
+**Stop and ask when**: the user has not confirmed they may test the target;
+login needs SSO or a one-time code for an unattended run (explain the
+limit); or the expected result is not agreed. Never write a test before the yes.
+
 ### One level up - when is a target done?
 
 Since "test everything" is an infinite goal, a target is done **for its
@@ -229,18 +296,29 @@ this repo's own history, not asserted:
 
 ## 7. What must stay exactly as it is today
 
-Not part of this redesign at all - genuinely good, already lean, not duplicated:
+Not part of this redesign at all - genuinely good, already lean, not duplicated.
+**Amended 2026-12-05:** the journey (§1) moves the example apps and removes some
+setup, so the items below that name paths, CI, Docker, configs, the origin rules
+or the commands table may change in location or wording **for that reason only**.
+Guardrail rules do not get weaker: every rule in `scripts/guardrails/check-rules.ts`
+and every `docs:check` rule except the origin-allowlist and origin-sync rules
+(which guard a mechanism that is removed, with the trade-off stated in §1)
+stays at least as strict, and `npm run check` stays the gate.
 
 - `CORE_PRINCIPLES.md` (code standards, guardrails, commands, naming, folder
-  structure) and its mechanical enforcement via `npm run check`.
-- The guardrail and docs checker scripts (`scripts/guardrails/*`).
+  structure) and its mechanical enforcement via `npm run check`. May change: the
+  commands table and folder structure (`env:config`, `targets:sync` removed,
+  `examples/` added). Code standards and guardrails may not.
+- The guardrail and docs checker scripts (`scripts/guardrails/*`). May change:
+  only the removal of the origin-allowlist and origin-sync checks.
 - The CI matrix, Docker setup, page-object/fixture conventions, Zod-typed API
-  contracts.
+  contracts. May change: file paths and job paths for the example apps; every
+  job still runs (`L-008`) and the conventions stay.
 - `docs/LOG.md` (the `D-nnn`/`L-nnn` decision and lesson log) - bounded,
   single-owner-per-fact, genuinely useful memory.
 - The thin-skill-points-at-the-real-thing pattern (`D-003`) - the mechanism is
   right; only what it points at changes shape.
-- The four separate suite configs (ui, api, visual, audit), kept separate for separation of concerns.
+- The four separate suite configs (ui, api, visual, audit), kept separate for separation of concerns. May change: where they point.
 
 ## 8. Test breadth to keep
 
@@ -296,6 +374,11 @@ Not blocking today's build, but not resolved either - revisit, don't ignore:
 - In scope: scenario-quality and test-case-quality evals.
 - In scope: the loop for diagnosing a previously-green test that now fails.
 - Still open: planning/decomposition and cross-session memory.
+
+**Dropped or limited by the 2026-12-05 journey (§1)**
+
+- Switching environments with one command is dropped for now.
+- SSO and one-time codes: exploration only, no unattended runs.
 
 ## 11. How we got here
 
