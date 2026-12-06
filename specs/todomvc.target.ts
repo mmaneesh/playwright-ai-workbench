@@ -33,7 +33,7 @@ export default defineTarget({
     },
   ],
   unknowns: [
-    'App not reached at Intake: the browser server blocked the origin (net::ERR_BLOCKED_BY_CLIENT). Run "npm run targets:sync" and restart the session',
+    'App not reached at Intake: the browser server blocked the origin (net::ERR_BLOCKED_BY_CLIENT); the origin allowlist that did it has since been removed',
     'Key page: Intake wrote /todomvc without reaching the app; the first baseline run showed a redirect to /todomvc/, and the path was corrected after Intake',
     'Database access not asked: recorded as false from the "UI only" statement',
     'Rate limits, data sharing or persistence, and environment type not stated',

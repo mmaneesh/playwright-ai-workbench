@@ -208,6 +208,8 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 - **Evidence (ran, 2026-12-05):** `@playwright/mcp` 0.0.83 loaded a hand-saved session on Sauce Demo in Claude Code with no restart (cookies and localStorage; sessionStorage is not carried). Without Chrome, `--browser chrome` fails.
 - **Trade-off, stated:** removing the allowlist loses the configured list of origins the browser tool accepts and the check that kept it equal to the target files. The Playwright MCP README says `--allowed-origins` is not a security boundary and does not affect redirects, so no redirect protection is lost. What remains is the authorization question and the recorded `originConfirmedOn`.
 
+- **Built ahead of step 1 (web UI only):** a thin slice of steps 2 and 4 on branch `v2-first-run`: the `start` skill, `--allowed-origins` and `targets:sync` removed, `--caps=storage` and `--browser chromium` in the three MCP configs. Not ticked; steps 1 to 5 above still apply in full.
+
 **1. Separate examples**
 
 - **Do:** move the Sauce Demo and BillPay example apps (page objects, fixtures, tests, configs, baselines, target files) into `examples/`, each self-contained. The user's own files stay where they are today: `specs/`, `tests/ui`, `tests/api`. They never run with the user's tests; they still run on request and in CI.

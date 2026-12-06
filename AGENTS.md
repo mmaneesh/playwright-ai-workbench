@@ -28,6 +28,10 @@ where a real decision is being made.
   must never name a specific target - checked by `npm run docs:check`
   (`docs/INTENT.md` §2).
 
+## First-time users
+
+For "how do I get started?" and similar, follow `.agents/skills/start/SKILL.md`.
+
 ## Where things live
 
 - `docs/INTENT.md`: what this project is for and why - the final word if anything

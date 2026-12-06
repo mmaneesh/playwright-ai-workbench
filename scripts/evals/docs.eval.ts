@@ -125,13 +125,14 @@ rejects('docs/LOG.md', [
   ['a log over its cap', ENTRY, `| \`D-900\` | - | All | Active | x |\n${ENTRY}`, /exceed the cap/],
 ]);
 rejects('specs/saucedemo.target.ts', [
-  ['an unconfirmed origin', 'originConfirmedOn', '// originConfirmedOn', /confirm the origin/],
+  [
+    'an unconfirmed origin',
+    'originConfirmedOn',
+    '// originConfirmedOn',
+    /has no originConfirmedOn/,
+  ],
 ]);
-rejects('.mcp.json', [
-  ['no allowed-origins list', '--allowed-origins', '--origins', /no --allowed-origins list/],
-  ['an extra allowed origin', 'https://www.', 'https://x.test;https://www.', /allows "/],
-  ['a tool version with no list', '@0.0.83', '@0.0.99', /no tool list for/],
-]);
+rejects('.mcp.json', [['a tool version with no list', '@0.0.83', '@0.0.99', /no tool list for/]]);
 rejects('scripts/guardrails/mcp-tool-allowlist.json', [
   ['a server with no allowlist', '"playwright"', '"other"', /has no entry in/],
 ]);

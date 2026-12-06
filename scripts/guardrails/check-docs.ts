@@ -3,7 +3,7 @@ import path from 'node:path';
 import { loadTargets } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { DIMENSIONS, ORACLES, TOURS, badOracles, field, scenarios } from '../evals/vocabulary';
-import { ALLOWED_ORIGINS, MCP_CONFIGS, hardcodedOrigins, originsOf } from '../targets/sync-origins';
+import { hardcodedOrigins } from '../targets/origins';
 
 // Mechanical consistency checks for the process documents (templates, workbooks, log).
 // Judgement stays with the phase sign-off; this only checks what a script can see.
@@ -141,26 +141,15 @@ function checkConfidenceBlocks(): void {
   }
 }
 
-// Per docs/INTENT.md §2: the browser MCP server's allowlist is exactly the origins of the
-// target files, so a new origin is allowed only by syncing and a removed one cannot linger.
-function checkAllowedOrigins(targets: Target[]): void {
-  let expected: string;
-  try {
-    expected = originsOf(targets);
-  } catch (error) {
-    report('specs', error instanceof Error ? error.message : String(error));
-    return;
-  }
-  for (const file of MCP_CONFIGS) {
-    if (!fs.existsSync(file)) continue;
-    const configured = ALLOWED_ORIGINS.exec(read(file))?.[2];
-    if (configured === undefined) report(file, 'has no --allowed-origins list');
-    else if (configured !== expected) {
-      report(
-        file,
-        `allows "${configured}" but the target files say "${expected}"; run npm run targets:sync`
-      );
-    }
+// Per docs/INTENT.md §1 (first-time journey): no target is explored before the user
+// said they are allowed to test it, recorded as originConfirmedOn.
+function checkOriginsConfirmed(targets: Target[]): void {
+  for (const target of targets) {
+    if (target.originConfirmedOn) continue;
+    report(
+      `specs/${target.name}.target.ts`,
+      'has no originConfirmedOn; ask the user whether they are allowed to test this target, then record the date they said yes'
+    );
   }
 }
 
@@ -477,7 +466,7 @@ async function main(): Promise<void> {
   checkNoHardcodedOrigins();
   const targets = await loadTargets();
   checkProcessLayerAgnostic(targets);
-  checkAllowedOrigins(targets);
+  checkOriginsConfirmed(targets);
 
   if (problems.length === 0) {
     console.log(`✅ All documentation checks passed across ${files.length} files.`);

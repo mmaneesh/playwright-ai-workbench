@@ -1,4 +1,4 @@
 # Project-local MCP. Load only after trusting this project.
 [mcp_servers.playwright]
 command = "npx"
-args = ["--yes","@playwright/mcp@0.0.83","--isolated","--headless","--browser","chrome","--no-webmcp","--allowed-origins","https://billpay-api.gauravkhurana-practice-api.workers.dev;https://demo.playwright.dev;https://www.saucedemo.com"]
+args = ["--yes","@playwright/mcp@0.0.83","--isolated","--headless","--browser","chromium","--caps=storage","--no-webmcp"]

@@ -4,6 +4,8 @@ An agentic QA framework (`docs/INTENT.md`): the aim is to bring an application, 
 
 It currently runs against two public demo targets (a sample e-commerce storefront and a bill-pay API) as working examples. Running their suites needs `TARGET` set, and the UI target needs its public demo credentials exported (see [Quick start](#quick-start)).
 
+**New here? Ask your agent "how do I get started?"** It follows the `start` skill (`.agents/skills/start/SKILL.md`): it installs what is missing, asks a few plain questions, helps you log in, shows what it expects the app to do, then writes 3-5 web UI tests, runs them and opens the report. This first slice covers web UI only, not API-only apps.
+
 ## Table of contents
 
 - [What this repo can do](#what-this-repo-can-do)
@@ -175,26 +177,26 @@ Remove-Item Env:UI_BASE_URL
 
 ## Every command, explained
 
-| Command                       | What it does                                                                                                                                                                    |
-| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm ci`                      | Clean install from `package-lock.json`; also triggers Husky's `prepare` hook                                                                                                    |
-| `npm run env:config -- <env>` | Copies `env-config/<env>.env` → `.env`                                                                                                                                          |
-| `npm run lint`                | ESLint over the whole repo, zero warnings allowed                                                                                                                               |
-| `npm run lint:fix`            | ESLint with autofix applied                                                                                                                                                     |
-| `npm run format`              | Prettier, writes formatting fixes                                                                                                                                               |
-| `npm run format:check`        | Prettier, check-only (used by `check` and CI)                                                                                                                                   |
-| `npm run typecheck`           | `tsc --noEmit` — strict TypeScript, no emitted files                                                                                                                            |
-| `npm run guardrails:check`    | Runs the custom anti-pattern scanner (`scripts/guardrails/check-rules.ts`) over staged/modified files                                                                           |
-| `npm run docs:check`          | Runs the documentation-consistency checker (`scripts/guardrails/check-docs.ts`) — file refs, log rules, skill and agent copies, confidence blocks, allowed origins, agnosticism |
-| `npm run skills:sync`         | Regenerates `.claude/skills/` from `.agents/skills/` (the source of truth)                                                                                                      |
-| `npm run check`               | The full gate: lint, format check, typecheck, the evals, guardrails and docs check — **run this before considering any change done**                                            |
-| `npm run test:ui`             | UI/E2E suite — Chromium, Firefox, WebKit                                                                                                                                        |
-| `npm run test:api`            | API contract suite                                                                                                                                                              |
-| `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                                                                       |
-| `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                                                                         |
-| `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                                                            |
-| `npm run report`              | Opens the last UI run's HTML report                                                                                                                                             |
-| `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                                                                     |
+| Command                       | What it does                                                                                                                                                                      |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                      | Clean install from `package-lock.json`; also triggers Husky's `prepare` hook                                                                                                      |
+| `npm run env:config -- <env>` | Copies `env-config/<env>.env` → `.env`                                                                                                                                            |
+| `npm run lint`                | ESLint over the whole repo, zero warnings allowed                                                                                                                                 |
+| `npm run lint:fix`            | ESLint with autofix applied                                                                                                                                                       |
+| `npm run format`              | Prettier, writes formatting fixes                                                                                                                                                 |
+| `npm run format:check`        | Prettier, check-only (used by `check` and CI)                                                                                                                                     |
+| `npm run typecheck`           | `tsc --noEmit` — strict TypeScript, no emitted files                                                                                                                              |
+| `npm run guardrails:check`    | Runs the custom anti-pattern scanner (`scripts/guardrails/check-rules.ts`) over staged/modified files                                                                             |
+| `npm run docs:check`          | Runs the documentation-consistency checker (`scripts/guardrails/check-docs.ts`) — file refs, log rules, skill and agent copies, confidence blocks, hardcoded origins, agnosticism |
+| `npm run skills:sync`         | Regenerates `.claude/skills/` from `.agents/skills/` (the source of truth)                                                                                                        |
+| `npm run check`               | The full gate: lint, format check, typecheck, the evals, guardrails and docs check — **run this before considering any change done**                                              |
+| `npm run test:ui`             | UI/E2E suite — Chromium, Firefox, WebKit                                                                                                                                          |
+| `npm run test:api`            | API contract suite                                                                                                                                                                |
+| `npm run test:visual`         | Visual regression suite (desktop/tablet/mobile viewports)                                                                                                                         |
+| `npm run test:visual:docker`  | Same, inside the `visual-tests` Docker service for consistent rendering                                                                                                           |
+| `npm run test:audit`          | Accessibility (axe-core), Web Vitals, and SEO audits                                                                                                                              |
+| `npm run report`              | Opens the last UI run's HTML report                                                                                                                                               |
+| `npm run precommit`           | `lint-staged && typecheck && guardrails:check && docs:check` — what the Husky pre-commit hook actually runs                                                                       |
 
 ## The four test suites
 
@@ -284,7 +286,7 @@ Supporting documents, each with exactly one owner so facts never need to be copi
 - **`CORE_PRINCIPLES.md`** — the actual code rules (commands, standards, guardrails, structure, naming, approval gates).
 - **`docs/templates/README.md`** — the shared vocabulary: IDs, priority math, SFDIPOT, the 3 tours, the 11 oracles, test techniques, automation-decision scoring, the confidence rubric.
 - **`specs/<target>.plan.md`** — the living plan for one target (Stages 0-3); **`docs/targets/<target>-defects.md`** — its defect ledger.
-- **`specs/<target>.target.ts`** — that target's Intake answers; its aliases keep the process layer agnostic and its origins feed the browser allowlist (`npm run docs:check` enforces both).
+- **`specs/<target>.target.ts`** — that target's Intake answers; its aliases keep the process layer agnostic and its origins stay out of shared config (`npm run docs:check` enforces both).
 - **`docs/LOG.md`** — a deliberately bounded (~30 active entries) log of framework-wide decisions (`D-nnn`) and lessons learned from mistakes (`L-nnn`); entries get promoted into a permanent rule or retired and deleted — this file is never allowed to become an unbounded archive.
 - **`docs/PLAN-LEDGER.md`** — progress against `docs/PLAN-V2.md`, a short summary per phase, kept current in the same commit as the work.
 
@@ -320,7 +322,7 @@ AI is entirely optional for running tests — none of the suites need a provider
 | Codex       | `AGENTS.md`               | `.codex/config.toml`      |
 | Antigravity | `GEMINI.md` / `AGENTS.md` | `.agents/mcp_config.json` |
 
-Each MCP template launches the same pinned, **isolated, headless** `@playwright/mcp@0.0.83` browser server, scoped by `--allowed-origins` to the origins in the target files. Open the project in your client, approve workspace trust, and check the server connected (Claude Code: `/mcp`; Antigravity: its MCP Servers view). Origin filtering is a convenience, not a security boundary — keep normal tool-permission prompts on, and treat anything the browser reads as untrusted content. For a different target, confirm you're authorized to test it, set `originConfirmedOn` in its target file, then run `npm run targets:sync` and restart the client.
+Each MCP template launches the same pinned, **isolated, headless** `@playwright/mcp@0.0.83` browser server, with the storage capability (`--caps=storage`, which adds `browser_set_storage_state` for loading a saved login) and Chrome for Testing, so Google Chrome is not required. There is no origin allowlist: the server can reach any site, so keep normal tool-permission prompts on and treat anything the browser reads as untrusted content. Open the project in your client, approve workspace trust, and check the server connected (Claude Code: `/mcp`; Antigravity: its MCP Servers view). If the browser reports it is not installed, run `npx @playwright/mcp@0.0.83 install-browser chrome-for-testing`. For a different target, confirm you're authorized to test it; the agent records that as `originConfirmedOn` in the target file.
 
 ## Skills and agents
 
@@ -328,6 +330,7 @@ Each MCP template launches the same pinned, **isolated, headless** `@playwright/
 
 | Skill          | Stage(s)                          | Dispatches to                         |
 | :------------- | :-------------------------------- | :------------------------------------ |
+| `start`        | First-time journey (web UI)       | (runs directly; uses `explorer`)      |
 | `explore`      | 0-1 — Intake, Explore             | the `explorer` agent                  |
 | `scenarios`    | 2-3 — Scenarios, Test cases       | (runs directly, no isolation benefit) |
 | `test-spec`    | 4 — Test automation               | (runs directly)                       |
@@ -374,10 +377,8 @@ This framework is intentionally agnostic at the architecture level (configs, gua
 1. Remove any `UI_BASE_URL` / `API_BASE_URL` left in `.env`: it overrides your target file.
 2. Start the `/explore` skill. Stage 0 Intake writes `specs/<yourtarget>.target.ts`, in this order:
    1. The explorer writes the target file.
-   2. You confirm the origin, and only then is `originConfirmedOn` set. A target file without it fails `npm run targets:sync` and `npm run check`.
-   3. You run `npm run targets:sync`, which writes the allowed origins into the three MCP configs. Until then `npm run check` fails.
-   4. You restart the agent session, because the browser server reads that list only at startup.
-   5. The explorer then probes your app. Do not reuse the demo scenarios.
+   2. You say whether you are allowed to test it and confirm the origin, and only then is `originConfirmedOn` set.
+   3. The explorer then probes your app. Do not reuse the demo scenarios.
 3. If more than one target file has the same surface, set `TARGET=<name>` when running that suite.
 4. `/scenarios` and `/test-spec` build your own `specs/<yourtarget>.plan.md`, page objects, and specs from what Stage 1 actually found.
 5. Delete or archive the demo-specific specs, page objects, and schemas once your own suite covers the same ground.
