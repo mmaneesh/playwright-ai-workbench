@@ -22,44 +22,61 @@ covers web UI only, and offer the `explore` skill for deeper work.
    section "AI client setup".
 2. **Ask everything in one message**, in plain words: the URL; what the app does;
    which part to test; log in or continue as guest; and "are you allowed to test
-   this?". Never ask for a password, token or code in chat.
+   this?". Never ask for a password, token or code in chat. Use plain words only:
+   no internal terms (skill, agent, background task, unattended, stage names).
 3. **Record the target after a yes to the authorization question.** Write
    `specs/<target>.target.ts` as the `explorer` agent's Stage 0 describes
    (`.agents/agents/explorer.md`, schema `types/schemas/target.schema.ts`), with
-   `originConfirmedOn` set to today only now. A login by saved session has no
-   schema field yet: use `auth: { method: 'none' }` and add a `constraints` line
-   saying the app needs the session in `playwright/.auth/<target>.json`.
+   `originConfirmedOn` set to today only now. If the app has a username and
+   password form and the tests will sign in, record `auth: { method: 'form' }` with
+   `loginPath`, `usernameEnv` and `passwordEnv` (e.g. `MYAPP_USERNAME`,
+   `MYAPP_PASSWORD`). Use `method: 'none'` only for guest, SSO or one-time codes;
+   for those, add a `constraints` line saying the app needs the session in
+   `playwright/.auth/<target>.json`.
 4. **Login.** Guest: skip. Otherwise run
    `npx playwright open --save-storage=playwright/.auth/<target>.json <url>`, tell
    the user to sign in by hand in the window and close it. The command ends only when
    the window closes, so start it without a short time limit (in the background, or
    with no timeout) and do not stop it: the file is written only when the window is
    closed, and a killed process leaves no file. Continue only after the user says the
-   window is closed and the file exists (check that it exists; never read it). Then load it with the browser tool `browser_set_storage_state`
-   (`filename`: that path). If the app sends the browser back to its login page
+   window is closed and the file exists (check that it exists; never read it).
+   Then load it with the browser tool `browser_set_storage_state` (`filename`: that
+   path). If the app sends the browser back to its login page
    later, the session expired: ask the user to sign in again the same way. Never
-   read that file or `.env`. A saved session carries cookies and localStorage, not
-   sessionStorage. SSO and one-time codes work for exploration only.
+   read that file or `.env`. Credentials and other private values (a password, the
+   signed-in user's name) always come from `.env`: never offer to type one into a
+   test file, and never claim a file is free of a value unless you searched for it.
+   **`.env` handling:** variable names are exactly the ones the target file names
+   (`usernameEnv`, `passwordEnv`), uppercase with underscores only. Add another
+   variable only if a test really reads it. If `.env` does not exist, create it
+   with those names blank and open it in the user's editor; if it exists, never
+   overwrite it, and say which lines to add. Say exactly which value goes on which
+   line. A saved session carries cookies and localStorage, not sessionStorage. SSO
+   and one-time codes work for exploration only.
 5. **Short exploration** of the chosen part only, with the explorer's rules
    (inspect the live app, never guess a locator). It is not the full Stage 1
    checklist: record that in `specs/<target>.plan.md` and in its Confidence Log
    (format in `specs/TEMPLATE.md`), with what was not explored under Unknowns.
 6. **Expected results in plain words**: 3-5 short statements of what the user
-   should see, each taken from the live app. Show them and wait for a yes. Write no
-   test before it; apply any changes the user asks for and ask again.
+   should see, each taken from the live app. Say before writing anything that
+   cannot be asserted. Show them and wait for a yes. Write no test before it;
+   apply any changes the user asks for and ask again.
 7. **Write 3-5 UI tests** with the `test-spec` skill (`CORE_PRINCIPLES.md` owns the
    rules) in `tests/ui/<target>/`. A logged-in spec sets
    `test.use({ storageState: 'playwright/.auth/<target>.json' })` and is not named
    `*.authenticated.spec.ts`: the UI config reserves that suffix for a different
    project. Test data: ask what may be created, use unique values, and say so when
-   cleanup is not possible. Never put a password in a spec or a report.
+   cleanup is not possible. Never put a password in a spec or a report. Assert every
+   part of the approved expected results (e.g. the signed-in user's name, read from
+   the environment); do not drop one silently.
 8. **Run** `npm run check`, then only that folder, Chromium only, with `TARGET`
    set in the environment:
    `npx playwright test --config=config/playwright.ui.config.ts --project=chromium tests/ui/<target>/`.
    Quote the real result. A failing test is reported in plain words, never loosened.
 9. **Open the report** without blocking: start
-   `npx playwright show-report playwright-report/ui` in the background and give the
-   user the address it prints.
+   `npx playwright show-report playwright-report/ui` in the background, open the
+   address it prints in the user's browser (`open` on macOS, `xdg-open` on Linux,
+   `start` on Windows), and also give the user the address.
 10. **Say what is done and what is next.** Changing or deleting tests is not part
     of this slice; say so if asked.
 
