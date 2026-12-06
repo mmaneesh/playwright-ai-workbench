@@ -2,12 +2,19 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { TestInfo } from '@playwright/test';
 import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
-import { apiKeyOf, loadTargets, parseTarget, pickTarget } from '../../helpers/target.helper';
+import {
+  apiKeyOf,
+  exampleNames,
+  loadExampleTargets,
+  loadTargets,
+  parseTarget,
+  pickTarget,
+} from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins } from '../targets/origins';
 
 // Schema and resolver cases for the target files (docs/INTENT.md §13). The fixtures
-// are invented; the last case validates every real specs/*.target.ts.
+// are invented; the last cases validate every real target file (specs/ and examples/).
 
 const web: Target = {
   name: 'web-one',
@@ -234,12 +241,40 @@ expectThrow(
 expectThrow('a target without apiKey auth is refused', () => apiKeyOf(service, {}), /not apiKey/);
 
 // A target file that fails to load must be reported as a failed case.
-const loaded = await loadTargets().then(
-  (targets) => ({ targets, error: undefined }),
-  (error: unknown) => ({ targets: [] as Target[], error })
-);
-const { targets } = loaded;
-void test(`real target files are valid (${targets.map((t) => t.name).join(', ')})`, () => {
-  assert.ifError(loaded.error);
-  assert.ok(targets.length > 0, 'no specs/*.target.ts files found');
+const attempt = (load: () => Promise<Target[]>) =>
+  load().then(
+    (targets) => ({ targets, error: undefined }),
+    (error: unknown) => ({ targets: [] as Target[], error })
+  );
+const own = await attempt(loadTargets);
+const examples = await attempt(loadExampleTargets);
+void test(`own target files are valid (${own.targets.map((t) => t.name).join(', ') || 'none'})`, () =>
+  assert.ifError(own.error));
+void test(`example target files are valid (${examples.targets.map((t) => t.name).join(', ') || 'none'})`, () => {
+  assert.ifError(examples.error);
+  assert.equal(new Set(examples.targets.map((t) => t.name)).size, examples.targets.length);
+});
+void test('a normal run never loads an example target', () => {
+  const own_ = new Set(own.targets.map((t) => t.name));
+  assert.deepEqual(
+    examples.targets.map((t) => t.name).filter((name) => own_.has(name)),
+    []
+  );
+});
+for (const example of exampleNames()) {
+  void test(`EXAMPLE=${example} loads that example only`, async () => {
+    process.env.EXAMPLE = example;
+    try {
+      assert.deepEqual(
+        (await loadTargets()).map((t) => t.name),
+        [example]
+      );
+    } finally {
+      delete process.env.EXAMPLE;
+    }
+  });
+}
+void test('TARGET naming an example points at EXAMPLE', () => {
+  const [name] = exampleNames();
+  if (name) assert.throws(() => pickTarget([web], 'ui', name), new RegExp(`EXAMPLE=${name}`));
 });

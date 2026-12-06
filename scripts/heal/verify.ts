@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 // Only these may justify a changed expected value; the plan file may not.
 const AUTHORITY =
-  /^(specs\/[\w-]+\.target\.ts|docs\/targets\/[\w-]+-defects\.md|types\/schemas\/(?!target\.)[\w.-]+)$/;
+  /^((specs|examples\/[\w-]+)\/[\w-]+\.target\.ts|(docs\/targets|examples\/[\w-]+)\/[\w-]+-defects\.md|(examples\/[\w-]+\/)?types\/schemas\/(?!target\.)[\w.-]+)$/;
 const EXPECT_REMOVED = /^-(?!--).*(expect(\.\w+)?\(|\.to[A-Z]\w*\(|\.parse\(|\bz\.\w)/m;
 const PARKED = /^\+(?!\+\+).*(test\.fail\(|\bretries\b)|^diff --git a\/config\//m;
 
@@ -54,7 +54,16 @@ export function verify(verdict: string, diff = '', changed: string[] = []) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const code = ['tests', 'page-objects', 'fixtures', 'helpers', 'test-data', 'types', 'config'];
+  const code = [
+    'tests',
+    'page-objects',
+    'fixtures',
+    'helpers',
+    'test-data',
+    'types',
+    'config',
+    'examples',
+  ];
   const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf-8' });
   // Every changed or new file, so that none of them can authorise the edit.
   const changed = git('status', '--porcelain', '-uall')

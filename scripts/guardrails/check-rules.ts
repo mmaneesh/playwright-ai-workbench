@@ -203,19 +203,26 @@ function walkDir(dir: string, fileList: string[] = []): string[] {
 
 function checkJsonTestData(): Violation[] {
   const violations: Violation[] = [];
-  const testDataDir = path.resolve('test-data');
-  if (!fs.existsSync(testDataDir)) return violations;
-
-  const entries = fs.readdirSync(testDataDir, { recursive: true });
-  for (const entry of entries) {
-    const entryStr = entry.toString();
-    if (entryStr.endsWith('.json')) {
-      violations.push({
-        file: path.join('test-data', entryStr),
-        line: 1,
-        rule: 'NO_JSON_TEST_DATA',
-        snippet: 'JSON static data is forbidden. Use typed .ts files (as const) or factories.',
-      });
+  // The user's own test-data/ and every example's examples/<app>/test-data/.
+  const examples = fs.existsSync('examples')
+    ? fs
+        .readdirSync('examples', { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => path.join('examples', entry.name, 'test-data'))
+    : [];
+  for (const dir of ['test-data', ...examples]) {
+    const testDataDir = path.resolve(dir);
+    if (!fs.existsSync(testDataDir)) continue;
+    for (const entry of fs.readdirSync(testDataDir, { recursive: true })) {
+      const entryStr = entry.toString();
+      if (entryStr.endsWith('.json')) {
+        violations.push({
+          file: path.join(dir, entryStr),
+          line: 1,
+          rule: 'NO_JSON_TEST_DATA',
+          snippet: 'JSON static data is forbidden. Use typed .ts files (as const) or factories.',
+        });
+      }
     }
   }
   return violations;
@@ -286,8 +293,8 @@ async function handleClaudeHook(): Promise<void> {
 function handleFileScan(): void {
   console.log('🔍 Running Playwright AI Workbench Guardrails Checker...');
 
-  const targetDirs = ['tests', 'page-objects', 'fixtures', 'test-data', 'helpers'].map((d) =>
-    path.resolve(d)
+  const targetDirs = ['tests', 'page-objects', 'fixtures', 'test-data', 'helpers', 'examples'].map(
+    (d) => path.resolve(d)
   );
   const filesToScan = targetDirs.flatMap((d) => walkDir(d));
 

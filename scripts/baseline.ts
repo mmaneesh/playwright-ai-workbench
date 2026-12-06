@@ -56,7 +56,9 @@ function passedCount(file: string): number {
 }
 
 function baselineImages(name: string): number {
-  const root = path.join('tests', 'visual', 'snapshots');
+  // Recorded with the app they belong to: an example's own folder, else the user's tests/.
+  const home = process.env.EXAMPLE ? path.join('examples', process.env.EXAMPLE) : '.';
+  const root = path.join(home, 'tests', 'visual', 'snapshots');
   if (!fs.existsSync(root)) return 0;
   const folder = ['baseline', name, process.platform].join(path.sep) + path.sep;
   return fs
@@ -81,8 +83,14 @@ if (target.ui) {
   results.push('UI checks: not run: no ui surface declared');
 }
 
-if (target.api?.contractTests) run('api', 'api', [target.api.contractTests]);
-else {
+// contractTests is relative to the app's own folder (an example's, else the repo root).
+const contractTests = target.api?.contractTests;
+if (contractTests) {
+  run('api', 'api', [
+    process.env.EXAMPLE ? `examples/${process.env.EXAMPLE}/${contractTests}` : contractTests,
+  ]);
+}
+if (!contractTests) {
   const why = target.api ? 'no api.contractTests declared' : 'no api surface declared';
   results.push(`API checks: not run: ${why}`);
 }

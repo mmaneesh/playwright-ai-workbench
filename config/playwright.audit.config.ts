@@ -1,9 +1,10 @@
 import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
+import { testDirFor } from '../helpers/suite.helper';
 import { baseUrlFor } from '../helpers/target.helper';
 
 export default defineConfig({
-  testDir: '../tests/audit',
+  testDir: testDirFor('audit'),
   // baseline-* specs run only through `npm run test:baseline`.
   testIgnore: process.env.BASELINE_RUN ? [] : ['**/baseline-*.spec.ts'],
   outputDir: '../test-results/audit',

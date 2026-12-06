@@ -17,8 +17,8 @@ an opinion. Four shapes to look for, each with a precedent already found and
 fixed in this repo:
 
 - **A documented convention nobody uses.** `CORE_PRINCIPLES.md` documented a
-  `.enum.ts` naming convention; zero enum files existed (fixed:
-  `types/sort-option.enum.ts`).
+  `.enum.ts` naming convention; zero enum files existed (fixed by adding
+  a `sort-option.enum.ts` file).
 - **A path, alias, or reference never actually exercised.** The `@types/*`
   tsconfig alias was never usable (TypeScript reserves that prefix) and zero
   files had ever imported through it - broken since it was written, caught

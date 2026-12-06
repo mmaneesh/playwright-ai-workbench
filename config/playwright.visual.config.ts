@@ -1,12 +1,13 @@
 import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
+import { testDirFor, snapshotDirFor } from '../helpers/suite.helper';
 import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
 
 // The baseline uses Chromium only, at all three viewports.
 const engine = process.env.BASELINE_RUN ? { browserName: 'chromium' as const } : {};
 
 export default defineConfig({
-  testDir: '../tests/visual',
+  testDir: testDirFor('visual'),
   // baseline-* specs run only through `npm run test:baseline`.
   testIgnore: process.env.BASELINE_RUN ? [] : ['**/baseline-*.spec.ts'],
   outputDir: '../test-results/visual',
@@ -14,7 +15,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 1,
   timeout: 30_000,
-  snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{testFileDir}/{arg}{ext}',
+  snapshotDir: snapshotDirFor(),
+  snapshotPathTemplate: '{snapshotDir}/{projectName}/{testFileDir}/{arg}{ext}',
   reporter: [['list'], ['html', { outputFolder: '../playwright-report/visual', open: 'never' }]],
   use: {
     baseURL: await baseUrlFor('ui'),

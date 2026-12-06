@@ -17,6 +17,8 @@ playwright/.auth/
 # Baseline screenshots recorded off Linux are local only.
 tests/visual/snapshots/*/baseline/*/darwin/
 tests/visual/snapshots/*/baseline/*/win32/
+examples/*/tests/visual/snapshots/*/baseline/*/darwin/
+examples/*/tests/visual/snapshots/*/baseline/*/win32/
 # Environment files hold secrets only: ignored, except the blank example.
 env-config/*.env
 !env-config/example.env

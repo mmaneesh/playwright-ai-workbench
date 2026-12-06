@@ -11,6 +11,24 @@ const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-eval-'));
 const SKIP = /^(node_modules|\.git|\.env|test-results|playwright-report)$/;
 fs.cpSync('.', copy, { recursive: true, filter: (from) => !SKIP.test(path.basename(from)) });
 fs.symlinkSync(path.resolve('node_modules'), path.join(copy, 'node_modules'), 'dir');
+// A probe target of the copy's own, so the agnosticism case needs no example app.
+fs.writeFileSync(
+  path.join(copy, 'specs', 'probe-app.target.ts'),
+  `import { defineTarget } from '../types/schemas/target.schema';
+export default defineTarget({
+  name: 'probe-app',
+  aliases: ['probe-app'],
+  summary: 'probe',
+  ui: { baseUrl: 'https://probe.example', keyPages: [{ path: '/', requiresLogin: false }] },
+  database: { access: false },
+  auth: { method: 'none' },
+  constraints: [],
+  scope: { included: ['home'], excluded: ['rest'] },
+  originConfirmedOn: '2026-12-06',
+  unknowns: [],
+});
+`
+);
 after(() => fs.rmSync(copy, { recursive: true, force: true }));
 
 function check(): { status: number | null; output: string } {
@@ -24,6 +42,8 @@ type Row = [label: string, from: string | RegExp, to: string | null, message: Re
 
 // Each row breaks one thing in one file of the copy and names the message expected.
 function rejects(file: string, rows: Row[]): void {
+  // Cases on an example run only while that example is in the repository.
+  if (file.startsWith('examples/') && !fs.existsSync(path.join(copy, file))) return;
   for (const [label, from, to, message] of rows) {
     void test(label, () => {
       const full = path.join(copy, file);
@@ -43,7 +63,7 @@ function rejects(file: string, rows: Row[]): void {
 }
 
 const AUTO = '- Decision: `Automate`';
-const SPEC_PATH = 'tests/ui/saucedemo/login.spec.ts';
+const SPEC_PATH = 'examples/saucedemo/tests/ui/login.spec.ts';
 const NAMED = /SC-001.*does not name/;
 const REASON = /SC-001.*reason/;
 const SKIPPED = /SC-001.*skipped/;
@@ -53,7 +73,7 @@ const unknown = (label: string, value: string): Row => [label, 'Unknowns: none.'
 
 void test('an unchanged copy passes', () => assert.equal(check().status, 0, check().output));
 rejects('AGENTS.md', [
-  ['a target name in AGENTS.md (L1-03)', '## Commands', 'Sauce Demo\n## Commands', /sauce ?demo/i],
+  ['a target name in AGENTS.md (L1-03)', '## Commands', 'probe-app\n## Commands', /probe-app/],
 ]);
 rejects('.agents/skills/scenarios/SKILL.md', [
   ['a stage with no done condition', 'Stage 3 done when', 'Stage 3', /Stage 3 done when/],
@@ -61,10 +81,10 @@ rejects('.agents/skills/scenarios/SKILL.md', [
 rejects('.agents/agents/explorer.md', [
   ['a renamed tour in the explorer', '1. Business', '1. Money', /Money District/],
 ]);
-rejects('docs/targets/saucedemo-defects.md', [
+rejects('examples/saucedemo/saucedemo-defects.md', [
   ['one bad name of two oracles', ', Comparable products', ', Comparables', /Comparables/],
 ]);
-rejects('specs/saucedemo.plan.md', [
+rejects('examples/saucedemo/saucedemo.plan.md', [
   ['no Confidence Log', '## Confidence Log', '## Log', /has no "## Confidence Log"/],
   ['a Confidence Log with no entries', /^### (?=20)/gm, '', /no dated entries/],
   ['a confidence that is no number', 'Confidence: 7', 'Confidence: high', /no valid Confidence/],
@@ -124,7 +144,7 @@ rejects('docs/LOG.md', [
   ['an inactive log entry', '| Active |', '| Retired |', /has status "Retired"/],
   ['a log over its cap', ENTRY, `| \`D-900\` | - | All | Active | x |\n${ENTRY}`, /exceed the cap/],
 ]);
-rejects('specs/saucedemo.target.ts', [
+rejects('examples/saucedemo/saucedemo.target.ts', [
   [
     'an unconfirmed origin',
     'originConfirmedOn',

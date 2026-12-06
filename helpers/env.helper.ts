@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENV_NAME } from '../types/schemas/target.schema';
+import { exampleNames } from './target.helper';
 
 // Loads secrets before anything else reads process.env (docs/INTENT.md §1, Environments).
 // ENV=<name> loads env-config/<name>.env directly; without it, the plain .env as before.
@@ -32,10 +33,27 @@ if (name) {
   dotenv.config();
 }
 
+// EXAMPLE=<app> runs one example app (examples/<app>/) and nothing of the user's own.
+const example = process.env.EXAMPLE;
+if (example) {
+  const found = exampleNames();
+  if (!found.includes(example)) {
+    stop(`EXAMPLE=${example} has no folder in examples/ (found: ${found.join(', ') || 'none'})`);
+  }
+  process.env.TARGET ||= example;
+  // The example's public demo values (login names, demo key) fill any variable still empty.
+  const demo = fileURLToPath(new URL(`../examples/${example}/demo.env`, import.meta.url));
+  if (fs.existsSync(demo)) {
+    for (const [key, value] of Object.entries(dotenv.parse(fs.readFileSync(demo)))) {
+      if (!process.env[key]) process.env[key] = value;
+    }
+  }
+}
+
 const set = OVERRIDES.filter((key) => process.env[key] !== undefined);
 if (set.length > 0) {
   stop(
     `${set.join(' and ')} is set (shell, .env or an environment file). ` +
-      'Addresses come only from the target file (specs/<target>.target.ts); remove it.'
+      'Addresses come only from the target file (the target file); remove it.'
   );
 }
