@@ -45,8 +45,8 @@ For "how do I get started?" and similar, follow `.agents/skills/start/SKILL.md`.
 
 - `docs/INTENT.md`: what this project is for and why - the final word if anything
   here conflicts with it.
-- `docs/PLAN-V2.md`: the concrete, phased build plan derived from `docs/INTENT.md`.
-- `docs/PLAN-LEDGER.md`: progress against that plan, one checkbox per item,
+- `docs/maintainers/PLAN-V2.md`: the concrete, phased build plan derived from `docs/INTENT.md`.
+- `docs/maintainers/PLAN-LEDGER.md`: progress against that plan, one checkbox per item,
   struck through only once verified. Update it in the same commit as the
   work - a checklist that falls behind is worse than none, because a reader
   has no sign that it's lying.

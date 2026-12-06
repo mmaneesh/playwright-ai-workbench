@@ -23,7 +23,7 @@ The first-time journey in short: install what is missing → plain questions in 
 - A coding agent, installed and signed in. Use the vendor's own install page; this repo gives no install command. For Claude Code: https://docs.claude.com/en/docs/claude-code/overview. Claude Code is the one that has been tested.
 - The address of a web app you are allowed to test.
 
-**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux, not the agent journey. Windows has not been run (`docs/PLAN-LEDGER.md` lists it as still open).
+**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux, not the agent journey. Windows has not been run (`docs/maintainers/PLAN-LEDGER.md` lists it as still open).
 
 1. Clone the repo, open a terminal in the cloned folder and start your coding agent there. It must be started inside the folder so it reads `AGENTS.md`.
 2. Ask: **"how do I get started?"**
@@ -82,7 +82,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 | Cursor      | not yet tested  |                                                                                          |
 | Gemini CLI  | not yet tested  |                                                                                          |
 
-A headless agent run is not a human trial. Details are in `docs/PLAN-LEDGER.md`.
+A headless agent run is not a human trial. Details are in `docs/maintainers/PLAN-LEDGER.md`.
 
 ## AI client setup
 
@@ -102,7 +102,7 @@ The agent installs the browser it needs itself (`npx @playwright/mcp@0.0.83 inst
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands and folder structure.
 - `docs/INTENT.md`: what the project is for. It is the final word if anything conflicts.
 - `AGENTS.md`: the entry point for any agent.
-- `docs/LOG.md`: framework decisions and lessons. `docs/PLAN-V2.md` and `docs/PLAN-LEDGER.md`: the plan and what has been verified.
+- `docs/LOG.md`: framework decisions and lessons. `docs/maintainers/PLAN-V2.md` and `docs/maintainers/PLAN-LEDGER.md`: the plan and what has been verified.
 - `CONTRIBUTING.md` and `SECURITY.md`.
 
 MIT licensed (`LICENSE`).

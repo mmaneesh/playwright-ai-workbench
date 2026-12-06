@@ -12,5 +12,5 @@ List any of: guardrail or docs checkers, CI workflow, Docker files, suite config
 ## Also
 
 - [ ] `.claude/skills/` regenerated with `npm run skills:sync`, not hand-edited
-- [ ] `docs/PLAN-LEDGER.md` and `docs/LOG.md` updated in this change, if it needs them
+- [ ] `docs/maintainers/PLAN-LEDGER.md` and `docs/LOG.md` updated in this change, if it needs them
 - [ ] No password, key, token or saved session in the diff

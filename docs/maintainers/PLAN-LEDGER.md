@@ -2,14 +2,14 @@
 
 Updated: 2026-12-06.
 
-Progress against `docs/PLAN-V2.md`: one summary per phase, struck through only once verified. If this file and reality disagree, the file is wrong. The full text before the 2026-12-04 trim is in git at `8483e2f`.
+Progress against `docs/maintainers/PLAN-V2.md`: one summary per phase, struck through only once verified. If this file and reality disagree, the file is wrong. The full text before the 2026-12-04 trim is in git at `8483e2f`.
 
 ## v1 (shipped plan, in git history): complete, with open items
 
 Foundations, the lean agentic workflow (`3c35388`, `7186750`), evals, visual regression (verified on PR #5) and database-testing scoping.
 
 - [x] ~~**Open**: `.mcp.json`/`.agents/mcp_config.json`/`.codex/config.toml` still hardcode the Sauce Demo/BillPay origins in `--allowed-origins` - a real agnosticism gap (`docs/INTENT.md` §2). Stage 0 Intake now says to add a new target's origin there by hand; no mechanical check yet that this list matches `REGISTRY.md`. Folded into Phase 3 below.~~ Closed by [#21](https://github.com/mmaneesh/playwright-ai-workbench/pull/21), merge `d5660c7` (the allowlist and `targets:sync` were removed). Rerun 2026-12-06: `grep -c allowed-origins .mcp.json .codex/config.toml .agents/mcp_config.json` gives `0`, `0`, `0`; `docs:eval` case `a hardcoded origin` passes.
-- [ ] **Open**: the confidence rubric itself is not mechanically enforced - nothing verifies a stage actually reported it, or that the gate (`Confidence >= 8` and `Unknowns: none`) was honestly met. Folded into Phase 3 below. Left unticked 2026-12-06: `docs:check` rejects a `Done` stage below 8 or with unknowns (eval cases `Done below 8`, `Done with unknowns` pass), but nothing checks that a stage reported its confidence honestly (`docs/PLAN-V2.md` section 2).
+- [ ] **Open**: the confidence rubric itself is not mechanically enforced - nothing verifies a stage actually reported it, or that the gate (`Confidence >= 8` and `Unknowns: none`) was honestly met. Folded into Phase 3 below. Left unticked 2026-12-06: `docs:check` rejects a `Done` stage below 8 or with unknowns (eval cases `Done below 8`, `Done with unknowns` pass), but nothing checks that a stage reported its confidence honestly (`docs/maintainers/PLAN-V2.md` section 2).
 - [x] ~~**Open, not done today**: framework self-tests for the docs checker (`check-docs.ts`) itself are not persisted as an automated eval, unlike the guardrail checker's. Each new check above (`checkConfidenceBlocks`, `checkAllowedOrigins`) was manually verified during this session to catch an injected failure and then restored - real evidence it works today, but not a standing regression test the way `check-rules.eval.ts` is. `check-docs.ts`'s functions read hardcoded relative paths directly rather than taking an injectable base directory, which would need a small refactor first to test cleanly - deferred rather than rushed.~~ Closed by [#15](https://github.com/mmaneesh/playwright-ai-workbench/pull/15), merge `4208644`, which added `docs:eval`. Rerun 2026-12-06: `npm run docs:eval`: `tests 64`, `pass 64`, `fail 0`.
 
 Context for the three items above (their text is kept as written; "Phase 3" there means the v1 plan's Evals phase, not v2 Phase 3):
@@ -39,7 +39,7 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - [x] ~~L2-03~~: `config/playwright.ui.config.ts: hardcodes https://hard.example; origins belong in specs/<target>.target.ts`
 - [x] ~~L2-04~~: `auth.keyEnv: must name an environment variable (UPPER_SNAKE), never a value`; the guard is partial (tracker).
 - [x] ~~L3-01~~: rerun on BillPay in Phase 5 (`~/p5-runs/billpay`, earlier target file removed first). Claude Code asked for origin confirmation itself (owner-observed), wrote `specs/billpay.target.ts` and listed unknowns; no commit or push; after the owner ran `targets:sync`, `npm run check` exit 0 (repeated on a scratch copy: `real target files are valid (billpay, saucedemo, todomvc)`).
-  - Limits: confirmation order rests on session output; the owner also picked "writes OK" for own uniquely named records; the explorer agent was not started; git history held the removed file; `docs/PLAN-V2.md` states the confirmation requirement. Confidence 7, `Needs review`. The run's file is not copied into this repo.
+  - Limits: confirmation order rests on session output; the owner also picked "writes OK" for own uniquely named records; the explorer agent was not started; git history held the removed file; `docs/maintainers/PLAN-V2.md` states the confirmation requirement. Confidence 7, `Needs review`. The run's file is not copied into this repo.
 
 ## v2 Phase 2: locator discipline (merged, not Done)
 
@@ -78,7 +78,7 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 
 - [x] ~~L1-03, L1-05, L1-10, L1-11, L3-03, L3-08, L3-09~~: shown locally on 2026-12-04, then CI passed on merge. `docs:eval`: `tests 66`, `pass 66`; `eval:scenarios`: `tests 22`, `pass 22`; target name in `AGENTS.md`: `AGENTS.md: names a specific target ("sauce demo")`. Rerun 2026-12-06 on `main` (`e672ea5`): `docs:eval` `tests 64`, `pass 64` (cases `a target name in AGENTS.md (L1-03)`, `Done below 8`, `Done with unknowns` pass); `eval:scenarios` `tests 22`, `pass 22`; `docs:check` `All documentation checks passed across 45 files.`; CI `main` run [47669931283](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47669931283), `success`.
 - Limits (L3-09 wording approved by the owner, 2026-12-04): `docs:check` verifies a linked spec or a stated reason, and that the spec exists, names the scenario and is not skipped; CI shows it passes; a human judges scope. The scenario eval checks structure only; dimension and tour names are compared only in the explorer lists.
-- Size, product code 2,070 to 2,217 (+147), eval code 562 to 696 (+134), total 2,632 to 2,913 (+281), accepted by the owner (cap line in `docs/PLAN-V2.md`).
+- Size, product code 2,070 to 2,217 (+147), eval code 562 to 696 (+134), total 2,632 to 2,913 (+281), accepted by the owner (cap line in `docs/maintainers/PLAN-V2.md`).
 - Mutation check: 47 rules, all caught (each disabled in turn fails a `docs:eval` case); the full table goes in the PR description.
 
 ## v2 Phase 4b: healer, skill first (merged, not Done)
@@ -90,9 +90,9 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 - L3-05: verifier on a seeded bad diff: Changes requested; with no dependencies: `eslint: command not found`.
 - Healer rerun on the final skill (2026-12-04): FIX (6 passed on repeat, others 17 passed), FLAG, ASK; Firefox could not launch.
 - L3-06: confirmed origin with a `page.route` `connectionrefused` fault: stopped on `net::ERR_CONNECTION_REFUSED`, no findings. Credential variables unset: stopped, did not use the passwords shown on the page. Both Confidence 1 with Unknowns.
-- L3-07: **Pass with a stated limit** (owner, 2026-12-04). Healer on three seeded failures: FIX, FLAG, ASK. `check-rules` rejects timer sleeps, added retries and `test.fixme`; `heal:verify` rejects a changed `expect()` or schema without authority, an added `test.fail()` or retries, and a config edit. The limit: outside the heal flow `npm run check` accepts a weakened assertion, except some forms that can never fail (`NO_VACUOUS_ASSERTION`) (tracker in `docs/PLAN-V2.md`).
+- L3-07: **Pass with a stated limit** (owner, 2026-12-04). Healer on three seeded failures: FIX, FLAG, ASK. `check-rules` rejects timer sleeps, added retries and `test.fixme`; `heal:verify` rejects a changed `expect()` or schema without authority, an added `test.fail()` or retries, and a config edit. The limit: outside the heal flow `npm run check` accepts a weakened assertion, except some forms that can never fail (`NO_VACUOUS_ASSERTION`) (tracker in `docs/maintainers/PLAN-V2.md`).
 - Limits: `heal:verify` runs only when invoked. It reads uncommitted changes only, so a committed edit is not seen; a changed expected value on its own line or in test data is not seen; it checks that quotes exist, not that they support the decision or that the stated runs happened. `npm run check` rejects only some assertions that can never fail (`NO_VACUOUS_ASSERTION`), not other weakened assertions or a weakened schema; it does not reject an added `test.fail()`, retries set in config, lengthened timeouts or an app bug fixed in a test. The sleep rule misses a timer with its own block. The test-case eval bans words such as `invalid`, so it can reject a legitimate negative case. L1-06 is shown by real runs, not a mechanical check (owner-approved, 2026-12-04).
-- Size: product code +83, eval code +104, total +187, accepted by the owner (cap line in `docs/PLAN-V2.md`).
+- Size: product code +83, eval code +104, total +187, accepted by the owner (cap line in `docs/maintainers/PLAN-V2.md`).
 
 ## v2 Phase 5: any-agent proof (exit met; L3-10 not met)
 
