@@ -4,7 +4,7 @@ import { exampleNames } from '../helpers/target.helper';
 
 // Runs one example app on request: npm run example -- <app> [ui] [api] [audit] [visual] [baseline]
 // With no suite named: every suite the example has tests for, else its baseline. The visual
-// suite is only run when named (its screenshots are recorded in Docker, see the README).
+// suite is only run when named (its screenshots are recorded in Docker, see docs/USING.md).
 
 const [app, ...named] = process.argv.slice(2);
 const apps = exampleNames();

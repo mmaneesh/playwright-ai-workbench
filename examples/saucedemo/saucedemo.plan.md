@@ -84,7 +84,7 @@ Labs' own seeded-defect accounts).
 - Risk: `R-004` · Priority: `P1` · Technique: Comparable products (convention) · Oracle: Comparable products
 - Preconditions: logged in, on checkout step one with valid field values
 - Test case: 1) Fill the form, press Enter instead of clicking Continue -> expect: advances to step two, not back to the cart
-- Decision: `Automate (known-defect)` - DEFECT (`DEF-001`, `Open`): Cancel precedes Continue in the shared form's DOM order, so Enter's implicit submit hits Cancel instead. Automated as an expected failure (`test.fail()`) until fixed.
+- Decision: `Automate (known-defect)` - DEFECT (`DEF-001`, `Triaged`): Cancel precedes Continue in the shared form's DOM order, so Enter's implicit submit hits Cancel instead. Automated as an expected failure (`test.fail()`) until fixed.
 - Spec: `examples/saucedemo/tests/ui/checkout.authenticated.spec.ts`
 
 ### SC-007 - Sorting by "Price (low to high)" actually reorders the list

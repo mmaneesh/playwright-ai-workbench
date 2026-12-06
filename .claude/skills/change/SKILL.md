@@ -16,7 +16,8 @@ Which app is meant? If more than one target file exists and the user did not say
 
 1. Ask in plain words what should be checked, if it is not clear.
 2. Look at the live app for that part (the explorer's rules: never guess a locator).
-3. Show the expected result in one or two plain sentences, taken from the live app.
+3. Show the expected result in one or two plain sentences, taken from the live app
+   (check any "does or does not happen" claim as step 6 of the `start` skill says).
    Say first anything that cannot be asserted. Wait for a yes. Write nothing before it;
    apply requested changes and ask again.
 4. Write it with the `test-spec` skill (`CORE_PRINCIPLES.md` owns the rules), in the

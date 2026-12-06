@@ -61,8 +61,9 @@ getting real value on the first prompt is the actual bar, not an aspiration.
 ### The first-time journey (agreed 2026-12-05)
 
 The five stages above stay the way to do deeper work. A newcomer gets a shorter
-path on top of them. Owner-approved 2026-12-05. Nothing in this section is built
-yet; the plan is `docs/PLAN-V2.md` (v2 Phase 5.5).
+path on top of them. Owner-approved 2026-12-05. Built and run headless with Claude Code on public practice sites
+(2026-12-06; `docs/PLAN-V2.md` v2 Phase 5.5 and its "Built ahead" lines); the human
+trial is still open.
 
 1. The user asks how to get started.
 2. The agent installs whatever is missing.
