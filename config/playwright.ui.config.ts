@@ -1,9 +1,10 @@
 import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
+import { testDirFor } from '../helpers/suite.helper';
 import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
 
 export default defineConfig({
-  testDir: '../tests/ui',
+  testDir: testDirFor('ui'),
   outputDir: '../test-results/ui',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

@@ -1,1 +1,1 @@
-Fixture: a verdict file holding the quote "name: 'saucedemo'".
+Fixture: a verdict file holding the quote "name: 'sample'".

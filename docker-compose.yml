@@ -6,6 +6,7 @@ services:
     environment:
       ENV: ${ENV:-}
       TARGET: ${TARGET:-}
+      EXAMPLE: ${EXAMPLE:-}
       API_KEY: ${API_KEY:-}
       SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
@@ -14,7 +15,8 @@ services:
       - ./env-config:/workbench/env-config:ro
       - ./playwright-report:/workbench/playwright-report
       - ./test-results:/workbench/test-results
-    # One suite per run, with TARGET set: docker compose run --rm tests npm run test:api
+    # One suite per run, with TARGET (your own) or EXAMPLE (an example app) set:
+    # docker compose run --rm tests npm run test:api
     command: ['npm', 'run', 'test:ui']
 
   visual-tests:
@@ -27,6 +29,7 @@ services:
     environment:
       ENV: ${ENV:-}
       TARGET: ${TARGET:-}
+      EXAMPLE: ${EXAMPLE:-}
       API_KEY: ${API_KEY:-}
       SAUCEDEMO_USERNAME: ${SAUCEDEMO_USERNAME:-}
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
@@ -34,6 +37,7 @@ services:
     volumes:
       - ./env-config:/workbench/env-config:ro
       - ./tests/visual:/workbench/tests/visual
+      - ./examples:/workbench/examples
       - ./playwright-report:/workbench/playwright-report
       - ./test-results:/workbench/test-results
     command: ['npm', 'run', 'test:visual']

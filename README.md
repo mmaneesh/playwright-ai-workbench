@@ -2,7 +2,7 @@
 
 An agentic QA framework (`docs/INTENT.md`): the aim is to bring an application, API, or database and a coding agent, and have it do what a good QA engineer does — intake, explore, scenario, test case, automate, review — with a human in the loop only where a real decision is being made. It is a complete, working reference implementation covering UI, API, visual, and accessibility/SEO/performance testing, with project configuration for AI coding agents (see [what was tested](#agent-support)).
 
-It currently runs against two public demo targets (a sample e-commerce storefront and a bill-pay API) as working examples. Running their suites needs `TARGET` set, and the UI target needs its public demo credentials exported (see [Quick start](#quick-start)).
+Three public demo apps (a sample e-commerce storefront, a bill-pay API and a to-do app) live in `examples/`, each self-contained, and run only on request (`npm run example -- <app>`) and in their own CI jobs. A run of your own tests (`specs/`, `tests/ui`, `tests/api`) never contains them. Their public demo values stay in the example (`examples/<app>/demo.env`).
 
 **New here? Ask your agent "how do I get started?"** It follows the `start` skill (`.agents/skills/start/SKILL.md`): it installs what is missing, asks a few plain questions, helps you log in, shows what it expects the app to do, then writes 3-5 web UI tests, runs them and opens the report. This first slice covers web UI only, not API-only apps.
 
@@ -66,16 +66,24 @@ npx playwright install --with-deps
 # 4. Run the full quality gate (lint, format check, typecheck, guardrails, docs check)
 npm run check
 
-# 5. Run the baseline for one target (smoke, accessibility, performance, first visit)
-TARGET=todomvc npm run test:baseline
+# 5. Your own app: add specs/<name>.target.ts (see specs/TEMPLATE.md), copy .env.example to .env,
+#    then run the baseline for it (smoke, accessibility, performance, first visit)
+TARGET=<name> npm run test:baseline
 
-# 6. Run the suites; TARGET names a file in specs/ and has no default
-export SAUCEDEMO_USERNAME=standard_user SAUCEDEMO_PASSWORD=secret_sauce  # public demo values
-TARGET=saucedemo npm run test:ui      # UI/E2E — Chromium, Firefox, WebKit
-TARGET=billpay npm run test:api       # API contract tests
-TARGET=saucedemo npm run test:audit   # Accessibility, SEO, Web Vitals
-TARGET=saucedemo npm run test:visual  # Visual regression (opt-in, needs approved baselines)
+# 6. Your own suites; TARGET names a file in specs/ and has no default
+TARGET=<name> npm run test:ui      # UI/E2E — Chromium, Firefox, WebKit
+TARGET=<name> npm run test:api     # API contract tests
+TARGET=<name> npm run test:audit   # Accessibility, SEO, Web Vitals
+TARGET=<name> npm run test:visual  # Visual regression (opt-in, needs approved baselines)
+
+# 7. The examples, on request (own folder, own target file, never mixed with your tests)
+npm run example:saucedemo          # UI + audit against the sample storefront (Chromium)
+npm run example:billpay            # API contract tests against the bill-pay demo API
+npm run example:todomvc            # Baseline of the to-do demo app
+npm run example -- saucedemo visual   # one named suite; EXAMPLE=<app> works with any test:* script
 ```
+
+With no own target yet, a run says so plainly (`No target file declares a ui surface: there is no own target in specs/ yet ...`) and points at the examples.
 
 Its first run on a target records screenshots and compares nothing; if the smoke, accessibility or performance checks fail, nothing is recorded. Reports are in `playwright-report/audit`, `visual` and `api`; open one with `npx playwright show-report playwright-report/<suite>`.
 
@@ -98,7 +106,10 @@ playwright-ai-workbench/
 ├── CORE_PRINCIPLES.md         # The actual code rules: commands, standards, guardrails, naming, approvals
 ├── docs/INTENT.md                  # What this project is for and why - the final word if anything conflicts
 ├── docs/PLAN-V2.md                 # The concrete, phased build plan derived from docs/INTENT.md
-├── specs/                     # One living plan.md per target: intake, findings, scenarios, test cases
+├── specs/                     # Your own targets: <name>.target.ts + one living <name>.plan.md each (TEMPLATE.md)
+├── examples/                  # The demo apps, one self-contained folder each (run on request and in CI)
+│   └── <app>/                 # <app>.target.ts, plan, defects, tests/, page-objects/, fixtures/, test-data/,
+│                              # types/, evals/, screenshots + baselines under tests/visual/snapshots/, demo.env
 ├── config/                    # One independent Playwright config per suite
 │   ├── playwright.ui.config.ts
 │   ├── playwright.api.config.ts
@@ -108,17 +119,14 @@ playwright-ai-workbench/
 │   ├── LOG.md                 # Bounded, framework-wide decision (D-nnn) and lesson (L-nnn) log
 │   ├── PLAN-LEDGER.md          # What's actually been verified vs. just planned
 │   ├── templates/             # Shared vocabulary (IDs, priority, SFDIPOT, oracles) + defect record format
-│   └── targets/               # <target>-defects.md (that target's ledger)
+│   └── targets/               # <target>-defects.md for your own targets (examples keep theirs in examples/<app>/)
 ├── env-config/                 # One git-ignored <name>.env per environment (ENV=<name>); blank example.env
-├── fixtures/                   # Composable Playwright fixtures (dependency injection)
-│   ├── ui.fixture.ts           # Injects page objects and components
-│   ├── api.fixture.ts          # Injects an authenticated APIRequestContext
-│   └── index.ts                # Merges ui + api fixtures into one `test`
+├── fixtures/                   # Your own Playwright fixtures (dependency injection); index.ts exports `test`
 ├── helpers/                     # Small shared utilities (e.g. openRoute — navigate + wait for a ready marker)
 ├── page-objects/
 │   └── pages/                   # One class per page: locators + actions, no assertions
 │       (a components/ folder for reusable UI pieces shared across pages appears
-│       the moment one is needed - none currently is for Sauce Demo)
+│       the moment one is needed - none currently is needed)
 ├── scripts/
 │   ├── guardrails/
 │   │   ├── check-rules.ts       # Mechanical anti-pattern checker (also runs as a pre-write AI hook)
@@ -129,8 +137,8 @@ playwright-ai-workbench/
 │   ├── ui/                      # UI/E2E specs
 │   ├── api/                     # API contract specs
 │   ├── visual/                  # Visual regression specs
-│   └── audit/                   # Accessibility / SEO / Web Vitals specs
-├── types/schemas/               # Zod schemas (one per API resource) + inferred TS types
+│   └── audit/                   # Generic accessibility / SEO / Web Vitals / baseline specs (any target)
+├── types/schemas/               # target.schema.ts, plus your own Zod schemas (one per API resource)
 ├── .agents/                     # Source of truth for skills (SKILL.md) and the explorer agent
 ├── .claude/, .codex/             # Generated/derived client configs — do not hand-edit .claude/skills/
 ├── .github/workflows/playwright.yml   # CI pipeline
@@ -140,13 +148,13 @@ playwright-ai-workbench/
 
 ## Environment configuration
 
-Web and API addresses come only from the target file (`specs/<target>.target.ts`). `UI_BASE_URL` / `API_BASE_URL` are rejected with a plain message wherever they are set. `helpers/target.helper.ts` uses `TARGET=<name>` if set, otherwise the only target file with the surface the suite needs.
+Web and API addresses come only from the target file (`specs/<target>.target.ts`, or `examples/<app>/<app>.target.ts` when `EXAMPLE=<app>`). `UI_BASE_URL` / `API_BASE_URL` are rejected with a plain message wherever they are set. `helpers/target.helper.ts` uses `TARGET=<name>` if set, otherwise the only target file with the surface the suite needs.
 
 An environment is a git-ignored file `env-config/<name>.env` (any name, same keys, secrets only), chosen with `ENV=<name>`. It is loaded directly and never copied over `.env`; the run prints `Environment: <name>`. Without `ENV`, the plain `.env` is used as before. An unknown name stops and lists the files found. With `ENV` set, the address comes from the target file's `environments` entry for that name (`environments: { stg: { ui: '...', api: '...' } }`); a missing entry fails.
 
 ```sh
 cp env-config/example.env env-config/stg.env   # fill in the secrets
-ENV=stg TARGET=saucedemo npm run test:ui
+ENV=stg TARGET=<name> npm run test:ui
 ```
 
 **Rules:**
@@ -183,11 +191,11 @@ Each suite has its own Playwright config under `config/`, its own `test-results/
 
 ### UI (`tests/ui/`, `config/playwright.ui.config.ts`)
 
-Full functional/E2E coverage across **Chromium, Firefox, and WebKit**, against [Sauce Demo](https://www.saucedemo.com) (`tests/ui/saucedemo/`). Role-first locators (`getByRole`) where the target exposes clean accessible names, `data-test`-attribute locators as a documented exception where it doesn't (confirmed live against the site), fixture-injected page objects (`@fixtures`), every action/assertion wrapped in `test.step(...)`, and every test tagged with a scenario ID (`SC-00x`) plus a priority (`@smoke`, `@regression`, `@edge`). `login.spec.ts` tests the login flow itself (fresh login per test, by design); everything else that needs a signed-in session uses `*.authenticated.spec.ts` + real `storageState` (see [Authentication](#authentication-storagestate)) instead of repeating login in every file. Currently: 9 scenarios, 28 tests across 7 projects (3 anonymous browsers + `setup` + 3 authenticated browsers).
+Full functional/E2E coverage across **Chromium, Firefox, and WebKit**, for your own target; the example is [Sauce Demo](https://www.saucedemo.com) (`examples/saucedemo/tests/ui/`). Role-first locators (`getByRole`) where the target exposes clean accessible names, `data-test`-attribute locators as a documented exception where it doesn't (confirmed live against the site), fixture-injected page objects (`@fixtures`), every action/assertion wrapped in `test.step(...)`, and every test tagged with a scenario ID (`SC-00x`) plus a priority (`@smoke`, `@regression`, `@edge`). `login.spec.ts` tests the login flow itself (fresh login per test, by design); everything else that needs a signed-in session uses `*.authenticated.spec.ts` + real `storageState` (see [Authentication](#authentication-storagestate)) instead of repeating login in every file. Currently: 9 scenarios, 28 tests across 7 projects (3 anonymous browsers + `setup` + 3 authenticated browsers).
 
 ### API (`tests/api/`, `config/playwright.api.config.ts`)
 
-Pure `APIRequestContext`-based contract tests against the bill-pay demo API: health checks, catalog/category pagination, auth negative cases (401/404), multipart file upload, rate-limit/latency resiliency, and a full 6-step stateful billing lifecycle (discover biller → create bill → fetch payment method → pay → verify status → validate receipt). Every response is validated against a Zod schema in `types/schemas/`. Currently: 13 tests.
+Pure `APIRequestContext`-based contract tests; the example is the bill-pay demo API (`examples/billpay/tests/api/`): health checks, catalog/category pagination, auth negative cases (401/404), multipart file upload, rate-limit/latency resiliency, and a full 6-step stateful billing lifecycle (discover biller → create bill → fetch payment method → pay → verify status → validate receipt). Every response is validated against a Zod schema in `types/schemas/`. Currently: 13 tests.
 
 ### Visual (`tests/visual/`, `config/playwright.visual.config.ts`)
 
@@ -220,7 +228,7 @@ Husky installs a `pre-commit` hook on `npm install`/`npm ci` (via the `prepare` 
 
 ## CI/CD (GitHub Actions)
 
-`.github/workflows/playwright.yml` runs on every push to `main`/`master`, every pull request, and on manual dispatch, as four jobs:
+`.github/workflows/playwright.yml` runs on every push to `main`/`master`, every pull request, and on manual dispatch, as four jobs. The `test`, `independence-check` and `baseline` jobs run the example apps (`EXAMPLE=<app>`), never a user's own tests:
 
 1. **`check`** — checkout, Node 24, `npm ci`, `npm run check` (the full quality gate). Nothing else runs until this passes.
 2. **`test`** — a 9-way matrix (`ui-chromium`, `ui-firefox`, `ui-webkit`, `api`, `audit`, `visual`, `ui-chromium-authenticated`, `ui-firefox-authenticated`, `ui-webkit-authenticated`) running in parallel, each installing only the browser binary it actually needs (the `api` leg installs none at all) via a `~/.cache/ms-playwright` cache keyed on `package-lock.json`. Each leg uploads its own `playwright-evidence-<name>` artifact (14-day retention), even if cancelled. `fail-fast: false`, so one suite failing doesn't hide results from the others.
@@ -233,9 +241,9 @@ The visual suite runs in CI against committed baselines; approving a baseline ch
 
 ```sh
 docker compose build
-TARGET=saucedemo SAUCEDEMO_USERNAME=standard_user SAUCEDEMO_PASSWORD=secret_sauce docker compose run --rm tests npm run test:ui
-TARGET=billpay docker compose run --rm tests npm run test:api
-TARGET=saucedemo npm run test:visual:docker  # the dedicated visual-tests service
+EXAMPLE=saucedemo docker compose run --rm tests npm run test:ui
+EXAMPLE=billpay docker compose run --rm tests npm run test:api
+EXAMPLE=saucedemo npm run test:visual:docker  # the dedicated visual-tests service
 ```
 
 The image pins `mcr.microsoft.com/playwright:v1.63.0-noble` — keep this tag and the `@playwright/test` devDependency version in lockstep when upgrading. Compose mounts `playwright-report/` and `test-results/` back into the repo so you can inspect them after the container exits. No application service is started — base URLs come from the target files unless `UI_BASE_URL`/`API_BASE_URL` are set, and must be reachable from the container. Do not bake private credentials or certificates into the image; use Compose environment variables or CI secrets instead.
@@ -368,9 +376,9 @@ This framework is intentionally agnostic at the architecture level (configs, gua
 
 Sauce Demo is entirely auth-gated — nothing works without logging in first — so the UI suite logs in **once** and reuses that session everywhere else, instead of every test repeating the login flow and its credentials.
 
-- **`tests/ui/saucedemo/auth.setup.ts`** — runs once per suite execution: logs in as `standard_user` via `page-objects/pages/saucedemo-login.page.ts` (credentials from `test-data/saucedemo-accounts.data.ts` — published by Sauce Labs for exactly this purpose, safe to commit), waits for the redirect to `/inventory.html`, and saves the session to `playwright/.auth/user.json` (gitignored, never committed). This runs unconditionally; there is nothing to gate, since the credentials are public.
+- **`examples/saucedemo/tests/ui/auth.setup.ts`** — runs once per suite execution: logs in as `standard_user` via `examples/saucedemo/page-objects/pages/saucedemo-login.page.ts` (credentials from `examples/saucedemo/test-data/saucedemo-accounts.data.ts` — published by Sauce Labs for exactly this purpose, safe to commit), waits for the redirect to `/inventory.html`, and saves the session to `playwright/.auth/user.json` (gitignored, never committed). This runs unconditionally; there is nothing to gate, since the credentials are public.
 - **`chromium-authenticated` / `firefox-authenticated` / `webkit-authenticated`** — each depends on `setup` and injects the saved session via `storageState` (one login covers all three browser engines, since `storageState` is just serialized cookies/origin storage). Any spec that needs to already be logged in goes in a file named `*.authenticated.spec.ts`; it runs only in these projects, never in the anonymous `chromium`/`firefox`/`webkit` ones.
-- **`tests/ui/saucedemo/login.spec.ts`** is the one file that deliberately does **not** use this pattern — its whole job is testing the login flow itself (`SC-001` valid login, `SC-002` locked-out account), so it logs in fresh inside each test by design, not as an oversight.
+- **`examples/saucedemo/tests/ui/login.spec.ts`** is the one file that deliberately does **not** use this pattern — its whole job is testing the login flow itself (`SC-001` valid login, `SC-002` locked-out account), so it logs in fresh inside each test by design, not as an oversight.
 
 To point this framework at your own auth-gated application: write its real login flow into a new `*.setup.ts` file (following `auth.setup.ts`'s shape), read its real credentials from environment variables instead of a committed constants file, and add `*.authenticated.spec.ts` files for anything that needs a signed-in session. If login fails (wrong credentials, account locked), the setup test fails loudly with a clear error rather than silently producing an empty session.
 

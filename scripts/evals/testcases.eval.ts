@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
+import { planFiles } from './plans';
 import { scenarios } from './vocabulary';
 // Per docs/INTENT.md §4, Stage 3: structure and wording only, not whether the values are true.
 function problems(body: string): string[] {
@@ -20,6 +21,8 @@ const read = (file: string) => scenarios(fs.readFileSync(file, 'utf-8'));
 for (const { id, title, body } of read('scripts/evals/fixtures/weak-testcases.md')) {
   void test(`rejects ${id}: ${title}`, () => assert.notDeepEqual(problems(body), []));
 }
-for (const { id, body } of read('specs/saucedemo.plan.md')) {
-  void test(`accepts reference ${id}`, () => assert.deepEqual(problems(body), []));
+for (const file of planFiles()) {
+  for (const { id, body } of read(file)) {
+    void test(`accepts reference ${id} (${file})`, () => assert.deepEqual(problems(body), []));
+  }
 }

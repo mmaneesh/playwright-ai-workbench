@@ -15,7 +15,8 @@
       "@fixtures/*": ["fixtures/*"],
       "@contracts/*": ["types/*"],
       "@test-data/*": ["test-data/*"],
-      "@helpers/*": ["helpers/*"]
+      "@helpers/*": ["helpers/*"],
+      "@examples/*": ["examples/*"]
     },
     "types": ["node"]
   },
@@ -29,6 +30,7 @@
     "env-config/**/*.ts",
     "helpers/**/*.ts",
     "specs/**/*.ts",
+    "examples/**/*.ts",
     "scripts/**/*.ts"
   ]
 }

@@ -24,12 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TARGET: ${{ matrix.config == 'api' && 'billpay' || 'saucedemo' }}
-      # Public demo values printed on the login page, not secrets.
-      SAUCEDEMO_USERNAME: standard_user
-      SAUCEDEMO_PASSWORD: secret_sauce
-      # Public demo key of the practice API (billpay's keyEnv), not a secret.
-      API_KEY: demo-api-key-123
+      # These jobs run the example apps (examples/<name>/), never a user's own tests.
+      # Their public demo values (login names, demo key) come from examples/<name>/demo.env.
+      EXAMPLE: ${{ matrix.config == 'api' && 'billpay' || 'saucedemo' }}
     strategy:
       fail-fast: false
       matrix:
@@ -112,11 +109,7 @@ jobs:
       matrix:
         target: [saucedemo, todomvc, billpay]
     env:
-      TARGET: ${{ matrix.target }}
-      SAUCEDEMO_USERNAME: standard_user
-      SAUCEDEMO_PASSWORD: secret_sauce
-      # Public demo key of the practice API (billpay's keyEnv), not a secret.
-      API_KEY: demo-api-key-123
+      EXAMPLE: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -144,7 +137,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: baseline-snapshots-${{ matrix.target }}
-          path: tests/visual/snapshots/*/baseline/
+          path: examples/${{ matrix.target }}/tests/visual/snapshots/*/baseline/
           if-no-files-found: ignore
 
   independence-check:
@@ -152,7 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TARGET: saucedemo
+      EXAMPLE: saucedemo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

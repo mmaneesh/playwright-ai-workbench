@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadTargets } from '../../helpers/target.helper';
+import { loadExampleTargets, loadTargets } from '../../helpers/target.helper';
 import type { Target } from '../../types/schemas/target.schema';
+import { planFiles } from '../evals/plans';
 import { DIMENSIONS, ORACLES, TOURS, badOracles, field, scenarios } from '../evals/vocabulary';
 import { hardcodedOrigins } from '../targets/origins';
 
@@ -91,10 +92,7 @@ function checkLog(): void {
 // Confidence an integer 1-10 - makes the confidence rubric mechanically
 // enforced instead of an instruction nothing verifies.
 function checkConfidenceBlocks(): void {
-  if (!fs.existsSync(SPECS_DIR)) return;
-  for (const name of fs.readdirSync(SPECS_DIR)) {
-    if (!name.endsWith('.plan.md')) continue;
-    const file = path.join(SPECS_DIR, name);
+  for (const file of planFiles()) {
     const content = read(file);
     const logSection = /## Confidence Log([\s\S]*)$/.exec(content)?.[1];
     if (logSection === undefined) {
@@ -147,7 +145,7 @@ function checkOriginsConfirmed(targets: Target[]): void {
   for (const target of targets) {
     if (target.originConfirmedOn) continue;
     report(
-      `specs/${target.name}.target.ts`,
+      `${target.name}.target.ts`,
       'has no originConfirmedOn; ask the user whether they are allowed to test this target, then record the date they said yes'
     );
   }
@@ -157,13 +155,14 @@ function checkOriginsConfirmed(targets: Target[]): void {
 function checkNoHardcodedOrigins(): void {
   const files = [
     ...listFiles('config'),
-    path.join('fixtures', 'api.fixture.ts'),
+    ...listFiles('fixtures'),
+    ...listFiles('examples').filter((file) => /[/\\]fixtures[/\\][^/\\]+\.ts$/.test(file)),
     path.join('helpers', 'target.helper.ts'),
     'docker-compose.yml',
   ];
   for (const file of files) {
     for (const origin of hardcodedOrigins(read(file))) {
-      report(file, `hardcodes ${origin}; origins belong in specs/<target>.target.ts`);
+      report(file, `hardcodes ${origin}; origins belong in the target file`);
     }
   }
 }
@@ -341,7 +340,8 @@ function checkStageDoneSections(): void {
 
 // Per docs/INTENT.md §5: names from the shared vocabulary are used word for word.
 function checkVocabulary(): void {
-  for (const file of [...listFiles(SPECS_DIR), ...listFiles(path.join('docs', 'targets'))]) {
+  const notes = [SPECS_DIR, path.join('docs', 'targets'), 'examples'];
+  for (const file of notes.flatMap((dir) => listFiles(dir))) {
     if (!file.endsWith('.md') || file.endsWith('TEMPLATE.md')) continue;
     const content = read(file);
     const rows = content.split('\n').filter((line) => line.startsWith('| `DEF-'));
@@ -378,7 +378,7 @@ function checkVocabulary(): void {
 // Per docs/INTENT.md §4: every P0 and P1 scenario has a test that names it, or a reason.
 // Whether the test passes is CI's to show.
 function checkScenarioLinks(): void {
-  for (const file of listFiles(SPECS_DIR).filter((name) => name.endsWith('.plan.md'))) {
+  for (const file of planFiles()) {
     // A heading that looks like a scenario but is not parsed would hide it.
     for (const [heading] of read(file).matchAll(/^#+\s+\W*(?:SC|VIS|AUD)-?\d.*$/gm)) {
       if (!/^#{3,4} (SC|VIS|AUD)-\d{3} - /.test(heading)) {
@@ -396,7 +396,7 @@ function checkScenarioLinks(): void {
         continue;
       }
       const spec = /Spec:\s*`([^`]+)`/.exec(body)?.[1] ?? '';
-      if (!/^tests\/.+\.spec\.ts$/.test(spec) || !fs.existsSync(spec)) {
+      if (!/^(examples\/[\w-]+\/)?tests\/.+\.spec\.ts$/.test(spec) || !fs.existsSync(spec)) {
         report(file, `${id} links to "${spec}", which is missing or not a spec`);
         continue;
       }
@@ -464,7 +464,9 @@ async function main(): Promise<void> {
   checkVocabulary();
   checkScenarioLinks();
   checkNoHardcodedOrigins();
-  const targets = await loadTargets();
+  // The checks below must see the examples too: the process layer may name none of them.
+  delete process.env.EXAMPLE;
+  const targets = [...(await loadTargets()), ...(await loadExampleTargets())];
   checkProcessLayerAgnostic(targets);
   checkOriginsConfirmed(targets);
 

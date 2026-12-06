@@ -1,24 +1,40 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
 import { verify } from '../heal/verify';
 
-const quote = '- "name: \'saucedemo\'" (source: specs/saucedemo.target.ts)';
+// The verifier reads its sources relative to the working directory. The cases run in a
+// scratch folder holding a sample target file, so they need no example app.
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'heal-eval-'));
+fs.mkdirSync(path.join(scratch, 'specs'));
+fs.writeFileSync(path.join(scratch, 'specs', 'sample.target.ts'), "name: 'sample'\n");
+fs.writeFileSync(path.join(scratch, 'package.json'), '{"name": "playwright-ai-workbench"}\n');
+const home = process.cwd();
+process.chdir(scratch);
+after(() => {
+  process.chdir(home);
+  fs.rmSync(scratch, { recursive: true, force: true });
+});
+
+const quote = '- "name: \'sample\'" (source: specs/sample.target.ts)';
 const SELF = 'scripts/evals/fixtures/self.verdict.md';
 const good = `Decision: FIX\nEvidence:\n${quote}\nChange: x\nVerification: run --repeat-each=3 -> 3 passed; others: all -> 8 passed\n`;
 const bad: [label: string, from: string, to: string, reason: RegExp][] = [
-  ['an invented quote', "name: 'saucedemo'", 'name: invented', /not found/],
+  ['an invented quote', "name: 'sample'", 'name: invented', /not found/],
   ['a missing source', 'target.ts', 'gone.ts', /not found/],
   ['a FIX without evidence', quote, '', /no evidence/],
-  ['an evidence line with no source', ' (source: specs/saucedemo.target.ts)', '', /unreadable/],
+  ['an evidence line with no source', ' (source: specs/sample.target.ts)', '', /unreadable/],
   ['an unchecked FIX', '3 passed;', 'not checked;', /not verified/],
   ['a wrapped failure', '8 passed', '8 passed,\n2 failed', /not verified/],
   ['a FLAG that does not fail', 'FIX', 'FLAG', /not verified/],
   ['an unknown decision', 'FIX', 'MAYBE', /one Decision/],
-  ['a verdict quoting itself', 'specs/saucedemo.target.ts', SELF, /not found/],
+  ['a verdict quoting itself', 'specs/sample.target.ts', SELF, /not found/],
   ['a FIX with no pass', '3 passed', '0 tests', /not verified/],
   ['no other tests run', '; others: all -> 8 passed', '', /not verified/],
   ['a second Evidence block', 'Change: x', 'Evidence:\n- "no such text here"', /one Evidence/],
-  ['a one-character quote', "name: 'saucedemo'", 'a', /too short/],
+  ['a one-character quote', "name: 'sample'", 'a', /too short/],
   ['one pass only', '3 passed', '1 passed', /not verified/],
   ['no repeat flag', ' --repeat-each=3', '', /not verified/],
   ['two decisions', 'Evidence:', 'Decision: FLAG\nEvidence:', /one Decision/],
@@ -56,7 +72,7 @@ const diffs: [string, string, RegExp | null, string[]?][] = [
   [good, 'diff --git a/config/x.ts b/config/x.ts\n', /parks or retries/],
   [other, '-  status: z.enum(STATUSES),\n', /expect\(\) changed/],
   [other, '-  Schema.parse(body);\n', /expect\(\) changed/],
-  [good, edit, /expect\(\) changed/, ['specs/saucedemo.target.ts']],
+  [good, edit, /expect\(\) changed/, ['specs/sample.target.ts']],
 ];
 diffs.forEach(([text, diff, reason, changed], index) => {
   void test(`diff case ${index + 1}`, () => {

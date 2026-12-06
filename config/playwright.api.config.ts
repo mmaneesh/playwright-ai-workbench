@@ -1,9 +1,10 @@
 import '../helpers/env.helper';
 import { defineConfig } from '@playwright/test';
+import { testDirFor } from '../helpers/suite.helper';
 import { baseUrlFor } from '../helpers/target.helper';
 
 export default defineConfig({
-  testDir: '../tests/api',
+  testDir: testDirFor('api'),
   outputDir: '../test-results/api',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
