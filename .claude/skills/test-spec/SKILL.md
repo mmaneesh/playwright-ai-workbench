@@ -28,6 +28,19 @@ scenario's `Spec:` line in the plan file.
 - No change to shared config (`config/`, hooks, guardrail scripts) without
   calling it out explicitly - it affects every target, not just this one.
 
+## Before the first run
+
+These two rules own the first run going green; `start` and `change` point here.
+
+- **Every locator is resolved on the live page first.** With the browser tool, on the
+  page the test opens, check that each locator in the new test matches exactly one
+  element (count it, do not just look). A locator that matches none or several is
+  fixed before the test is run, never "fixed by the run".
+- **Text assertions tolerate whitespace.** Page text often has leading, trailing or
+  repeated spaces and line breaks. Compare normalised text (trim, collapse runs of
+  whitespace) or a pattern that allows for it (for example a regular expression with
+  `\s*`), never a string copied exactly from a padded element.
+
 ## Procedure
 
 1. Write the page object / fixture / spec per `CORE_PRINCIPLES.md`.

@@ -238,6 +238,8 @@ Phases are named **v2 Phase 0 to 6** so they are not confused with the old plan.
 
 - **Built ahead (branch `v2-secrets-session`, not ticked):** credential-using tests (setup, sign-in specs, API suites that send a key) record no trace; a reporter scrubs the target's password and key from error text, step titles and text attachments; one helper (`helpers/session.helper.ts`) owns the saved-session path per app and environment. Shown with a canary run in a scratch copy; not yet run on GitHub or by the fresh-copy tester.
 
+- **Built ahead (branch `v2-first-run-polish`, not ticked):** skill text only: every locator resolved on the live page and whitespace-tolerant text assertions before a first run (in `test-spec`, pointed to from `start` and `change`), and the report opened on a free port (`show-report --port 0`). Shown by three headless trials in scratch copies; not yet by the fresh-copy tester.
+
 **5. Fresh-copy trial with one tester**
 
 - **Do:** one tester who has not seen the repo, on a fresh copy, with no help, using Claude Code.

@@ -21,6 +21,8 @@ Which app is meant? If more than one target file exists and the user did not say
    apply requested changes and ask again.
 4. Write it with the `test-spec` skill (`CORE_PRINCIPLES.md` owns the rules), in the
    folder the target's other tests use.
+   Before running it, follow "Before the first run" in that skill (every locator
+   resolved on the live page; text assertions tolerate whitespace).
 5. Run it (see "Run and report"). Quote the real result.
 
 ## Change a test
@@ -75,10 +77,8 @@ Follow the `heal` skill. In short:
    (the API config has no project flag). Quote the real result.
 3. Check results by reading the output and the report files yourself. A failing test is
    reported in plain words, never loosened.
-4. Open the report without blocking: start `npx playwright show-report playwright-report/ui`
-   (for the API suite, its report folder) in the background, open the address it
-   prints in the user's browser (`open` on macOS, `xdg-open` on Linux, `start` on
-   Windows), and also give the user the address.
+4. Open the report as step 9 of the `start` skill says (on a free port, with
+   the address it prints given to the user); for the API suite use its report folder.
 
 ## Done / stop conditions
 
