@@ -30,12 +30,6 @@ secretSafe(test, target);
  * - Good: <= 1800ms
  * - Needs Improvement: 1800ms - 3000ms
  * - Poor: > 3000ms
- *
- * 4. TIME TO FIRST BYTE (TTFB) - Server Response Latency
- * Measures time from request initiation until the first response byte arrives.
- * - Good: <= 800ms
- * - Needs Improvement: 800ms - 1800ms
- * - Poor: > 1800ms
  * ============================================================================
  */
 

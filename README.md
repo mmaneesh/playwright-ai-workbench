@@ -2,6 +2,8 @@
 
 An agentic QA repository. You bring an application and a coding agent. The agent does what a good QA engineer does: asks what is being tested, explores the live app, agrees in plain words what "correct" means, writes Playwright tests, runs them and opens the report. A human decides what merges.
 
+It is for starting a new test suite for a web app or API. Bringing in an existing Playwright suite is not supported yet. The full journey has been proven on Claude Code only.
+
 **Coding agents:** read `AGENTS.md` first, then follow `.agents/skills/start/SKILL.md` for "how do I get started?".
 
 ## How it is built
