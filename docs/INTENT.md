@@ -105,9 +105,10 @@ Rules for the journey:
 - **Returning.** On return the agent says what is done and what is next.
 - **Results** are checked without the user typing terminal commands.
 - **Setup** works without Google Chrome installed.
-- **URLs and secrets.** URLs live only in target files; `.env` holds only secrets,
-  and a blank `.env.example` ships. Switching environments with one command is
-  dropped for now.
+- **URLs and secrets.** Web and API addresses live in target files, per
+  environment; environment files and `.env` hold only secrets, and a blank
+  example file ships.
+- **Environments.** Environments (owner decision 2026-12-05; folder name `env-config/` is a recommendation, not confirmed): one git-ignored file per environment (e.g. `stg.env`, `preview.env`; any name), same keys, different values, chosen by name (`ENV=<name>`), loaded directly and never copied over `.env`. The run prints which environment it uses; an unknown name stops with a plain message listing the files found. Web and API addresses per environment live in the target file (committed, not secrets); no URL setting may override the target file silently. Only a blank example file is committed; demo values move with the demo apps into `examples/`. Each environment has its own saved sign-in session. CI takes logins from GitHub secrets per environment, named as in the target file; the agent tells the user which secrets to add and never adds them. The old `env-config/` files and `env:config` are deleted only after two environments are shown to work.
 - **Agents.** All supported agents stay. The journey is built and tested with
   Claude Code first; earlier Codex and Antigravity results apply to the old
   journey. Journey instructions must not rely on one agent's features (§12.1).
@@ -307,7 +308,7 @@ stays at least as strict, and `npm run check` stays the gate.
 
 - `CORE_PRINCIPLES.md` (code standards, guardrails, commands, naming, folder
   structure) and its mechanical enforcement via `npm run check`. May change: the
-  commands table and folder structure (`env:config`, `targets:sync` removed,
+  commands table and folder structure (`targets:sync` removed; `env:config` replaced by named environment files once two are proven,
   `examples/` added). Code standards and guardrails may not.
 - The guardrail and docs checker scripts (`scripts/guardrails/*`). May change:
   only the removal of the origin-allowlist and origin-sync checks.
@@ -377,7 +378,7 @@ Not blocking today's build, but not resolved either - revisit, don't ignore:
 
 **Dropped or limited by the 2026-12-05 journey (§1)**
 
-- Switching environments with one command is dropped for now.
+- Environments are changed, not dropped: see §1 "Environments" (named files chosen by `ENV=<name>`; unproven until two environments run).
 - SSO and one-time codes: exploration only, no unattended runs.
 
 ## 11. How we got here
