@@ -52,7 +52,7 @@ function reject(label: string, change: object, message: RegExp): void {
 }
 
 expectName('a valid file is accepted', () => parseTarget(web, 'fixture'), 'web-one');
-reject('a missing field is rejected', { scope: undefined }, /scope: Required/);
+reject('a missing field is rejected', { scope: undefined }, /scope: (Required|Invalid input)/);
 reject('a file with no surface is rejected', { ui: undefined }, /at least one surface/);
 expectName(
   'addresses per environment are accepted',
@@ -121,12 +121,12 @@ reject(
       keyPages: [{ path: '/', requiresLogin: false, expectStatus: { status: 404 } }],
     },
   },
-  /expectStatus\.reason: Required/
+  /expectStatus\.reason: (Required|Invalid input)/
 );
 reject(
   'a known defect without a reason is rejected',
   { knownDefects: [{ check: 'accessibility', rule: 'label', recordedOn: '2026-01-01' }] },
-  /knownDefects\.0\.reason: Required/
+  /knownDefects\.0\.reason: (Required|Invalid input)/
 );
 reject(
   'a known defect for a check that cannot use it is rejected',
@@ -182,7 +182,7 @@ expectSplit(
 reject(
   'a known defect without selectors is rejected',
   { knownDefects: [{ check: 'accessibility', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
-  /knownDefects\.0\.selectors: Required/
+  /knownDefects\.0\.selectors: (Required|Invalid input)/
 );
 
 const axeRule = (id: string, ...selectors: string[]) => ({

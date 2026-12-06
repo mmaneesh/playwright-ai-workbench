@@ -61,7 +61,11 @@ covers web UI only, and offer the `explore` skill for deeper work.
    checklist: record that in `specs/<target>.plan.md` and in its Confidence Log
    (format in `specs/TEMPLATE.md`), with what was not explored under Unknowns.
 6. **Expected results in plain words**: 3-5 short statements of what the user
-   should see, each taken from the live app. Say before writing anything that
+   should see, each taken from the live app. Any statement that something does or
+   does not happen (for example "no confirmation appears") is checked first by doing
+   the action on the live app and looking at the result; looking at the page
+   without acting is not a check. A claim that cannot be checked is shown as "not
+   checked" in plain words, never asserted. Say before writing anything that
    cannot be asserted. Show them and wait for a yes. Write no test before it;
    apply any changes the user asks for and ask again.
 7. **Write 3-5 UI tests** with the `test-spec` skill (`CORE_PRINCIPLES.md` owns the

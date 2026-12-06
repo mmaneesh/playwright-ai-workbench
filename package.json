@@ -32,7 +32,7 @@
     "skills:sync": "tsx scripts/skills/sync-skills.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run guardrails:eval && npm run eval:targets && npm run eval:examples && npm run eval:scenarios && npm run eval:testcases && npm run eval:heal && npm run docs:eval && npm run guardrails:check && npm run docs:check",
-    "report": "playwright show-report playwright-report/ui",
+    "report": "tsx scripts/report.ts",
     "format:check": "prettier . --check",
     "precommit": "lint-staged && npm run typecheck && npm run guardrails:check && npm run docs:check",
     "prepare": "husky",
@@ -43,20 +43,20 @@
   "dependencies": {
     "@axe-core/playwright": "^4.10.1",
     "dotenv": "^16.4.7",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.0.0",
-    "eslint": "10.12.0",
+    "eslint": "10.16.0",
     "eslint-plugin-playwright": "2.12.1",
     "husky": "9.1.7",
     "lint-staged": "17.6.0",
     "prettier": "3.9.9",
     "tsx": "^4.19.3",
     "typescript": "~5.9.3",
-    "typescript-eslint": "8.71.1"
+    "typescript-eslint": "8.74.0"
   },
   "lint-staged": {
     "*.{ts,js,mjs,cjs}": [

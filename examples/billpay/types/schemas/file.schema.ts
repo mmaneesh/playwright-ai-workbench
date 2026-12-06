@@ -9,7 +9,7 @@ export const UploadedFileSchema = z.object({
   size: z.number(),
   uploadedAt: z.string(),
   userId: z.string().optional(),
-  metadata: z.record(z.string()).optional(),
+  metadata: z.record(z.string(), z.string()).optional(),
 });
 
 export const FileUploadResponseSchema = z.object({

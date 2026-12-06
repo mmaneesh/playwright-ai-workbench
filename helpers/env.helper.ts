@@ -54,6 +54,6 @@ const set = OVERRIDES.filter((key) => process.env[key] !== undefined);
 if (set.length > 0) {
   stop(
     `${set.join(' and ')} is set (shell, .env or an environment file). ` +
-      'Addresses come only from the target file (the target file); remove it.'
+      'Addresses come only from the target file (specs/<name>.target.ts); remove it.'
   );
 }
