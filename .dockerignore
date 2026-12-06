@@ -10,3 +10,7 @@ playwright/.auth
 .codex
 .agents
 .mcp.json
+
+# Real environment files hold secrets; only the blank example may enter the image
+env-config/*.env
+!env-config/example.env
