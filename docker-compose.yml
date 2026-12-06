@@ -10,6 +10,7 @@ services:
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
       CI: 'true'
     volumes:
+      - ./env-config:/workbench/env-config:ro
       - ./playwright-report:/workbench/playwright-report
       - ./test-results:/workbench/test-results
     # One suite per run, with TARGET set: docker compose run --rm tests npm run test:api
@@ -29,6 +30,7 @@ services:
       SAUCEDEMO_PASSWORD: ${SAUCEDEMO_PASSWORD:-}
       CI: 'true'
     volumes:
+      - ./env-config:/workbench/env-config:ro
       - ./tests/visual:/workbench/tests/visual
       - ./playwright-report:/workbench/playwright-report
       - ./test-results:/workbench/test-results
