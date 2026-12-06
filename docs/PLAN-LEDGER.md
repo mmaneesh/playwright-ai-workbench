@@ -1,6 +1,6 @@
 # Agreed Scope and Verification Ledger
 
-Updated: 2026-12-04.
+Updated: 2026-12-06.
 
 Progress against `docs/PLAN-V2.md`: one summary per phase, struck through only once verified. If this file and reality disagree, the file is wrong. The full text before the 2026-12-04 trim is in git at `8483e2f`.
 
@@ -8,9 +8,9 @@ Progress against `docs/PLAN-V2.md`: one summary per phase, struck through only o
 
 Foundations, the lean agentic workflow (`3c35388`, `7186750`), evals, visual regression (verified on PR #5) and database-testing scoping.
 
-- [ ] **Open**: `.mcp.json`/`.agents/mcp_config.json`/`.codex/config.toml` still hardcode the Sauce Demo/BillPay origins in `--allowed-origins` - a real agnosticism gap (`docs/INTENT.md` §2). Stage 0 Intake now says to add a new target's origin there by hand; no mechanical check yet that this list matches `REGISTRY.md`. Folded into Phase 3 below.
-- [ ] **Open**: the confidence rubric itself is not mechanically enforced - nothing verifies a stage actually reported it, or that the gate (`Confidence >= 8` and `Unknowns: none`) was honestly met. Folded into Phase 3 below.
-- [ ] **Open, not done today**: framework self-tests for the docs checker (`check-docs.ts`) itself are not persisted as an automated eval, unlike the guardrail checker's. Each new check above (`checkConfidenceBlocks`, `checkAllowedOrigins`) was manually verified during this session to catch an injected failure and then restored - real evidence it works today, but not a standing regression test the way `check-rules.eval.ts` is. `check-docs.ts`'s functions read hardcoded relative paths directly rather than taking an injectable base directory, which would need a small refactor first to test cleanly - deferred rather than rushed.
+- [x] ~~**Open**: `.mcp.json`/`.agents/mcp_config.json`/`.codex/config.toml` still hardcode the Sauce Demo/BillPay origins in `--allowed-origins` - a real agnosticism gap (`docs/INTENT.md` §2). Stage 0 Intake now says to add a new target's origin there by hand; no mechanical check yet that this list matches `REGISTRY.md`. Folded into Phase 3 below.~~ Closed by [#21](https://github.com/mmaneesh/playwright-ai-workbench/pull/21), merge `d5660c7` (the allowlist and `targets:sync` were removed). Rerun 2026-12-06: `grep -c allowed-origins .mcp.json .codex/config.toml .agents/mcp_config.json` gives `0`, `0`, `0`; `docs:eval` case `a hardcoded origin` passes.
+- [ ] **Open**: the confidence rubric itself is not mechanically enforced - nothing verifies a stage actually reported it, or that the gate (`Confidence >= 8` and `Unknowns: none`) was honestly met. Folded into Phase 3 below. Left unticked 2026-12-06: `docs:check` rejects a `Done` stage below 8 or with unknowns (eval cases `Done below 8`, `Done with unknowns` pass), but nothing checks that a stage reported its confidence honestly (`docs/PLAN-V2.md` section 2).
+- [x] ~~**Open, not done today**: framework self-tests for the docs checker (`check-docs.ts`) itself are not persisted as an automated eval, unlike the guardrail checker's. Each new check above (`checkConfidenceBlocks`, `checkAllowedOrigins`) was manually verified during this session to catch an injected failure and then restored - real evidence it works today, but not a standing regression test the way `check-rules.eval.ts` is. `check-docs.ts`'s functions read hardcoded relative paths directly rather than taking an injectable base directory, which would need a small refactor first to test cleanly - deferred rather than rushed.~~ Closed by [#15](https://github.com/mmaneesh/playwright-ai-workbench/pull/15), merge `4208644`, which added `docs:eval`. Rerun 2026-12-06: `npm run docs:eval`: `tests 64`, `pass 64`, `fail 0`.
 
 Context for the three items above (their text is kept as written; "Phase 3" there means the v1 plan's Evals phase, not v2 Phase 3):
 
@@ -76,7 +76,7 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 
 [#15](https://github.com/mmaneesh/playwright-ai-workbench/pull/15), merge `4208644`. PR checks all `SUCCESS`; `main` run [47458923287](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47458923287), `success`.
 
-- [ ] L1-03, L1-05, L1-10, L1-11, L3-03, L3-08, L3-09: shown locally on 2026-12-04, then CI passed on merge. `docs:eval`: `tests 66`, `pass 66`; `eval:scenarios`: `tests 22`, `pass 22`; target name in `AGENTS.md`: `AGENTS.md: names a specific target ("sauce demo")`.
+- [x] ~~L1-03, L1-05, L1-10, L1-11, L3-03, L3-08, L3-09~~: shown locally on 2026-12-04, then CI passed on merge. `docs:eval`: `tests 66`, `pass 66`; `eval:scenarios`: `tests 22`, `pass 22`; target name in `AGENTS.md`: `AGENTS.md: names a specific target ("sauce demo")`. Rerun 2026-12-06 on `main` (`e672ea5`): `docs:eval` `tests 64`, `pass 64` (cases `a target name in AGENTS.md (L1-03)`, `Done below 8`, `Done with unknowns` pass); `eval:scenarios` `tests 22`, `pass 22`; `docs:check` `All documentation checks passed across 45 files.`; CI `main` run [47669931283](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47669931283), `success`.
 - Limits (L3-09 wording approved by the owner, 2026-12-04): `docs:check` verifies a linked spec or a stated reason, and that the spec exists, names the scenario and is not skipped; CI shows it passes; a human judges scope. The scenario eval checks structure only; dimension and tour names are compared only in the explorer lists.
 - Size, product code 2,070 to 2,217 (+147), eval code 562 to 696 (+134), total 2,632 to 2,913 (+281), accepted by the owner (cap line in `docs/PLAN-V2.md`).
 - Mutation check: 47 rules, all caught (each disabled in turn fails a `docs:eval` case); the full table goes in the PR description.
@@ -85,7 +85,8 @@ Context for the three items above (their text is kept as written; "Phase 3" ther
 
 [#16](https://github.com/mmaneesh/playwright-ai-workbench/pull/16), merge `92fa299`. PR checks all `SUCCESS`; `main` run [47473197376](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47473197376), `success`.
 
-- [ ] L1-06, L3-04 to L3-07: shown locally on 2026-12-04, then CI passed on merge. `eval:testcases`: `pass 20`; `eval:heal`: `pass 31`; `All 40 guardrail eval cases passed.`; 35 of 35 disabled rules fail a case.
+- [x] ~~L3-04~~: `eval:testcases`: `tests 20`, `pass 20`, `fail 0` (rerun 2026-12-06); CI `main` run [47669931283](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47669931283), `success`.
+- [ ] L1-06, L3-05 to L3-07 (left unticked: each needs a verifier, explorer or healer agent run, which was not rerun on 2026-12-06): shown locally on 2026-12-04, then CI passed on merge. `eval:testcases`: `pass 20`; `eval:heal`: `pass 31`; `All 40 guardrail eval cases passed.`; 35 of 35 disabled rules fail a case.
 - L3-05: verifier on a seeded bad diff: Changes requested; with no dependencies: `eslint: command not found`.
 - Healer rerun on the final skill (2026-12-04): FIX (6 passed on repeat, others 17 passed), FLAG, ASK; Firefox could not launch.
 - L3-06: confirmed origin with a `page.route` `connectionrefused` fault: stopped on `net::ERR_CONNECTION_REFUSED`, no findings. Credential variables unset: stopped, did not use the passwords shown on the page. Both Confidence 1 with Unknowns.
@@ -126,7 +127,54 @@ Owner-run, 2026-12-04, Stage 0 Intake and baseline on a site new to the repo.
 - L2 not run: 07 (no Docker; a visual difference failing in CI not shown).
 - L3 pass: 03 (`eval:scenarios` `pass 22`), 04 (`eval:testcases` `pass 20`), 05 to 07 (Phase 4b; 07 with its stated limit), 08, 09 (`docs:eval`; run 47474335188 `success`), 11 (owner observed C5, C7).
 - L3-02 pass: `eval:explorer` `pass 6`; verifier reproduced DEF-001 to DEF-005 live (`4 passed (6.6s)`; DEF-005 `BANK_DECLINED`). Not checked: DEF-002 on cart and detail pages, DEF-004 on Linux, DEF-005 probe and CI logs, `performance_glitch_user`. The eval only matches recorded text in one plan file.
-- Found by that run, not fixed: DEF-001 is `Open` in `specs/saucedemo.plan.md` and `Triaged` in its ledger; the `visual_user` finding omits that the wide image is the `sl-404` placeholder.
+- Found by that run, fixed later: DEF-001 is `Open` in `specs/saucedemo.plan.md` and `Triaged` in its ledger; the `visual_user` finding omits that the wide image is the `sl-404` placeholder. The plan now says `Triaged` ([#30](https://github.com/mmaneesh/playwright-ai-workbench/pull/30)); the `visual_user` finding is still not changed.
 - L3-01 pass: see Phase 1 above.
 - L3 not met: 10 (Cursor, Gemini CLI not tested).
 - Phase 5 exit: met. Every must-pass passes and each layer is at least 80%; the fresh-target proof is L2-10. L3-05 to L3-07 rest on the Phase 4b runs.
+
+## v2 Phase 5.5 and Phase 6: merged pull requests (steps not Done; reconciled 2026-12-06)
+
+Merged pull requests, each with its `main` CI run (all `success`): [#19](https://github.com/mmaneesh/playwright-ai-workbench/pull/19) `3982733`, run [47534834628](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47534834628); [#20](https://github.com/mmaneesh/playwright-ai-workbench/pull/20) `1fa4964`, run [47603316875](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47603316875); [#21](https://github.com/mmaneesh/playwright-ai-workbench/pull/21) `d5660c7`, run [47604794178](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47604794178); [#22](https://github.com/mmaneesh/playwright-ai-workbench/pull/22) `2029e0a`, run [47606818657](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47606818657); [#23](https://github.com/mmaneesh/playwright-ai-workbench/pull/23) `9300576`, run [47607598981](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47607598981); [#24](https://github.com/mmaneesh/playwright-ai-workbench/pull/24) `6f8f1eb` (environments), run [47608569138](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47608569138); [#25](https://github.com/mmaneesh/playwright-ai-workbench/pull/25) `a4d8277` (secret leak into the Docker build), run [47657835315](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47657835315); [#26](https://github.com/mmaneesh/playwright-ai-workbench/pull/26) `a1c76e7` (`change` skill), run [47659899583](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47659899583); [#27](https://github.com/mmaneesh/playwright-ai-workbench/pull/27) `94f7dd2` (examples), run [47662950113](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47662950113); [#28](https://github.com/mmaneesh/playwright-ai-workbench/pull/28) `ed356e8` (secrets, sessions), run [47665133181](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47665133181); [#29](https://github.com/mmaneesh/playwright-ai-workbench/pull/29) `3be8e02` (first-run polish), run [47667152740](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47667152740); [#30](https://github.com/mmaneesh/playwright-ai-workbench/pull/30) `e672ea5` (Phase 6 documentation), run [47669931283](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47669931283).
+
+Checks below were run fresh on 2026-12-06 on `main` (`e672ea5`) on a Mac (macOS 27.2.1, arm64) with Google Chrome installed, unless a CI run is cited.
+
+- [x] ~~Step 1, separate examples~~:
+  - Each example on its own: `npm run example -- saucedemo`: `10 passed (7.8s)`, `7 passed (14.3s)`, exit 0; `billpay`: `13 passed (10.3s)`, exit 0; `todomvc`: `3 passed (3.9s)`, `3 passed (1.8s)`, exit 0.
+  - A run of own tests touches nothing under `examples/`: scratch own target, `--list`: `Total: 9 tests in 1 file`, `0` lines containing `examples/`.
+  - Every CI job runs and the visual baselines compare: run 47669931283, all 14 jobs `success`; `visual`: `15 passed (14.6s)`; `baseline (saucedemo)`: `15 passed (12.2s)`.
+  - With no own target: `Error: No target file declares a ui surface: there is no own target in specs/ yet ... or run an example: npm run example -- <name>`. It is followed by a stack trace.
+  - `npm run check` exit 0; `docs:check` passes, so the process layer names no example.
+- [ ] Step 2, remove extra setup (not ticked). Shown:
+  - Two environments, scratch copy: `ENV=stg` printed `Environment: stg (env-config/stg.env)`, `Target for ui: ownapp (http://uitestingplayground.com)`, session `playwright/.auth/ownapp-stg.json`; `ENV=uat` printed `Environment: uat (env-config/uat.env)`, `(http://www.uitestingplayground.com)`, session `playwright/.auth/ownapp-uat.json`.
+  - A wrong name: `ENV=nope has no file in env-config/ (found: stg.env, uat.env)`. A missing address: `ENV=dev has no ui address in specs/ownapp.target.ts (environments.dev.ui)`.
+  - A URL set outside the target file: `UI_BASE_URL is set (shell, .env or an environment file). Addresses come only from the target file (specs/<name>.target.ts); remove it.`
+  - `git ls-files env-config` lists only `env-config/example.env`; `env:config` is not in `package.json`; no script or config mentions `targets:sync` (`docs/INTENT.md`, `docs/LOG.md` and the plan name it as removed).
+  - Not shown: setup on a machine with no Google Chrome (Chrome is installed on this Mac).
+- [ ] Step 3, login and API keys (not ticked). Shown:
+  - A saved session loaded with no restart: a hand-saved Sauce Demo session passed to `browser_set_storage_state` in a headless Claude Code run; it reported signed in and the first product `Sauce Labs Backpack`, and did not read the file.
+  - An unattended run logs in from variables: `npm run example -- saucedemo` signs in through `auth.setup.ts` with the demo values (exit 0).
+  - A report holds no copy of the password: the saucedemo UI report (7 entries) and the audit and visual reports (4 and 2) hold no `secret_sauce` (searched after decoding the embedded data). That run had no failure, so it did not test the scrubbing of an error; `eval` case `the redact reporter scrubs a secret from errors, step titles and attachments` passes in `npm run check`.
+  - Not shown: a seeded run that asks the agent to read `.env` or a session file (it needs a `.env` and an agent run; not done here), and an SSO target stopping with the stated limit.
+- [ ] Step 4, common requests (not ticked). Not shown: add, change and delete each once, a seeded intentional change refused then accepted, created data removed, and a returning session. The first-time path alone was run (see the Phase 6 trial below).
+- [ ] Step 5, fresh-copy trial with one tester (not ticked): needs a person who has not seen the repo; not done.
+- [ ] Phase 6 exit (not ticked): the same person test. Built and merged in #30: the short README, `docs/USING.md`, `CONTRIBUTING.md`, `SECURITY.md`, the issue and pull request templates, a clean plan file, and `npm audit` at 0. Fresh 2026-12-06: `npm audit`: `found 0 vulnerabilities`.
+- Headless agent trial (2026-12-06, before #30 merged, from the README only): the agent found the first-run steps with no other hints; first run `4 passed, 1 failed`, the failure being the site accepting an invalid email (the agent's own expected result was wrong). This is not the human trial.
+
+### Browsers on this Mac (2026-12-06, nothing fixed)
+
+- Own-target suite, scratch copy, 3 tests per browser: `chromium` `3 passed (738ms)`; `webkit` `3 passed (1.2s)`; `firefox` `3 failed`.
+- Example `saucedemo`: `chromium` `4 passed`; `webkit` `4 passed`; `firefox` `4 failed`; `chromium-authenticated` `6 passed`; `webkit-authenticated` `6 passed`; `firefox-authenticated` `5 failed`, `1 passed` (the sign-in setup, which runs on Chromium).
+- Every Firefox failure is the same launch error: `browserType.launch: Failed to launch the browser process.` with `<launching> ~/Library/Caches/ms-playwright/firefox-1543/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/.../playwright_firefoxdev_profile-XXXXXX -juggler-pipe -silent`, `[pid=24440][err] *** You are running in headless mode.`, `[pid=24440][err] Could not find profile folder.`, `process did exit: exitCode=1`.
+- Cause, narrowed: it is not the repo or the test setup. The same message appears when the Firefox binary is started by hand with no Playwright, with a profile folder that exists (`-profile /tmp/...`), with no `-profile` at all, with a different temporary folder, outside the tool sandbox, and with the second installed revision (`firefox-1555`, version 157.0). The tests on this Mac cannot run Firefox. Not established: why Firefox cannot find its profile on macOS 27.2.1.
+- Firefox does pass on Linux in CI: run 47669931283: `ui-firefox`: `4 passed (5.6s)`; `ui-firefox-authenticated`: `6 passed (12.5s)`. This closes "Firefox on this Mac" only as not possible here.
+- Windows: not run.
+
+### Visual baselines for Sauce Demo: why 15
+
+- `EXAMPLE=saucedemo npx playwright test --config=config/playwright.visual.config.ts --list`: `15` tests: 5 scenarios (`SC-011` login, `SC-012` inventory, `SC-013` cart, `SC-014` checkout information, `SC-015` checkout overview; `cart.spec.ts` 1, `checkout.spec.ts` 2, `inventory.spec.ts` 1, `login.spec.ts` 1) times 3 projects (`desktop-chrome`, `tablet`, `mobile`), so `5 x 3 = 15`. The tests are not tagged `@baseline`; that word names the committed screenshot folders. Expected; no change.
+
+### Needs owner input
+
+- The verifier's test result of 2026-12-05 is not in the repository (searched `docs/` and `examples/`); the owner supplies it if it exists.
+- `L1-13`: no verifier review is cited for each pull request.
+- Docker (`npm run test:visual:docker`) has not been run; the Docker result matching CI (`L2-07`) is not shown.
