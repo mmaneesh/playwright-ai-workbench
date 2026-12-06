@@ -73,15 +73,19 @@ covers web UI only, and offer the `explore` skill for deeper work.
    credentials from the environment calls `secretSafe(test, target)` (from
    `helpers/secret.helper.ts`) so it records no trace. Assert every
    part of the approved expected results (e.g. the signed-in user's name, read from
-   the environment); do not drop one silently.
+   the environment); do not drop one silently. Before the first run, follow
+   "Before the first run" in the `test-spec` skill (every locator resolved on the live
+   page; text assertions tolerate whitespace).
 8. **Run** `npm run check`, then only that folder, Chromium only, with `TARGET`
    set in the environment:
    `npx playwright test --config=config/playwright.ui.config.ts --project=chromium tests/ui/<target>/`.
    Quote the real result. A failing test is reported in plain words, never loosened.
-9. **Open the report** without blocking: start
-   `npx playwright show-report playwright-report/ui` in the background, open the
-   address it prints in the user's browser (`open` on macOS, `xdg-open` on Linux,
-   `start` on Windows), and also give the user the address.
+9. **Open the report** without blocking, on a free port (a report from an earlier
+   run may still be using the usual one, which fails with "address already in
+   use"): start `npx playwright show-report --port 0 playwright-report/ui` in the
+   background, read the address it prints (it can differ from run to run), open that
+   address in the user's browser (`open` on macOS, `xdg-open` on Linux, `start` on
+   Windows), and give the user that same address.
 10. **Say what is done and what is next.** Changing or deleting tests is not part
     of this slice; say so if asked.
 
