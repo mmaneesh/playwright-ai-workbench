@@ -149,6 +149,28 @@ How tests are organised, so every scenario is traceable and every test stays ind
 | **Known defects**        | A test for an already-logged, open defect in `docs/targets/<site>-defects.md` calls `test.fail()` with a `defect` annotation naming the `DEF-ID`, so CI reports an expected failure instead of blocking the build. Remove `test.fail()` only once the defect moves to `Remediated`, then re-verify with a clean run before `Verified`.                                                       |
 | **Eventual consistency** | An assertion that depends on asynchronous backend processing (a status that transitions after a write) uses `expect.poll()`, never a single immediate assertion and never `waitForTimeout`.                                                                                                                                                                                                  |
 
+### Page object pattern
+
+Every page object declares its locators as `readonly` `Locator` fields, set in the
+constructor, each with `.describe()`. A `// locator-reason:` comment sits above any
+locator that cannot use a role or a label. Actions are `async` methods. No assertions,
+and no getter accessors (`get x()`); `npm run guardrails:check` rejects a getter.
+
+```ts
+export class ExamplePage {
+  readonly heading: Locator;
+
+  constructor(readonly page: Page) {
+    // locator-reason: the heading has no role or label
+    this.heading = page.getByTestId('title').describe('page heading');
+  }
+
+  async open(): Promise<void> {
+    await this.page.goto('/');
+  }
+}
+```
+
 ---
 
 ## 8. Database Testing Without Direct Access

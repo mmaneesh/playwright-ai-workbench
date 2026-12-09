@@ -175,6 +175,29 @@ const cases: Case[] = [
     expectRule: 'NO_PAGE_OBJECT_ASSERTION',
   },
   {
+    name: 'a getter accessor in a page object is rejected',
+    code: `get title(): Locator {\n  return this.page.getByRole('heading');\n}`,
+    file: 'page-objects/pages/eval.page.ts',
+    expectRule: 'NO_PAGE_OBJECT_GETTER',
+  },
+  {
+    name: 'a getter accessor in an example page object is rejected',
+    code: `public get title() {\n  return this.page.getByRole('heading');\n}`,
+    file: 'examples/eval/page-objects/pages/eval.page.ts',
+    expectRule: 'NO_PAGE_OBJECT_GETTER',
+  },
+  {
+    name: 'a readonly Locator field and an async method in a page object are allowed',
+    code: `readonly title: Locator;\nasync open(): Promise<void> {\n  await this.page.goto('/');\n}`,
+    file: 'page-objects/pages/eval.page.ts',
+    expectRule: null,
+  },
+  {
+    name: 'a getter outside page objects is allowed',
+    code: `get total(): number {\n  return 1;\n}`,
+    expectRule: null,
+  },
+  {
     name: 'assertion inside a spec is allowed',
     code: `await expect(title).toBeVisible();`,
     expectRule: null,

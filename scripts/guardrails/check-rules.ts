@@ -138,6 +138,19 @@ export function checkContent(filePath: string, content: string): Violation[] {
       });
     }
 
+    // CORE_PRINCIPLES.md, "Page object pattern": locators are fields, not getters.
+    if (
+      /(^|[\\/])page-objects[\\/]/.test(filePath) &&
+      /^(?:(?:public|private|protected|static)\s+)*get\s+[A-Za-z_$][\w$]*\s*\(/.test(trimmed)
+    ) {
+      violations.push({
+        file: filePath,
+        line: index + 1,
+        rule: 'NO_PAGE_OBJECT_GETTER',
+        snippet: trimmed,
+      });
+    }
+
     for (const rule of VIOLATION_RULES) {
       if (rule.pattern.test(line)) {
         violations.push({

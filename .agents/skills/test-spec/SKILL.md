@@ -78,7 +78,8 @@ removal, the test says so plainly (a comment and the plan's Unknowns) and the us
 
 ## Procedure
 
-1. Write the page object / fixture / spec per `CORE_PRINCIPLES.md`.
+1. Write the page object / fixture / spec per `CORE_PRINCIPLES.md`; page objects follow its
+   "Page object pattern". When a spec passes, set its area's row in the plan's "## Coverage map" to `Tested`.
 2. Format and check (`AGENTS.md`, Commands).
 3. Run the new spec against the real target. It passes green, or fails exactly
    as expected for a known defect (`test.fail()`, with the `DEF-ID` cited, placed as "Spec rules" says).

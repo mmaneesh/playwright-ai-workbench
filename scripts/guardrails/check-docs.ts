@@ -139,6 +139,108 @@ function checkConfidenceBlocks(): void {
   }
 }
 
+// Per specs/TEMPLATE.md, "Coverage map": every plan lists its areas with a status, whether
+// each is in this pass, and the risks and scenarios behind it. A declared risk has a
+// scenario or a "Not covered: R-nnn, reason" line, and no Confidence Log entry may say
+// Done, or "Unknowns: none", while an area in this pass is not Tested.
+const MAP_STATUS = ['Not explored', 'Explored', 'Tested'];
+const MAP_COLUMNS = ['Area', 'Status', 'Pass', 'Risks', 'Scenarios'];
+
+function checkCoverageMaps(): void {
+  for (const file of planFiles()) {
+    const content = read(file);
+    const section = /^## Coverage map[ \t]*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(content)?.[1];
+    if (section === undefined) {
+      report(file, 'has no "## Coverage map" section (format: specs/TEMPLATE.md)');
+      continue;
+    }
+    const rows = section
+      .split('\n')
+      .filter((line) => line.trim().startsWith('|'))
+      .map((line) =>
+        line
+          .trim()
+          .replace(/^\||\|$/g, '')
+          .split('|')
+          .map((cell) => cell.trim())
+      );
+    if (rows.length < 3 || rows[0].join('|') !== MAP_COLUMNS.join('|')) {
+      report(
+        file,
+        `Coverage map is malformed: needs a table with columns ${MAP_COLUMNS.join(', ')}`
+      );
+      continue;
+    }
+    const known = new Set(scenarios(content).map((scenario) => scenario.id));
+    const mapped = new Set<string>();
+    const declared = new Set<string>();
+    let openInScope = false;
+    for (const row of rows.slice(2)) {
+      const [area, status, pass, risks, linked] = row;
+      if (row.length !== MAP_COLUMNS.length || !area) {
+        report(file, `Coverage map row "${row.join(' | ')}" does not have 5 cells with an Area`);
+        continue;
+      }
+      if (!MAP_STATUS.includes(status)) {
+        report(
+          file,
+          `Coverage map row "${area}" has Status "${status}"; use ${MAP_STATUS.join(', ')}`
+        );
+      }
+      if (pass !== 'In' && pass !== 'Out') {
+        report(file, `Coverage map row "${area}" has Pass "${pass}"; use In or Out`);
+      }
+      if (pass === 'In' && status !== 'Tested') openInScope = true;
+      for (const [cells, pattern, column] of [
+        [risks, /^R-\d{3}$/, 'Risks'],
+        [linked, /^(SC|VIS|AUD)-\d{3}$/, 'Scenarios'],
+      ] as const) {
+        const ids = cells
+          .replace(/`/g, '')
+          .split(',')
+          .map((id) => id.trim());
+        if (ids.join() === '-') continue;
+        for (const id of ids) {
+          if (!pattern.test(id))
+            report(file, `Coverage map row "${area}" has "${id}" in ${column}; use IDs or -`);
+          else if (column === 'Risks') declared.add(id);
+          else if (!known.has(id))
+            report(file, `Coverage map row "${area}" names ${id}, which is not a scenario`);
+          else mapped.add(id);
+        }
+      }
+    }
+    // A risk is declared by the map or by a risk table row; it needs a scenario or a reason.
+    for (const match of content.matchAll(/^\|\s*`?(R-\d{3})`?\s*\|/gm)) declared.add(match[1]);
+    const covered = new Set<string>();
+    for (const { body } of scenarios(content)) {
+      const line = /^- Risk:.*$/m.exec(body)?.[0] ?? '';
+      for (const id of line.matchAll(/R-\d{3}/g)) covered.add(id[0]);
+    }
+    for (const match of content.matchAll(/Not covered:\s*`?(R-\d{3})`?\s*,\s*\S{3,}/g)) {
+      covered.add(match[1]);
+    }
+    for (const id of [...declared].sort()) {
+      if (!covered.has(id)) {
+        report(file, `${id} has no scenario and no "Not covered: ${id}, <reason>" line`);
+      }
+    }
+    const logSection = /## Confidence Log([\s\S]*)$/.exec(content)?.[1] ?? '';
+    if (!openInScope) continue;
+    for (const entry of logSection.split(/^### /m).slice(1)) {
+      const status = /^-\s*Status:\s*(\S+)/m.exec(entry)?.[1];
+      const open = /^-\s*Unknowns:\s*(.+)$/m.exec(entry)?.[1]?.trim() ?? '';
+      if (status === 'Done' || /^none\.?$/i.test(open)) {
+        const heading = entry.split('\n')[0]?.trim() ?? '(unknown entry)';
+        report(
+          file,
+          `Confidence Log entry "${heading}" says Done or no unknowns while an in-scope Coverage map row is not Tested`
+        );
+      }
+    }
+  }
+}
+
 // Per docs/INTENT.md §1 (first-time journey): no target is explored before the user
 // said they are allowed to test it, recorded as originConfirmedOn.
 function checkOriginsConfirmed(targets: Target[]): void {
@@ -461,6 +563,7 @@ async function main(): Promise<void> {
   checkInstructionStubs();
   checkAgentsDigest();
   checkConfidenceBlocks();
+  checkCoverageMaps();
   checkVocabulary();
   checkScenarioLinks();
   checkNoHardcodedOrigins();

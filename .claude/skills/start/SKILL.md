@@ -64,7 +64,10 @@ covers web UI only, and offer in plain words to explore it for deeper work (the
    it could not be. It is not the full Stage 1
    checklist: record that in `specs/<target>.plan.md` and in its Confidence Log
    (rules and format in `specs/TEMPLATE.md`), with what was not explored under
-   Unknowns, including each edge case not tried.
+   Unknowns, including each edge case not tried. The plan lists the risks you saw
+   (`R-nnn`) and a "Coverage map" with one row per area of the app (format, and how
+   to list areas, in `specs/TEMPLATE.md`): areas looked at are `Explored`, the rest `Not explored`.
+   A risk the first tests will not cover gets `Not covered: R-nnn, <reason>`.
 6. **Expected results in plain words**: 3-5 short statements by default of what the
    user should see, one behaviour each, each taken from the live app. Only when the
    user asks for thorough coverage, ask once in plain words whether to go up to 10;
@@ -105,9 +108,23 @@ covers web UI only, and offer in plain words to explore it for deeper work (the
    picks a free port, so an earlier report cannot block it), read the address it prints
    (it can differ from run to run), open that address in the user's browser (`open` on
    macOS, `xdg-open` on Linux, `start` on Windows), and give the user that same address.
-10. **Close.** One of the next steps offers to add, change or delete tests (the
-    `change` skill handles them). If an audit ran, follow `docs/USING.md`, "Audit and visual checks". Format and check
+10. **Close.** Set the rows of areas whose tests passed to `Tested`. Show the user the
+    areas of their app in plain words: what was tested, what was only looked at, what
+    was not looked at yet. Next step 1 is the deeper pass on the highest-priority area
+    not tested (below), not more of the same tests. One of the other steps offers to
+    add, change or delete tests (the `change` skill handles them). If an audit ran,
+    follow `docs/USING.md`, "Audit and visual checks". Format and check
     (`AGENTS.md`, Commands), then end as `AGENTS.md`, "How every step ends", says.
+
+## The deeper pass
+
+The 3-5 test limit applies to the quick first pass only. When the user says "go" to the
+deeper pass, work on one area at a time, taking the highest-priority row of the plan's
+coverage map that is not `Tested`: run the `explore`, `scenarios` and `test-spec`
+skills for that area only. Show the user the risk list for the area in plain words and
+ask for one yes before any scenario becomes a test. The pass is done when the Done
+criteria of those stages say so (their skill and agent files own them); the stage
+Confidence Log entries and the coverage map must agree, as `npm run docs:check` checks.
 
 ## Done / stop conditions
 

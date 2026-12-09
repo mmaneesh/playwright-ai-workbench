@@ -108,7 +108,7 @@ What the agent tells you: what each part found (accessibility, speed, search eng
 
 ## The examples
 
-Three public demo apps live in `examples/<app>/`: `saucedemo` (UI), `billpay` (API) and `todomvc` (baseline). Run one on request with `npm run example -- <app>`, or `EXAMPLE=<app>` with any `test:*` script. A normal run reads only `specs/`, `tests/ui`, `tests/api` and never the examples. Visual baseline screenshots of the examples are recorded in Docker (`npm run test:visual:docker`).
+Two public demo apps live in `examples/<app>/`: `saucedemo` (UI) and `billpay` (API). Run one on request with `npm run example -- <app>`, or `EXAMPLE=<app>` with any `test:*` script. A normal run reads only `specs/`, `tests/ui`, `tests/api` and never the examples. Visual baseline screenshots of the examples are recorded in Docker (`npm run test:visual:docker`).
 
 ## What to keep fresh
 

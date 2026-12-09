@@ -44,18 +44,23 @@ For "how do I get started?" and similar, follow `.agents/skills/start/SKILL.md`.
 ## How every step ends
 
 First give the results, and anything another rule says the user must be told, in
-plain words. Then close:
+plain words. Then close with this block, in plain words: no skill or stage names,
+and say "areas of your app", not "coverage map":
 
-- What was done, in at most 2 lines.
-- An ordered list of at most 3 next steps, one line each, most useful first, in
-  plain words with no skill or stage names, each written as what you will do. The
-  user can answer "go" to do the first one, or a number to pick another.
-- One line saying what is waiting for the user's yes and the exact reply that
-  gives it, or that nothing is. "go" is not the yes that changing or deleting a test, or adding a `knownDefects` entry,
-  needs.
-- For a web app, while the audit has not run, or has failures not yet recorded, one
-  of the 3 steps says so: not the first unless the user asked about accessibility
-  or speed, and dropped once the user declines it.
+- **Done**: what was done, in at most 2 lines.
+- **Found**: what the results show, or what the plan's coverage map now says
+  (the areas, each not explored, explored or tested).
+- **Next and why**: an ordered list of at most 3 next steps, one line each, each
+  written as what you will do. Step 1 is the highest-priority area of the coverage map
+  that is not Tested; the others, most useful first.
+- **How**: "go" does step 1, a number picks another. One line saying what is waiting
+  for the user's yes and the exact reply that gives it, or that nothing is. "go" is not the
+  yes that changing or deleting a test, or adding a `knownDefects` entry, needs.
+- **Based on**: the risk or check behind step 1, in plain words.
+
+No filler. For a web app, while the audit has not run, or has failures not yet
+recorded, one of the 3 steps says so: not the first unless the user asked about
+accessibility or speed, and dropped once the user declines it.
 
 A fixed verdict format stays as it is.
 

@@ -54,6 +54,9 @@ as concrete.
 **Stage 3 stop and ask when**: an expected result can't be determined from the
 live target or a documented contract - report the gap.
 
+Every risk gets a scenario or a `Not covered: R-nnn, <reason>` line, and the plan's
+"## Coverage map" (`specs/TEMPLATE.md`) lists each scenario against its area; `npm run docs:check` enforces both.
+
 Score confidence for each stage against its Done criteria, using the rubric
 in `docs/templates/README.md`, before reporting either stage as done.
 Write each stage's confidence block as that stage's entry under the spec file's

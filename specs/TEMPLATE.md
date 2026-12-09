@@ -20,6 +20,33 @@ Recorded in `specs/<target>.target.ts`, not here.
 - **Key personas / stakeholders**:
 - **Top risks to product value**:
 
+## Risks
+
+One row per risk, with an ID (`R-nnn`). Scenarios cite these IDs.
+
+| Risk ID | Failure mode (for whom) | Likelihood | Impact | Priority |
+| :------ | :---------------------- | :--------- | :----- | :------- |
+
+## Coverage map
+
+One row per area of the app: the single place that says what is explored and
+tested. Update it whenever a stage changes an area.
+
+| Area   | Status                             | Pass      | Risks        | Scenarios     |
+| :----- | :--------------------------------- | :-------- | :----------- | :------------ |
+| <area> | Not explored \| Explored \| Tested | In \| Out | `R-001` or - | `SC-001` or - |
+
+- Status is `Not explored`, `Explored` or `Tested` (a passing test exists).
+- List an area for every item in the app's main navigation and every flow the user
+  named, not only the ones looked at. Areas outside the chosen part are rows marked
+  `Out` and `Not explored`. A map with only tested rows is incomplete.
+- Pass is `In` or `Out` for the current pass. Rows that are `Out` give the reason
+  under "Not covered".
+- Every risk has a scenario, or a line `Not covered: R-nnn, <reason>`.
+- `npm run docs:check` fails a plan with no map or a malformed one, a risk with
+  neither a scenario nor a reason, and any Confidence Log entry that says
+  `Done` or `Unknowns: none` while an `In` row is not `Tested`.
+
 ## Scenarios
 
 One entry per scenario. Each carries risk, priority, technique and oracle
@@ -51,7 +78,8 @@ inline - no separate Risk Register or Scenario Catalog table (`docs/INTENT.md` Â
 One dated entry per stage, written by the agent that did the work - the
 rubric is defined once in `docs/templates/README.md`. `npm run docs:check`
 verifies each entry has all four fields, `Confidence` as an integer 1-10, and
-rejects `Done` below 8 or with unknowns.
+rejects `Done` below 8 or with unknowns, and `Done` while the coverage map
+has an `In` row that is not `Tested`.
 
 - A rerun of a stage replaces its entry in place; entries stay in stage order.
 - Unknowns lists what this stage was meant to check but did not, including checks

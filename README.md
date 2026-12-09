@@ -13,7 +13,16 @@ It is for starting a new test suite for a web app or API. Bringing in an existin
 - **Guardrails** stop bad tests mechanically: a rules checker (no fixed waits, no XPath, no `any`, no sign-in without `secretSafe`), a docs checker, lint, format and typecheck. `npm run check` runs them all.
 - **Playwright** runs the tests. A browser server (`@playwright/mcp`, configured in `.mcp.json`) lets the agent look at the live app.
 
-The first-time journey in short: install what is missing → plain questions in one message → login → short exploration → expected results in plain words, and you say yes → 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes) → run → report. `docs/INTENT.md` §1 owns the journey.
+The first-time journey, step by step (`docs/INTENT.md` §1 owns it):
+
+1. You ask how to get started.
+2. The agent installs whatever is missing.
+3. It asks its plain questions in one message: the address, what the app does, which part to test, how login works, and whether you are allowed to test it.
+4. It handles login: you continue as a guest, or you sign in by hand once in a window it opens.
+5. It looks around the part you chose, briefly.
+6. It shows what it expects to see, in plain words, and waits for your yes.
+7. It writes 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes), runs them and opens the report. This is a quick first pass.
+8. It shows which areas of your app are tested and which are not, suggests a deeper pass on the most important untested area first, and offers to add, change or delete tests.
 
 <a href="https://mmaneesh.github.io/playwright-ai-workbench/diagrams/workbench-flow.html">
   <picture>
@@ -64,7 +73,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 - Run ready-made checks for a target: a baseline (`npm run test:baseline`) and an audit (accessibility, SEO, web vitals). Run your own UI, API contract and visual tests. See `CORE_PRINCIPLES.md` for the commands and `docs/USING.md` for what the audit and visual checks cover.
 - Keep passwords and API keys out of tests, traces and reports, with a guardrail that fails a test that signs in without protecting them.
 - Run the same checks in GitHub Actions (`.github/workflows/playwright.yml`).
-- Show the framework working on three public demo apps in `examples/` (`npm run example -- <app>`).
+- Show the framework working on two public demo apps in `examples/` (`npm run example -- <app>`).
 
 ## What it cannot do
 
@@ -107,9 +116,20 @@ The agent needs the browser tool to look at your app. Each client reads its own 
 
 The agent installs the browser it needs itself (`npx @playwright/mcp@0.0.83 install-browser chrome-for-testing`); Google Chrome is not required. Running tests needs no AI and no provider API key.
 
-## Future enhancements
+## What is coming next
 
-Ideas, known gaps and what was deliberately dropped are in `docs/maintainers/BACKLOG.md`. Nothing there is promised; an item is built when a tester or user asks for it.
+Next:
+
+- Trials on a new app and on agents other than Claude Code.
+- A "continue testing this app" step that resumes from the plan and the last report.
+
+Later, when someone asks:
+
+- CI for your own tests.
+- Checking an existing Playwright suite.
+- Keeping tests safe through framework upgrades.
+
+None of this is built yet. Ideas, known gaps and what was deliberately dropped are in `docs/maintainers/BACKLOG.md`; nothing there is promised.
 
 ## Learn more
 

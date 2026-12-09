@@ -91,6 +91,31 @@ rejects('examples/saucedemo/saucedemo.plan.md', [
   ['no Unknowns field', '- Unknowns: none.', '', /has no Unknowns field/],
   ['no Rationale field', '- Rationale:', '- Why:', /no Rationale field/],
   ['an entry with no Status', /^- Status: .*\n/m, '', /has no valid Status/],
+  ['no Coverage map', '## Coverage map', '## Map', /has no "## Coverage map"/],
+  [
+    'a Coverage map with a bad status',
+    /\| Tested(\s+\| In\s+\| `R-005`)/,
+    '| Done$1',
+    /Status "Done"/,
+  ],
+  [
+    'a Coverage map naming a missing scenario',
+    /`SC-007`(\s+\|\n\| Product)/,
+    '`SC-099`$1',
+    /SC-099.*not a scenario/,
+  ],
+  [
+    'a risk with no scenario and no reason',
+    '- Risk: `R-005`',
+    '- Risk: `R-004`',
+    /R-005 has no scenario and no "Not covered: R-005/,
+  ],
+  [
+    'a Done entry while an in-scope row is Not explored',
+    /\| Tested(\s+\| In\s+\| `R-005`)/,
+    '| Not explored$1',
+    /says Done or no unknowns while an in-scope Coverage map row is not Tested/,
+  ],
   ['Done below 8', 'Status: Needs review', 'Status: Done', DONE],
   unknown('Done with unknowns', 'Unknowns: one.'),
   unknown('Done with "none of it checked"', 'Unknowns: none of it checked'),
@@ -130,6 +155,38 @@ rejects(SPEC_PATH, [
   ['a wrapped test.skip', 'test(', 'test\n.skip(', SKIPPED],
   ['describe.parallel.skip', 'test.describe(', 'test.describe.parallel.skip(', SKIPPED],
 ]);
+
+// Valid plans that must still pass: a risk with a reason instead of a scenario, and an
+// area that is Not explored but Out of this pass.
+const PLAN = path.join(copy, 'examples/saucedemo/saucedemo.plan.md');
+const valid: [string, [string, string][]][] = [
+  [
+    'a risk with a "Not covered" reason instead of a scenario passes',
+    [
+      ['- Risk: `R-005`', '- Risk: `R-004`'],
+      [
+        '## Not covered\n',
+        '## Not covered\n\nNot covered: R-005, sorting is low risk and redundant.\n',
+      ],
+    ],
+  ],
+  [
+    'a plan whose Not explored rows are all Out of this pass passes',
+    [['## Scenarios', '## Scenarios ']],
+  ],
+];
+for (const [label, edits] of valid) {
+  void test(label, () => {
+    const original = fs.readFileSync(PLAN, 'utf-8');
+    let edited = original;
+    for (const [from, to] of edits) edited = edited.replace(from, to);
+    assert.notEqual(edited, original);
+    fs.writeFileSync(PLAN, edited);
+    const result = check();
+    fs.writeFileSync(PLAN, original);
+    assert.equal(result.status, 0, result.output);
+  });
+}
 rejects('AGENTS.md', [
   ['a missing doc reference', '## Commands', 'docs/NOPE.md\n## Commands', /missing file docs/],
   ['a missing template', '## Commands', '01-NOPE.template.md\n## Commands', /missing template/],
