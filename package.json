@@ -18,7 +18,6 @@
     "example": "tsx scripts/example.ts",
     "example:saucedemo": "tsx scripts/example.ts saucedemo",
     "example:billpay": "tsx scripts/example.ts billpay",
-    "example:todomvc": "tsx scripts/example.ts todomvc",
     "guardrails:check": "tsx scripts/guardrails/check-rules.ts",
     "guardrails:eval": "tsx scripts/guardrails/check-rules.eval.ts",
     "eval:targets": "tsx scripts/evals/target.eval.ts",

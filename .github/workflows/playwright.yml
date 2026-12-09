@@ -107,7 +107,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [saucedemo, todomvc, billpay]
+        target: [saucedemo, billpay]
     env:
       EXAMPLE: ${{ matrix.target }}
     steps:
