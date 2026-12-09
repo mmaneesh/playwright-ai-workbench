@@ -49,11 +49,16 @@ only the user has - name the specific unknown.
 
 **Stage 3 done when**: every `Automate` scenario has concrete steps and
 expected results; every data value is concrete, not a placeholder.
+A stated relationship for a value the app owns (`test-spec`, "Spec rules") counts
+as concrete.
 **Stage 3 stop and ask when**: an expected result can't be determined from the
 live target or a documented contract - report the gap.
 
 Score confidence for each stage against its Done criteria, using the rubric
 in `docs/templates/README.md`, before reporting either stage as done.
-Append each stage's confidence block as a dated entry under the spec file's
-"## Confidence Log" section (format in `specs/TEMPLATE.md`) - not just in
+Write each stage's confidence block as that stage's entry under the spec file's
+"## Confidence Log" section (rules and format in `specs/TEMPLATE.md`) - not just in
 the chat report. `npm run docs:check` verifies the entry is well-formed.
+
+Last step: format and check (`AGENTS.md`, Commands). Then end as `AGENTS.md`,
+"How every step ends", says.

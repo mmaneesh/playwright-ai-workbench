@@ -27,6 +27,9 @@ named below.
 - Rerun the other tests:
   `node_modules/.bin/playwright test --config=<config> --project=<project> --grep-invert "<title>" --retries=0`
 
+A spec under "Shared account or cart" (`test-spec`, "Spec rules") takes `--workers=1`
+on these commands.
+
 Which projects:
 
 - Reproduce and verify: each project the failing test runs in.

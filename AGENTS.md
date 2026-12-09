@@ -41,6 +41,36 @@ where a real decision is being made.
 
 For "how do I get started?" and similar, follow `.agents/skills/start/SKILL.md`.
 
+## How every step ends
+
+First give the results, and anything another rule says the user must be told, in
+plain words. Then close:
+
+- What was done, in at most 2 lines.
+- An ordered list of at most 3 next steps, one line each, most useful first, in
+  plain words with no skill or stage names, each written as what you will do. The
+  user can answer "go" to do the first one, or a number to pick another.
+- One line saying what is waiting for the user's yes and the exact reply that
+  gives it, or that nothing is. "go" is not the yes that changing or deleting a test, or adding a `knownDefects` entry,
+  needs.
+- For a web app, while the audit has not run, or has failures not yet recorded, one
+  of the 3 steps says so: not the first unless the user asked about accessibility
+  or speed, and dropped once the user declines it.
+
+A fixed verdict format stays as it is.
+
+Only when tests were written or run in this step, for a web app, add after that,
+marked "optional, if you want to run these yourself" (each with a few plain words
+saying what it runs; name filled in; leave out what cannot run yet; files named `*.authenticated.spec.ts` also need
+`--project=chromium-authenticated`; after an audit the report command is
+`npm run report -- playwright-report/audit`; a report stays open until Ctrl+C):
+
+```sh
+TARGET=<name> npm run test:ui -- --project=chromium
+npm run report
+TARGET=<name> npm run test:audit
+```
+
 ## Where things live
 
 - `docs/INTENT.md`: what this project is for and why - the final word if anything
@@ -60,8 +90,9 @@ For "how do I get started?" and similar, follow `.agents/skills/start/SKILL.md`.
 
 ## Commands
 
-See `CORE_PRINCIPLES.md` section 1. Run `npm run check` before marking any
-work complete.
+See `CORE_PRINCIPLES.md` section 1. Before marking any work complete, format only
+the files you changed (`npx prettier --write <files>`), then run `npm run check`.
+If formatting changes a test after its run, run it again (D-016).
 
 ## Tool-specific notes
 

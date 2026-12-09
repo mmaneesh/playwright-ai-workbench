@@ -39,7 +39,36 @@ These two rules own the first run going green; `start` and `change` point here.
 - **Text assertions tolerate whitespace.** Page text often has leading, trailing or
   repeated spaces and line breaks. Compare normalised text (trim, collapse runs of
   whitespace) or a pattern that allows for it (for example a regular expression with
-  `\s*`), never a string copied exactly from a padded element.
+  `\s*`) and still matches the whole value, never a string copied exactly from a padded
+  element.
+
+## Spec rules
+
+- **Pick an item by name.** Find the item's container by its exact name, then the control
+  inside it. Never pick by position when the test names a specific item.
+- **Counts and values match the exact text**, so `1` cannot match `10` or `11`: the whole
+  value (`toHaveText('1')` or an anchored pattern), never a substring. A check about one
+  item looks inside that item's container.
+- **Expected values.** Values the test controls (quantity, typed input) stay concrete. A
+  value fixed by a contract or the target file is asserted as written there. For a value
+  the app owns and may change (a list price), and that no contract, target file or the user
+  fixes, the test case and the expected result shown for approval state the relationship (for
+  example cart total = listed unit price x quantity); the test reads the unit price where
+  it is listed and asserts the exact computed result. Escape names used in regular
+  expressions.
+- **Shared account or cart.** Every test still sets its own starting state and runs alone
+  (`CORE_PRINCIPLES.md` section 7, Independence). Tests that change the same account, or a
+  cart the app keeps for it, go in one spec file with
+  `test.describe.configure({ mode: 'default' })`, not `serial`. That file's feature area
+  is the shared thing (for example cart); signed-out tests are a separate area. This stops them running at
+  the same time within one browser project (several projects or `--repeat-each` can still
+  overlap them, so add `--workers=1` to those runs); it never lets one test depend on
+  another. Cleanup opens a page once; it does not reload a page it is already on.
+- **Known defect.** Keep `test.fail()` with the `defect` annotation (`CORE_PRINCIPLES.md`
+  section 7), but call it inside the test body after setup and navigation, just before the
+  assertion that shows the defect, so an earlier failure reports as real.
+- **Signed-in and signed-out tests go in separate spec files**, each named after what it
+  covers.
 
 ## Test data
 
@@ -50,9 +79,9 @@ removal, the test says so plainly (a comment and the plan's Unknowns) and the us
 ## Procedure
 
 1. Write the page object / fixture / spec per `CORE_PRINCIPLES.md`.
-2. Run `npm run check`.
+2. Format and check (`AGENTS.md`, Commands).
 3. Run the new spec against the real target. It passes green, or fails exactly
-   as expected for a known defect (`test.fail()`, with the `DEF-ID` cited).
+   as expected for a known defect (`test.fail()`, with the `DEF-ID` cited, placed as "Spec rules" says).
 4. Self-review against every guardrail above before reporting.
 
 ## Done / stop conditions (`docs/INTENT.md` §4, Stage 4)
@@ -66,7 +95,10 @@ real in the target or environment - report the flake pattern; never mask it
 with a retry or a sleep.
 
 Score confidence against the Done criteria above, using the rubric in
-`docs/templates/README.md`, before reporting done. Append the confidence
-block as a dated entry under the spec file's "## Confidence Log" section
-(format in `specs/TEMPLATE.md`) - not just in the chat report.
+`docs/templates/README.md`, before reporting done. Write the confidence
+block as this stage's entry under the spec file's "## Confidence Log" section
+(rules and format in `specs/TEMPLATE.md`) - not just in the chat report.
 `npm run docs:check` verifies the entry is well-formed.
+
+Last step: format and check (`AGENTS.md`, Commands). When this stage is the whole
+request, end as `AGENTS.md`, "How every step ends", says.

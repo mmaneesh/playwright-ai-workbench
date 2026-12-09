@@ -11,3 +11,10 @@ See that agent's file for the Intake questions and the full Explore checklist
 (SFDIPOT, the 3 tours, the 11 oracles). Anything created in the app while exploring
 is listed in the plan file and removed, or the plan says why it could not be, and the
 user is told.
+
+If the explorer subagent cannot start, run the same checklist yourself, say so, and
+still write no test code.
+
+The Confidence Log entry follows `specs/TEMPLATE.md`. Last step (the explorer cannot
+run commands): format and check (`AGENTS.md`, Commands). Then end as `AGENTS.md`,
+"How every step ends", says.

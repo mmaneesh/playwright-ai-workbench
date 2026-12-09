@@ -48,10 +48,16 @@ inline - no separate Risk Register or Scenario Catalog table (`docs/INTENT.md` Â
 
 ## Confidence Log
 
-One dated entry per stage, appended by the agent that did the work - the
+One dated entry per stage, written by the agent that did the work - the
 rubric is defined once in `docs/templates/README.md`. `npm run docs:check`
 verifies each entry has all four fields, `Confidence` as an integer 1-10, and
 rejects `Done` below 8 or with unknowns.
+
+- A rerun of a stage replaces its entry in place; entries stay in stage order.
+- Unknowns lists what this stage was meant to check but did not, including checks
+  not yet run and unexplained failures. An item deliberately "Not covered" with a
+  reason stays in that table and is not an Unknown.
+- Read the entry back from the file before reporting it; report what the file says.
 
 ### <YYYY-MM-DD> - Stage <N> - <Explore | Scenarios | Test cases | Test automation>
 

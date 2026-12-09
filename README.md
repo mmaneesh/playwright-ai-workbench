@@ -13,7 +13,7 @@ It is for starting a new test suite for a web app or API. Bringing in an existin
 - **Guardrails** stop bad tests mechanically: a rules checker (no fixed waits, no XPath, no `any`, no sign-in without `secretSafe`), a docs checker, lint, format and typecheck. `npm run check` runs them all.
 - **Playwright** runs the tests. A browser server (`@playwright/mcp`, configured in `.mcp.json`) lets the agent look at the live app.
 
-The first-time journey in short: install what is missing → plain questions in one message → login → short exploration → expected results in plain words, and you say yes → 3-5 tests → run → report. `docs/INTENT.md` §1 owns the journey.
+The first-time journey in short: install what is missing → plain questions in one message → login → short exploration → expected results in plain words, and you say yes → 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes) → run → report. `docs/INTENT.md` §1 owns the journey.
 
 ## Get started
 
@@ -29,7 +29,7 @@ The first-time journey in short: install what is missing → plain questions in 
 2. Ask: **"how do I get started?"**
 3. The agent installs what is missing, then asks in one message: the app's address, what it does, which part to test, whether to log in or continue as a guest, and whether you are allowed to test it.
 4. **You:** answer; say yes only if you are allowed to test the app (this is recorded in the target file as `originConfirmedOn`); if the app needs a login, sign in by hand in the window it opens and close it; read the expected results it shows you and say yes or ask for changes. Passwords and keys never go in chat. They go in `.env`.
-5. **You get:** a target file `specs/<name>.target.ts`, a living plan `specs/<name>.plan.md`, 3-5 tests in `tests/ui/<name>/`, a real pass or fail result, and the HTML report opened in your browser (also at `playwright-report/ui`).
+5. **You get:** a target file `specs/<name>.target.ts`, a living plan `specs/<name>.plan.md`, 3-5 tests by default (up to 10 on request) in `tests/ui/<name>/`, a real pass or fail result, and the HTML report opened in your browser (also at `playwright-report/ui`).
 
 **What the first run looks like** (wording from a real trial):
 
@@ -50,14 +50,14 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 - Take a web app from "how do I get started?" to passing tests and a report, without you typing commands.
 - Add, change and delete tests on request. A change you say was intentional is made only after you see the old and new expectation and say yes.
 - Diagnose a test that was green and now fails: fix the test, ask you, or flag the app as wrong. It never loosens a check to make it pass.
-- Run ready-made suites for a target: a baseline (`npm run test:baseline`), UI, API contract, visual and audit (accessibility, SEO, web vitals). See `CORE_PRINCIPLES.md` for the commands.
+- Run ready-made checks for a target: a baseline (`npm run test:baseline`) and an audit (accessibility, SEO, web vitals). Run your own UI, API contract and visual tests. See `CORE_PRINCIPLES.md` for the commands and `docs/USING.md` for what the audit and visual checks cover.
 - Keep passwords and API keys out of tests, traces and reports, with a guardrail that fails a test that signs in without protecting them.
 - Run the same checks in GitHub Actions (`.github/workflows/playwright.yml`).
 - Show the framework working on three public demo apps in `examples/` (`npm run example -- <app>`).
 
 ## What it cannot do
 
-- The first-time journey covers **web UI only**. An API or database is a deeper job for the `explore` skill; database testing is aspirational (`docs/INTENT.md` §8; `CORE_PRINCIPLES.md` §8 covers targets with no database access).
+- The first-time journey covers **web UI only**. An API or database is a deeper job: ask the agent to explore it; database testing is aspirational (`docs/INTENT.md` §8; `CORE_PRINCIPLES.md` §8 covers targets with no database access).
 - Logins by SSO or one-time code work for exploration only. Unattended runs are not supported for them (`docs/INTENT.md` §1).
 - One saved login session per app and environment. A saved session carries cookies and localStorage, not sessionStorage.
 - It never reads `.env` or saved session files, never commits, and never opens a pull request unless you ask.
@@ -74,13 +74,13 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 
 ## Support
 
-| Agent       | Current journey | Notes                                                                                    |
-| :---------- | :-------------- | :--------------------------------------------------------------------------------------- |
-| Claude Code | tested          | Headless runs on public practice sites, 2026-12-06. Agent version not recorded.          |
-| Codex       | not yet tested  | An earlier version of the journey passed on 2026-12-04; that result does not carry over. |
-| Antigravity | not yet tested  | An earlier version of the journey passed on 2026-12-04; that result does not carry over. |
-| Cursor      | not yet tested  |                                                                                          |
-| Gemini CLI  | not yet tested  |                                                                                          |
+| Agent       | Current journey | Notes                                                                                                                                               |
+| :---------- | :-------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | tested          | Headless runs on public practice sites, 2026-12-06. Agent version not recorded.                                                                     |
+| Codex       | not yet tested  | An earlier version of the journey passed on 2026-12-04; that result does not carry over.                                                            |
+| Antigravity | not yet tested  | An earlier version of the journey passed on 2026-12-04; that result does not carry over. The explorer subagent did not start (trial of 2026-12-07). |
+| Cursor      | not yet tested  |                                                                                                                                                     |
+| Gemini CLI  | not yet tested  |                                                                                                                                                     |
 
 A headless agent run is not a human trial. Details are in `docs/maintainers/PLAN-LEDGER.md`.
 

@@ -1,6 +1,6 @@
 # Project Intent
 
-Amended 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
+Amended 2026-12-08 (test limit for the first-time journey, and test data in Stage 3; §1, §4); earlier 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
@@ -73,7 +73,8 @@ trial is still open.
 4. It handles login (below).
 5. A short exploration.
 6. It shows the expected results in plain words and waits for a yes.
-7. It writes 3-5 tests, runs them, and opens the report.
+7. It writes 3-5 tests by default, up to 10 (test limit below), runs them, and
+   opens the report.
 8. It offers to add, change or delete tests.
 
 Rules for the journey:
@@ -98,6 +99,10 @@ Rules for the journey:
   are not supported for them. One saved session per app. API key settings come
   from each target file. A saved session carries cookies and localStorage, not
   sessionStorage (evidence below).
+- **Test limit** (2026-12-08). One behaviour per test. 3-5 tests by default; up to
+  10 only when the user asks for thorough coverage and says yes once, in plain
+  words. No unlimited option. The number of expected-result statements follows the
+  same limit.
 - **Changing tests.** Add, change and delete each have a path. An intentional app
   change is accepted only after the user sees the old and the new expectation
   and says yes.
@@ -215,7 +220,8 @@ user has (business priority, legal weight) - name the specific unknown.
 
 **Done when**: every "Automate" scenario has concrete steps and expected results
 at the user level; every test case traces to exactly one scenario ID; every data
-value is concrete, not a placeholder.
+value is concrete, not a placeholder. For a value the app owns and may change, a
+stated relationship counts as concrete.
 **Stop and ask when**: an expected result can't be determined from the live
 target or a documented contract - report the gap, never invent the outcome.
 
@@ -245,7 +251,8 @@ merge decision itself is always the human's, never the agent's.
 ### The first-time journey
 
 **Done when**: the user has seen expected results in plain words and said yes,
-3-5 tests ran against the real target and the report was opened, and the user
+3-5 tests by default (up to 10, §1 test limit) ran against the real target and
+the report was opened, and the user
 was offered add, change and delete. Reported with the same confidence block as a stage.
 **Stop and ask when**: the user has not confirmed they may test the target;
 login needs SSO or a one-time code for an unattended run (explain the
