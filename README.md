@@ -15,6 +15,17 @@ It is for starting a new test suite for a web app or API. Bringing in an existin
 
 The first-time journey in short: install what is missing → plain questions in one message → login → short exploration → expected results in plain words, and you say yes → 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes) → run → report. `docs/INTENT.md` §1 owns the journey.
 
+<a href="https://mmaneesh.github.io/playwright-ai-workbench/diagrams/workbench-flow.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/workbench-flow-dark.svg">
+    <img alt="How a request moves: you ask, the agent learns the app, you agree what is correct, it writes tests, checks run, and loops send work back until it holds up or stops to ask you" src="docs/diagrams/workbench-flow.svg" width="100%">
+  </picture>
+</a>
+
+The picture highlights one step at a time, with the steps that feed it and the steps it leads to. [Open the interactive version](https://mmaneesh.github.io/playwright-ai-workbench/diagrams/workbench-flow.html): hover a step to see what feeds it and what comes out. The "Still" button turns motion on.
+
+The loops are instructions the agent follows, not a program that drives it. Some steps are checked by code, such as `npm run check`. The review step belongs to the deeper path, not the quick first run.
+
 ## Get started
 
 **Have ready:**
@@ -95,6 +106,10 @@ The agent needs the browser tool to look at your app. Each client reads its own 
 | Antigravity | `GEMINI.md` / `AGENTS.md` | `.agents/mcp_config.json` |
 
 The agent installs the browser it needs itself (`npx @playwright/mcp@0.0.83 install-browser chrome-for-testing`); Google Chrome is not required. Running tests needs no AI and no provider API key.
+
+## Future enhancements
+
+Ideas, known gaps and what was deliberately dropped are in `docs/maintainers/BACKLOG.md`. Nothing there is promised; an item is built when a tester or user asks for it.
 
 ## Learn more
 

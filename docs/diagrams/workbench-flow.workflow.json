@@ -1,0 +1,463 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Playwright AI Workbench: how a request moves",
+    "output": "workbench-flow.html",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "You"
+        },
+        "backend": {
+          "label": "Agent instructions"
+        },
+        "database": {
+          "label": "Files"
+        },
+        "messagebus": {
+          "label": "Run"
+        },
+        "security": {
+          "label": "Check or stop"
+        }
+      }
+    },
+    "views": [
+      {
+        "id": "first",
+        "label": "First run",
+        "focus": ["ask", "router", "learn", "yes", "write", "tests", "check", "run", "report"],
+        "note": "Nothing is written as a test until you say yes."
+      },
+      {
+        "id": "fail",
+        "label": "A test fails",
+        "focus": ["run", "heal", "fix", "flag", "unsure"],
+        "note": "Fix the test, ask you, or flag the app."
+      },
+      {
+        "id": "merge",
+        "label": "Before merge",
+        "focus": ["run", "review", "merge"],
+        "note": "The agent recommends. You decide."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "you",
+      "label": "You"
+    },
+    {
+      "id": "agent",
+      "label": "Agent"
+    },
+    {
+      "id": "files",
+      "label": "Repo files"
+    },
+    {
+      "id": "gates",
+      "label": "Harness: checks and runs"
+    },
+    {
+      "id": "fail",
+      "label": "When a test fails",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "label": "Learn",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p2",
+      "label": "Agree",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "p3",
+      "label": "Build",
+      "fromCol": 3,
+      "toCol": 3
+    },
+    {
+      "id": "p4",
+      "label": "Prove",
+      "fromCol": 4,
+      "toCol": 4
+    },
+    {
+      "id": "p5",
+      "label": "Decide",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "ask",
+    "router",
+    "learn",
+    "yes",
+    "write",
+    "tests",
+    "check",
+    "run",
+    "review",
+    "merge"
+  ],
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "you",
+      "col": 0,
+      "type": "external",
+      "label": "You ask",
+      "sublabel": "plain words",
+      "width": 140
+    },
+    {
+      "id": "yes",
+      "lane": "you",
+      "col": 2,
+      "type": "external",
+      "label": "You say yes",
+      "sublabel": "expected results",
+      "width": 140
+    },
+    {
+      "id": "merge",
+      "lane": "you",
+      "col": 5,
+      "type": "external",
+      "label": "You merge",
+      "sublabel": "your call",
+      "width": 140
+    },
+    {
+      "id": "router",
+      "lane": "agent",
+      "col": 0,
+      "type": "backend",
+      "label": "AGENTS.md",
+      "sublabel": "picks the path",
+      "width": 140
+    },
+    {
+      "id": "learn",
+      "lane": "agent",
+      "col": 1,
+      "type": "backend",
+      "label": "Learn the app",
+      "sublabel": "start / explore",
+      "width": 140,
+      "explanation": "Quick first run uses the start instructions. The deeper path uses the explorer agent."
+    },
+    {
+      "id": "write",
+      "lane": "agent",
+      "col": 3,
+      "type": "backend",
+      "label": "Write tests",
+      "sublabel": "test-spec",
+      "width": 140
+    },
+    {
+      "id": "review",
+      "lane": "agent",
+      "col": 5,
+      "type": "backend",
+      "label": "Review",
+      "sublabel": "before merge",
+      "width": 140,
+      "explanation": "Deeper path and before merge. The quick first run does not call it."
+    },
+    {
+      "id": "target",
+      "lane": "files",
+      "col": 1,
+      "type": "database",
+      "label": "Target file",
+      "sublabel": "app facts",
+      "width": 140
+    },
+    {
+      "id": "plan",
+      "lane": "files",
+      "col": 2,
+      "type": "database",
+      "label": "Plan file",
+      "sublabel": "findings, cases",
+      "width": 140
+    },
+    {
+      "id": "tests",
+      "lane": "files",
+      "col": 3,
+      "type": "database",
+      "label": "Test files",
+      "sublabel": "specs, pages",
+      "width": 140
+    },
+    {
+      "id": "report",
+      "lane": "files",
+      "col": 4,
+      "type": "database",
+      "label": "Report",
+      "sublabel": "pass or fail",
+      "width": 140
+    },
+    {
+      "id": "go",
+      "lane": "you",
+      "col": 4,
+      "type": "external",
+      "label": "You say go",
+      "sublabel": "next step",
+      "width": 140
+    },
+    {
+      "id": "check",
+      "lane": "gates",
+      "col": 3,
+      "type": "security",
+      "label": "Repo check",
+      "sublabel": "npm run check",
+      "width": 140
+    },
+    {
+      "id": "run",
+      "lane": "gates",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Test run",
+      "sublabel": "Playwright",
+      "width": 140
+    },
+    {
+      "id": "heal",
+      "lane": "fail",
+      "col": 4,
+      "type": "backend",
+      "label": "heal",
+      "sublabel": "finds the cause",
+      "width": 140
+    },
+    {
+      "id": "unsure",
+      "lane": "fail",
+      "col": 2,
+      "type": "external",
+      "label": "Ask you",
+      "sublabel": "cannot tell",
+      "width": 140
+    },
+    {
+      "id": "fix",
+      "lane": "fail",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Fix",
+      "sublabel": "test is wrong",
+      "width": 140,
+      "explanation": "Needs evidence. A check is never loosened."
+    },
+    {
+      "id": "flag",
+      "lane": "fail",
+      "col": 5,
+      "type": "security",
+      "label": "Flag",
+      "sublabel": "app is wrong",
+      "width": 140,
+      "explanation": "The test stays strict and failing, and the defect is recorded."
+    }
+  ],
+  "edges": [
+    {
+      "id": "a1",
+      "from": "ask",
+      "to": "router",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a2",
+      "from": "router",
+      "to": "learn",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a3",
+      "from": "learn",
+      "to": "target",
+      "variant": "dashed"
+    },
+    {
+      "id": "a4",
+      "from": "learn",
+      "to": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a5",
+      "from": "learn",
+      "to": "plan",
+      "variant": "dashed"
+    },
+    {
+      "id": "a6",
+      "from": "yes",
+      "to": "write",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a7",
+      "from": "write",
+      "to": "tests",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a8",
+      "from": "tests",
+      "to": "check",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a9",
+      "from": "check",
+      "to": "run",
+      "variant": "emphasis",
+      "label": "passes"
+    },
+    {
+      "id": "a10",
+      "from": "run",
+      "to": "report",
+      "variant": "dashed"
+    },
+    {
+      "id": "a11",
+      "from": "run",
+      "to": "heal",
+      "variant": "security",
+      "label": "fails",
+      "role": "error"
+    },
+    {
+      "id": "a12",
+      "from": "heal",
+      "to": "fix",
+      "variant": "default",
+      "role": "branch"
+    },
+    {
+      "id": "a13",
+      "from": "heal",
+      "to": "flag",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "a14",
+      "from": "run",
+      "to": "review",
+      "variant": "emphasis",
+      "label": "passes"
+    },
+    {
+      "id": "a16",
+      "from": "heal",
+      "to": "unsure",
+      "variant": "default",
+      "role": "branch",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "route": "bottom-channel"
+    },
+    {
+      "id": "a15",
+      "from": "review",
+      "to": "merge",
+      "variant": "emphasis"
+    },
+    {
+      "id": "l1",
+      "from": "check",
+      "to": "write",
+      "variant": "security",
+      "label": "fails: fix",
+      "role": "return"
+    },
+    {
+      "id": "l2",
+      "from": "yes",
+      "to": "learn",
+      "variant": "dashed",
+      "label": "change it",
+      "role": "return"
+    },
+    {
+      "id": "l3",
+      "from": "fix",
+      "to": "run",
+      "variant": "emphasis",
+      "label": "run again",
+      "role": "return"
+    },
+    {
+      "id": "l5",
+      "from": "report",
+      "to": "go",
+      "variant": "default"
+    },
+    {
+      "id": "l6",
+      "from": "go",
+      "to": "router",
+      "variant": "emphasis",
+      "label": "next round",
+      "role": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "The loops",
+      "items": [
+        "Expected results: change them until you say yes",
+        "Repo check fails: fix and check again",
+        "Test fails: heal, then run again",
+        "Each step ends with next steps; go starts another round"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The harness",
+      "items": [
+        "npm run check must pass for work to be done",
+        "Claude Code also checks file edits before they happen",
+        "A healed test is verified by repeated runs",
+        "Your yes is needed to change or delete a test"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Where it stops",
+      "items": [
+        "Cannot tell what is wrong: asks you",
+        "App is wrong: test stays failing",
+        "A check is never loosened",
+        "Only you merge"
+      ]
+    }
+  ]
+}
