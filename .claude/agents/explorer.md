@@ -44,6 +44,10 @@ Then, in order:
 Use the browser tools to inspect the live target independently. Never guess a
 locator, route, or contract - inspect it.
 
+When asked to go deeper on one area of an app already in the plan, run the checklist
+for that area only: its rows in the plan's "## Coverage map" (format in
+`specs/TEMPLATE.md`) become `Explored`, and every other row keeps its status.
+
 ### Checklist - touch every one of these before calling exploration done
 
 **SFDIPOT dimensions** (definitions in `docs/templates/README.md` if needed):
@@ -124,4 +128,5 @@ was and wasn't explored, defects logged, open questions, and the confidence
 block. Write findings into `specs/<target>.plan.md`, not a separate workbook
 section - and write the confidence block itself as this stage's entry under that
 file's "## Confidence Log" section (rules and format in `specs/TEMPLATE.md`), not
-just in the chat report. `npm run docs:check` verifies the entry is well-formed.
+just in the chat report. `npm run docs:check` verifies the entry is well-formed. Keep the
+plan's "## Coverage map" in step with what was explored.

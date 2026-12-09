@@ -37,6 +37,23 @@ Labs' own seeded-defect accounts).
 | `R-007` | The checkout form throws an uncaught client-side exception and nothing notices (`DEF-003`) | L          | M      | `P2`     |
 | `R-008` | A layout or rendering regression on login/inventory/cart/checkout goes unnoticed           | L          | M      | `P2`     |
 
+## Coverage map
+
+Built from the scenarios, charters and "Not covered" table below; nothing new was explored.
+
+| Area                         | Status       | Pass | Risks                     | Scenarios                                        |
+| :--------------------------- | :----------- | :--- | :------------------------ | :----------------------------------------------- |
+| Login and locked-out account | Tested       | In   | `R-001`                   | `SC-001`, `SC-002`                               |
+| Cart                         | Tested       | In   | `R-002`                   | `SC-003`, `SC-004`                               |
+| Checkout                     | Tested       | In   | `R-003`, `R-004`, `R-007` | `SC-005`, `SC-006`, `SC-010`                     |
+| Sorting                      | Tested       | In   | `R-005`                   | `SC-007`                                         |
+| Product images               | Tested       | In   | `R-006`                   | `SC-008`                                         |
+| Page layout (visual)         | Tested       | In   | `R-008`                   | `SC-011`, `SC-012`, `SC-013`, `SC-014`, `SC-015` |
+| Slow account timing          | Explored     | Out  | -                         | -                                                |
+| Landmark roles (`CH-002`)    | Not explored | Out  | -                         | -                                                |
+| visual_user layout           | Explored     | Out  | -                         | -                                                |
+| API and audit                | Not explored | Out  | -                         | -                                                |
+
 ## Scenarios
 
 ### SC-001 - Valid login reaches the inventory page

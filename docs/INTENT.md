@@ -1,6 +1,6 @@
 # Project Intent
 
-Amended 2026-12-08 (test limit for the first-time journey, and test data in Stage 3; §1, §4); earlier 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
+Amended 2026-12-09 (coverage map and deeper pass; §1); earlier 2026-12-08 (test limit for the first-time journey, and test data in Stage 3; §1, §4); earlier 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
@@ -75,7 +75,9 @@ trial is still open.
 6. It shows the expected results in plain words and waits for a yes.
 7. It writes 3-5 tests by default, up to 10 (test limit below), runs them, and
    opens the report.
-8. It offers to add, change or delete tests.
+8. It shows the areas of the app (the plan's coverage map) in plain words, makes a
+   deeper pass on the highest-priority untested area its first suggested next step,
+   and offers to add, change or delete tests.
 
 Rules for the journey:
 
@@ -102,7 +104,13 @@ Rules for the journey:
 - **Test limit** (2026-12-08). One behaviour per test. 3-5 tests by default; up to
   10 only when the user asks for thorough coverage and says yes once, in plain
   words. No unlimited option. The number of expected-result statements follows the
-  same limit.
+  same limit. The limit applies to the quick first pass only, not to the deeper pass.
+- **Coverage map and deeper pass** (2026-12-09). Every plan carries a coverage map: one
+  row per area, with status (not explored, explored, tested), in or out of this pass,
+  and its risks and scenarios (`specs/TEMPLATE.md`). A plan cannot say Done while an
+  area in this pass is not tested, and every risk has a scenario or a stated reason
+  (`npm run docs:check`). The deeper pass runs the five stages for one area at a time,
+  with one yes on its risk list.
 - **Changing tests.** Add, change and delete each have a path. An intentional app
   change is accepted only after the user sees the old and the new expectation
   and says yes.
