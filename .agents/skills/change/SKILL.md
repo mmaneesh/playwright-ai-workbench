@@ -50,7 +50,7 @@ When the user returns, say before anything else, in plain words:
 - what exists: the app, and the tests per area, and what the tests expect (from the test
   files);
 - what last ran, and when (from `playwright-report/`, by modification time);
-- what passed and what failed, and the next step.
+- what passed and what failed, then close as `AGENTS.md`, "How every step ends", says.
 
 Read the report files; do not ask the user to run anything. If nothing has run yet, say
 so. Describe the app's current state only if you checked it live in this session;
@@ -74,14 +74,21 @@ Follow the `heal` skill. In short:
 
 ## Run and report
 
-1. `npm run check`.
+1. Format and check (`AGENTS.md`, Commands).
 2. Run only the affected tests, Chromium only, with `TARGET` set in the environment:
    `npx playwright test --config=config/playwright.<ui|api>.config.ts --project=chromium <path>`
    (the API config has no project flag). Quote the real result.
 3. Check results by reading the output and the report files yourself. A failing test is
    reported in plain words, never loosened.
-4. Open the report as step 9 of the `start` skill says (on a free port, with
-   the address it prints given to the user); for the API suite use its report folder.
+4. Open the report as step 9 of the `start` skill says; for another suite name its
+   folder (`npm run report -- playwright-report/api`, or `.../audit`).
+
+**An audit:** `npm run test:audit` with `TARGET` set. A red audit is not "A test
+fails" above: follow `docs/USING.md`, "Audit and visual checks" (what it covers,
+recording findings, rerunning).
+
+After adding, changing, deleting or running: end as `AGENTS.md`, "How every step
+ends", says.
 
 ## Done / stop conditions
 

@@ -45,11 +45,6 @@ test.describe('Checkout', () => {
     'SC-006 pressing Enter on checkout step one does not cancel the order',
     { tag: '@regression', annotation: [{ type: 'defect', description: 'DEF-001' }] },
     async ({ saucedemoInventoryPage, saucedemoCartPage, saucedemoCheckoutPage, page }) => {
-      // Known defect DEF-001 (examples/saucedemo/saucedemo-defects.md): Enter submits "Cancel"
-      // instead of "Continue". Remove this test.fail() once DEF-001 is remediated,
-      // then re-verify with a clean run before moving it to Verified.
-      test.fail(true, 'DEF-001: Enter on checkout step one submits Cancel, not Continue');
-
       await test.step('Go to cart and start checkout', async () => {
         await saucedemoInventoryPage.openCart();
         await saucedemoCartPage.checkout();
@@ -59,6 +54,11 @@ test.describe('Checkout', () => {
         await saucedemoCheckoutPage.fillInfo('Test', 'User', '12345');
         await saucedemoCheckoutPage.submitWithEnterKey();
       });
+
+      // Known defect DEF-001 (examples/saucedemo/saucedemo-defects.md): Enter submits "Cancel"
+      // instead of "Continue". Remove this test.fail() once DEF-001 is remediated,
+      // then re-verify with a clean run before moving it to Verified.
+      test.fail(true, 'DEF-001: Enter on checkout step one submits Cancel, not Continue');
 
       await test.step('Verify checkout advanced to the overview, not back to the cart', async () => {
         await expect(page).toHaveURL(/checkout-step-two\.html/);

@@ -1,6 +1,6 @@
 # Agreed Scope and Verification Ledger
 
-Updated: 2026-12-06.
+Updated: 2026-12-08.
 
 Progress against `docs/maintainers/PLAN-V2.md`: one summary per phase, struck through only once verified. If this file and reality disagree, the file is wrong. The full text before the 2026-12-04 trim is in git at `8483e2f`.
 
@@ -178,3 +178,8 @@ Checks below were run fresh on 2026-12-06 on `main` (`e672ea5`) on a Mac (macOS 
 - The verifier's test result of 2026-12-05: not recorded; the owner has no copy.
 - `L1-13`: no verifier review is cited for each pull request.
 - Docker (`npm run test:visual:docker`) has not been run; the Docker result matching CI (`L2-07`) is not shown.
+
+## Trial findings fixes (2026-12-08, nothing ticked)
+
+- Text changes to the skills, the explorer agent and the docs after a first-time-user trial, on branch `trial-findings-fixes`; not committed. One test-code change: the position of `test.fail()` in the Sauce Demo `SC-006`, which ran as an expected failure.
+- Not yet verified: no agent trial against the new instructions; no audit run (the audit and visual statements in `docs/USING.md` come from reading the code).

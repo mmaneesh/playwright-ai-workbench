@@ -40,8 +40,8 @@ target, collect (ask the user for whatever isn't already stated or documented):
   login controls are not named Username, Password and Login; `api.contractTests`
   for the path of contract tests already written for this API.
 - Leave `knownDefects` empty at Intake: an entry (rule, affected elements in
-  `selectors`, reason, date) is the owner's decision after a baseline run, never the
-  agent's.
+  `selectors`, reason, date) is the owner's decision after a baseline or audit run,
+  never the agent's.
 - Scope for this pass: what is included and what is excluded.
 
 Then, in order:
@@ -75,6 +75,9 @@ Structure, Function, Data, Interfaces, Platform, Operations, Time.
 left blank - full one-line definitions in `docs/templates/README.md`):
 Familiar problems, Explainability, World, History, Image, Comparable products,
 Claims, User expectations, Product consistency, Purpose, Statutes and standards.
+
+A Pass needs something actually run. An oracle with nothing run against it is written
+"not checked" and listed under Unknowns, so the stage is not Done.
 
 ### Exploring an API surface
 
@@ -134,6 +137,6 @@ Score confidence against the Done criteria above, using the rubric in
 `docs/templates/README.md`, before reporting. Under 300 words: scope, what
 was and wasn't explored, defects logged, open questions, and the confidence
 block. Write findings into `specs/<target>.plan.md`, not a separate workbook
-section - and append the confidence block itself as a dated entry under that
-file's "## Confidence Log" section (format in `specs/TEMPLATE.md`), not just
-in the chat report. `npm run docs:check` verifies the entry is well-formed.
+section - and write the confidence block itself as this stage's entry under that
+file's "## Confidence Log" section (rules and format in `specs/TEMPLATE.md`), not
+just in the chat report. `npm run docs:check` verifies the entry is well-formed.

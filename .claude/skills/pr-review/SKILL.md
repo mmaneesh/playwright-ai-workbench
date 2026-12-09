@@ -11,3 +11,5 @@ the final merge decision. See that agent's file for its full procedure and
 review-area table.
 
 The human always makes the final merge decision (`docs/INTENT.md` §4, Stage 5).
+
+End as `AGENTS.md`, "How every step ends", says.
