@@ -114,8 +114,20 @@ rejects('examples/saucedemo/saucedemo.plan.md', [
   [
     'a "Not covered" line with a too-short reason says why it is rejected',
     '- Risk: `R-005`',
-    '- Risk: `R-004`\n\nNot covered: R-005, no',
+    '- Risk: `R-004`\n\nNot covered: R-005, no\n',
     /R-005 has a "Not covered" line the check rejects/,
+  ],
+  [
+    'an Explored area with no Depth record row',
+    /\| Login and locked-out account\s+\| Tried \(SC-001\)/,
+    '| Sign-in help                | Tried (SC-001)',
+    /Depth record has no row for "Login and locked-out account"/,
+  ],
+  [
+    'a Depth record group that is neither Tried nor a reason',
+    'Not tried: empty and over-long credentials',
+    'later',
+    /Depth record row "Login and locked-out account" has "later" for Edge/,
   ],
   [
     'a Done entry while an in-scope row is Not explored',
@@ -175,6 +187,13 @@ const valid: [string, [string, string][]][] = [
         '## Not covered\n',
         '## Not covered\n\nNot covered: R-005, sorting is low risk and redundant.\n',
       ],
+    ],
+  ],
+  [
+    'a "Not covered" reason that starts with a short word passes',
+    [
+      ['- Risk: `R-005`', '- Risk: `R-004`'],
+      ['## Not covered\n', '## Not covered\n\nNot covered: R-005, no scenario yet\n'],
     ],
   ],
   [

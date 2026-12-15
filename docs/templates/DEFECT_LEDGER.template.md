@@ -37,6 +37,11 @@ developer in under 60 seconds.
 **Diagnostics** - console error, scan violation, response body, or validation
 error, verbatim.
 
+**Recorded step** - the page and the steps that show it, as seen on a second fresh
+load, and where the proof is: a file saved under `docs/targets/evidence/` (see Artifacts
+below), named `<target>-DEF-nnn-<what it shows>.png` (or `.json` for a response), that
+the Recorded step links to by path; or a console line or request.
+
 **Artifacts** - durable (ticket attachment or `docs/targets/evidence/`, never
 `test-results/`, which is overwritten every run): screenshot, trace, and the
 exact command to reproduce or view the trace.

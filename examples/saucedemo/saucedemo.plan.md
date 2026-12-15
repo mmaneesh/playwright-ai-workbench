@@ -54,6 +54,19 @@ Built from the scenarios, charters and "Not covered" table below; nothing new wa
 | visual_user layout           | Explored     | Out  | -                         | -                                                |
 | API and audit                | Not explored | Out  | -                         | -                                                |
 
+## Depth record
+
+Built from the scenarios below; nothing new was explored.
+
+| Area                         | Positive                                             | Negative                                 | Edge                                         | Failure                               |
+| :--------------------------- | :--------------------------------------------------- | :--------------------------------------- | :------------------------------------------- | :------------------------------------ |
+| Login and locked-out account | Tried (SC-001)                                       | Tried (SC-002)                           | Not tried: empty and over-long credentials   | Not tried: a failing sign-in request  |
+| Cart                         | Tried (SC-003)                                       | Not tried: the cart takes no typed input | Tried (SC-004)                               | Not tried: a failing cart request     |
+| Checkout                     | Tried (SC-005)                                       | Tried (SC-006, SC-010)                   | Not tried: very long or unusual field values | Not tried: a failing checkout request |
+| Sorting                      | Tried (SC-007)                                       | Not tried: no typed input                | Not tried: only one sort order checked       | Not tried: no request is made         |
+| Product images               | Not tried: only the broken-image account was checked | Tried (SC-008)                           | Not tried: small screens                     | Not tried: a failing image request    |
+| Page layout (visual)         | Tried (SC-011 to SC-015)                             | Not tried: no input                      | Not tried: baselines cover three sizes only  | Not tried: a failing page request     |
+
 ## Scenarios
 
 ### SC-001 - Valid login reaches the inventory page

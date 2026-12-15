@@ -22,7 +22,7 @@ The first-time journey, step by step (`docs/INTENT.md` §1 owns it):
 5. It looks around the part you chose, briefly.
 6. It shows what it expects to see, in plain words, and waits for your yes.
 7. It writes 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes), runs them and opens the report. This is a quick first pass.
-8. It shows which areas of your app are tested and which are not, suggests a deeper pass on the most important untested area first, and offers to add, change or delete tests.
+8. It shows which areas of your app are tested and which are not, suggests a deeper pass on the most important untested area first (what a deeper pass checks: `docs/USING.md`), and offers to add, change or delete tests.
 
 <a href="https://mmaneesh.github.io/playwright-ai-workbench/diagrams/workbench-flow.html">
   <picture>
@@ -106,7 +106,7 @@ A headless agent run is not a human trial. Details are in `docs/maintainers/PLAN
 
 ## AI client setup
 
-The agent needs the browser tool to look at your app. Each client reads its own config, and all three start the same pinned `@playwright/mcp@0.0.83` server (isolated, headless, with `--caps=storage` so it can load a saved login):
+The agent needs the browser tool to look at your app. Each client reads its own config, and all three start the same pinned `@playwright/mcp@0.0.83` server (isolated, headless, with `--caps=storage,network`: storage so it can load a saved login, and network so the explorer can simulate failures):
 
 | Client      | Project instructions      | Browser tool config       |
 | :---------- | :------------------------ | :------------------------ |
