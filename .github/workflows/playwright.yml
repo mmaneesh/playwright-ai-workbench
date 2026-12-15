@@ -3,8 +3,6 @@ on:
   push:
     branches: [main, master]
   pull_request:
-  schedule:
-    - cron: '0 3 * * *' # nightly, UTC: every browser, the visual, audit, baseline and independence jobs
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,8 +20,8 @@ jobs:
       - run: npm run check
 
   # The legs of the `test` job come from .github/ci-matrix.json, the one list of them.
-  # Pull requests and pushes run the legs marked "nightly": false; the nightly schedule and a
-  # manual run (workflow_dispatch) run every leg. Every Playwright project still runs in CI
+  # A pull request runs the legs marked "fullOnly": false (the fast set). A push to main or
+  # master (every merge) and a manual run (workflow_dispatch) run every leg. Every Playwright project still runs in CI
   # (L-008), just not on every pull request.
   plan:
     runs-on: ubuntu-latest
@@ -34,9 +32,9 @@ jobs:
       - uses: actions/checkout@v4
       - id: matrix
         env:
-          FULL: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          FULL: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
         run: |
-          matrix=$(jq -c --arg full "$FULL" '{include: [.[] | select($full == "true" or .nightly == false)]}' .github/ci-matrix.json)
+          matrix=$(jq -c --arg full "$FULL" '{include: [.[] | select($full == "true" or .fullOnly == false)]}' .github/ci-matrix.json)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   # The same check on Windows (npm ci and npm run check only; no browsers).
@@ -93,8 +91,8 @@ jobs:
 
   baseline:
     needs: check
-    # Nightly and manual runs only (see the plan job).
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Merges to main and manual runs only (see the plan job).
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -135,8 +133,8 @@ jobs:
 
   independence-check:
     needs: check
-    # Nightly and manual runs only (see the plan job).
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Merges to main and manual runs only (see the plan job).
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

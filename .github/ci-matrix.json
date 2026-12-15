@@ -4,56 +4,56 @@
     "config": "ui",
     "project": "chromium",
     "browser": "chromium",
-    "nightly": false
+    "fullOnly": false
   },
   {
     "name": "ui-chromium-authenticated",
     "config": "ui",
     "project": "chromium-authenticated",
     "browser": "chromium",
-    "nightly": false
+    "fullOnly": false
   },
-  { "name": "api", "config": "api", "project": "", "browser": "", "nightly": false },
+  { "name": "api", "config": "api", "project": "", "browser": "", "fullOnly": false },
   {
     "name": "ui-firefox",
     "config": "ui",
     "project": "firefox",
     "browser": "firefox",
-    "nightly": true
+    "fullOnly": true
   },
   {
     "name": "ui-webkit",
     "config": "ui",
     "project": "webkit",
     "browser": "webkit",
-    "nightly": true
+    "fullOnly": true
   },
   {
     "name": "audit",
     "config": "audit",
     "project": "audit-chrome",
     "browser": "chromium",
-    "nightly": true
+    "fullOnly": true
   },
   {
     "name": "visual",
     "config": "visual",
     "project": "",
     "browser": "chromium webkit",
-    "nightly": true
+    "fullOnly": true
   },
   {
     "name": "ui-firefox-authenticated",
     "config": "ui",
     "project": "firefox-authenticated",
     "browser": "chromium firefox",
-    "nightly": true
+    "fullOnly": true
   },
   {
     "name": "ui-webkit-authenticated",
     "config": "ui",
     "project": "webkit-authenticated",
     "browser": "chromium webkit",
-    "nightly": true
+    "fullOnly": true
   }
 ]

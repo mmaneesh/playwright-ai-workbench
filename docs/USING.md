@@ -111,11 +111,11 @@ What the agent tells you: what each part found (accessibility, speed, search eng
 
 ## Running in CI
 
-`.github/workflows/playwright.yml` runs on push to `main` or `master`, on pull requests, every night (03:00 UTC) and on manual start.
+`.github/workflows/playwright.yml` runs on push to `main` or `master`, on pull requests and on manual start.
 
-- **Pull requests and pushes** run `check` (Linux and Windows) and three example legs: `ui-chromium`, `ui-chromium-authenticated` and `api`.
-- **The nightly run and a manual start** run everything: also Firefox and WebKit (with their signed-in legs), `visual`, `audit`, `baseline` and `independence-check`. A failure there shows on the Actions page, not on a pull request.
-- The legs of the `test` job are listed once, in `.github/ci-matrix.json` (`"nightly": true` marks the nightly-only ones). Every Playwright project still runs in CI (`L-008`).
+- **Pull requests** run the fast set: `check` (Linux and Windows) and three example legs: `ui-chromium`, `ui-chromium-authenticated` and `api`.
+- **Every push to `main` or `master` (every merge) and a manual start** run everything: also Firefox and WebKit (with their signed-in legs), `visual`, `audit`, `baseline` and `independence-check`. These use public demo sites you do not control, so they do not block a pull request. A merge to `main` that fails the full suite is the signal to fix it quickly: look at the failing job on the Actions page.
+- The legs of the `test` job are listed once, in `.github/ci-matrix.json` (`"fullOnly": true` marks the ones that run only on a merge to `main` or a manual start). Every Playwright project still runs in CI (`L-008`).
 
 - The **`check`** job runs `npm run check`. Nothing else runs until it passes. **`check-windows`** runs `npm ci` and `npm run check` on Windows (no browsers).
 - The **`test`**, **`independence-check`** and **`baseline`** jobs run the **example apps** (`EXAMPLE=<app>`), not your own tests.

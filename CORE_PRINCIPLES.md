@@ -130,7 +130,7 @@ AI works autonomously within bounds, but halts on uncertainty.
    - Skipping or quarantining failing tests.
    - Modifying core framework configurations.
 5. **Deliver & Verify**: Write clean code, run `npm run check`, run affected tests, and report proof.
-   - A new Playwright project is not done until a CI job actually runs it. Local pass is not CI coverage — check `.github/workflows/` and `.github/ci-matrix.json` name the new project explicitly (a nightly-only leg counts).
+   - A new Playwright project is not done until a CI job actually runs it. Local pass is not CI coverage — check `.github/workflows/` and `.github/ci-matrix.json` name the new project explicitly (a leg that runs only on a merge to `main` counts).
    - A shared-config change or a target removal/rename is not done until: a repo-wide search for the old identifier turns up nothing left to fix, and suites unrelated to the immediate change have been re-run to catch cross-contamination from the shared change.
 
 ---
