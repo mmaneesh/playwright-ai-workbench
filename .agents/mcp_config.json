@@ -9,7 +9,7 @@
         "--headless",
         "--browser",
         "chromium",
-        "--caps=storage",
+        "--caps=storage,network",
         "--no-webmcp"
       ]
     }

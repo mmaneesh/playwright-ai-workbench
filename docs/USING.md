@@ -4,7 +4,7 @@ For someone testing their own app after the first run (`README.md` covers the fi
 
 ## Add, change and delete tests
 
-Ask the agent. It follows `.agents/skills/change/SKILL.md`. Each step ends with the next steps; answer "go" to take the first.
+Ask the agent. It follows `.agents/skills/change/SKILL.md`. Each step ends with the next steps; say "go" (or any clear sign-off) to take the first.
 
 - **Add:** say what should be checked. The agent looks at the live app, shows the expected result in one or two plain sentences and waits for your yes before it writes anything. It then checks the checks (`npm run check`), runs only the new test in Chromium and opens the report.
 - **Change:** if the app changed on purpose, tell the agent so. It shows the old and the new expectation side by side and changes the test only after your yes. If you do not say it was on purpose, a failure is treated as a failing test, not as a change.
@@ -15,6 +15,17 @@ Ask the agent. It follows `.agents/skills/change/SKILL.md`. Each step ends with 
 - **Known defects:** a test for a logged defect is marked as an expected failure just before the check that shows it, so anything that breaks earlier still fails the run.
 - **Signed in and signed out:** these tests are kept in separate files.
 - **Where was I:** ask "where was I?" and the agent reports what exists, what last ran (from `playwright-report/`), what passed and failed, and the next step.
+
+## What a deeper pass checks
+
+A deeper pass takes one area of your app at a time and looks at it the way an experienced tester would. For each area it works through four groups, and records in your plan which it tried and, for the others, why not:
+
+- **Normal use:** the intended flow works with ordinary valid input.
+- **Wrong input:** empty, invalid, too long, odd or hostile input is refused with a message you could act on.
+- **Edges:** none, one and many items; limits; double-clicks; refreshing or going back halfway; a small screen; signed out; keyboard only.
+- **Things going wrong:** a request that fails, a slow response, the network dropping, an expired login. The app should say what happened and recover.
+
+On every page it also reads the console and failed requests, tabs through the page, and looks for missing image descriptions and control names and weak cookie or header settings. These checks come from common testing practice (`docs/templates/README.md` owns the lists) and are chosen because they are where real apps tend to break. A problem is logged only if it repeats on a second fresh load, with the steps and proof. The agent stays inside the addresses you confirmed, and asks before it creates, changes or deletes anything on shared or live data.
 
 ## Logins and saved sessions
 

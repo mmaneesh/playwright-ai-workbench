@@ -40,12 +40,30 @@ tested. Update it whenever a stage changes an area.
 - List an area for every item in the app's main navigation and every flow the user
   named, not only the ones looked at. Areas outside the chosen part are rows marked
   `Out` and `Not explored`. A map with only tested rows is incomplete.
+- The Risks and Scenarios cells hold comma-separated IDs (for example `R-001`, `R-002`),
+  never space-separated, or `-`.
 - Pass is `In` or `Out` for the current pass. Rows that are `Out` give the reason
   under "Not covered".
-- Every risk has a scenario, or a line `Not covered: R-nnn, <reason>`.
+- Every risk has a scenario, or a line `Not covered: R-nnn, <reason>`. Such a line is fine
+  before scenarios exist (Stage 2 not yet run): one line per risk, never a range such as
+  "R-001 to R-006".
 - `npm run docs:check` fails a plan with no map or a malformed one, a risk with
   neither a scenario nor a reason, and any Confidence Log entry that says
   `Done` or `Unknowns: none` while an `In` row is not `Tested`.
+
+## Depth record
+
+One row per area that is `In` and `Explored` or `Tested`. Each of the four groups
+(`docs/templates/README.md`, "Depth checklist") is `Tried`, optionally followed by what
+was tried, or `Not tried: <reason>`. The Area text in each row must match the Coverage
+map row's Area text exactly.
+
+| Area   | Positive | Negative | Edge                | Failure             |
+| :----- | :------- | :------- | :------------------ | :------------------ |
+| <area> | Tried    | Tried    | Not tried: <reason> | Not tried: <reason> |
+
+- `npm run docs:check` fails an `In` area that is `Explored` or `Tested` with no row,
+  or a row with a group that is neither `Tried` nor `Not tried: <reason>`.
 
 ## Scenarios
 
@@ -82,6 +100,8 @@ rejects `Done` below 8 or with unknowns, and `Done` while the coverage map
 has an `In` row that is not `Tested`.
 
 - A rerun of a stage replaces its entry in place; entries stay in stage order.
+- A Stage 1 entry stays `Needs review` while any `In` area is not `Tested`; that is
+  expected, not a failure.
 - Unknowns lists what this stage was meant to check but did not, including checks
   not yet run and unexplained failures. An item deliberately "Not covered" with a
   reason stays in that table and is not an Unknown.

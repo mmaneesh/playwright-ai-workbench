@@ -121,8 +121,8 @@ covers web UI only, and offer in plain words to explore it for deeper work (the
 The 3-5 test limit applies to the quick first pass only. When the user says "go" (or any clear sign-off) to the
 deeper pass, work on one area at a time, taking the highest-priority row of the plan's
 coverage map that is not `Tested`: run the `explore`, `scenarios` and `test-spec`
-skills for that area only. Show the user the risk list for the area in plain words and
-ask for one yes before any scenario becomes a test. The pass is done when the Done
+skills for that area only. Tell the user in plain words what the pass checks (`docs/USING.md`, "What a deeper pass checks"),
+then show the risk list for the area and ask for one yes before any scenario becomes a test. The pass is done when the Done
 criteria of those stages say so (their skill and agent files own them); the stage
 Confidence Log entries and the coverage map must agree, as `npm run docs:check` checks.
 

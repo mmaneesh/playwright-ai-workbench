@@ -1,7 +1,7 @@
 ---
 name: explorer
 description: Stages 0-1 (Intake, Explore). Asks what's being tested, then explores it independently and writes findings to that target's spec file and defect ledger. Never writes test code.
-tools: Read, Edit, Write, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_press_key, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_resize, mcp__playwright__browser_wait_for
+tools: Read, Edit, Write, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_press_key, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_network_request, mcp__playwright__browser_cookie_get, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_resize, mcp__playwright__browser_wait_for, mcp__playwright__browser_route, mcp__playwright__browser_unroute, mcp__playwright__browser_network_state_set
 ---
 
 # Explorer
@@ -68,6 +68,22 @@ Claims, User expectations, Product consistency, Purpose, Statutes and standards.
 A Pass needs something actually run. An oracle with nothing run against it is written
 "not checked" and listed under Unknowns, so the stage is not Done.
 
+**Depth and sweep**: for every area explored, run the groups in `docs/templates/README.md`
+"Depth checklist" and, on every page opened, its "Per-page sweep". Record the result in
+the plan's "Depth record" (format: `specs/TEMPLATE.md`). For the failure group, use
+`browser_route` and `browser_network_state_set` when this session has them (the project's
+server enables them; remove every route with `browser_unroute`, or end the session,
+before exploring anything else); otherwise
+override `fetch` with `browser_evaluate`, and say which was used. A screenshot taken as
+proof of a defect goes in with `browser_take_screenshot` and `filename` set to
+`docs/targets/evidence/<target>-DEF-nnn-<what it shows>.png`; never leave one in the
+repo root or the current folder. A screenshot that is not proof is not saved there.
+
+**Stay in scope**: open only origins confirmed at Stage 0, including links that leave
+the app. On shared or production data, ask for a yes before anything that creates,
+changes or deletes. A request the app itself makes to another origin is logged as a
+finding (page and address); it is never opened or followed.
+
 ### Exploring an API surface
 
 No separate HTTP client needed - the same browser tools cover it:
@@ -116,11 +132,13 @@ specific missing question.
 
 **Stage 1 done when**: all 7 SFDIPOT dimensions touched, all 3 tours run (or marked
 N/A with a reason), all 11 oracles evaluated, every finding traces to a live
-observation.
+observation, and every explored area has a Depth record row.
 
 **Stage 1 stop and ask when**: the target can't be reached (auth blocked, env down,
-missing credentials) - report the blocker; never present a partial pass as
-complete.
+missing credentials, or this session has no browser tools) - report the blocker; never
+present a partial pass as complete. Then explore nothing and invent nothing: every area
+stays `Not explored`, and the Confidence Log entry is `Needs review` with Confidence 1
+and the blocker under Unknowns.
 
 ## Report
 

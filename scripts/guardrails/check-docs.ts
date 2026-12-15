@@ -217,7 +217,7 @@ function checkCoverageMaps(): void {
       const line = /^- Risk:.*$/m.exec(body)?.[0] ?? '';
       for (const id of line.matchAll(/R-\d{3}/g)) covered.add(id[0]);
     }
-    for (const match of content.matchAll(/Not covered:\s*`?(R-\d{3})`?\s*,\s*\S{3,}/g)) {
+    for (const match of content.matchAll(/Not covered:\s*`?(R-\d{3})`?\s*,\s*\S.{2,}/g)) {
       covered.add(match[1]);
     }
     for (const id of [...declared].sort()) {
@@ -226,7 +226,7 @@ function checkCoverageMaps(): void {
         report(
           file,
           short
-            ? `${id} has a "Not covered" line the check rejects: after "${id}," put a reason that starts with 3 or more non-space characters, for example "Not covered: ${id}, low risk"`
+            ? `${id} has a "Not covered" line the check rejects: after "${id}," the reason needs at least 3 characters after the comma, for example "Not covered: ${id}, low risk"`
             : `${id} has no scenario and no "Not covered: ${id}, <reason>" line`
         );
       }
@@ -447,6 +447,66 @@ function checkStageDoneSections(): void {
 }
 
 // Per docs/INTENT.md §5: names from the shared vocabulary are used word for word.
+// Per specs/TEMPLATE.md, "Depth record": an In area that is Explored or Tested says, for
+// each of the four depth groups, whether it was tried or why not.
+const DEPTH_COLUMNS = ['Area', 'Positive', 'Negative', 'Edge', 'Failure'];
+
+function tableRows(section: string): string[][] {
+  return section
+    .split('\n')
+    .filter((line) => line.trim().startsWith('|'))
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((cell) => cell.trim())
+    );
+}
+
+function checkDepthRecords(): void {
+  for (const file of planFiles()) {
+    const content = read(file);
+    const mapRows = tableRows(
+      /^## Coverage map[ \t]*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(content)?.[1] ?? ''
+    ).slice(2);
+    const needed = mapRows
+      .filter(([, status, pass]) => pass === 'In' && (status === 'Explored' || status === 'Tested'))
+      .map(([area]) => area);
+    if (needed.length === 0) continue;
+    const depth = /^## Depth record[ \t]*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(content)?.[1];
+    if (depth === undefined) {
+      report(file, 'has no "## Depth record" section (format: specs/TEMPLATE.md)');
+      continue;
+    }
+    const rows = tableRows(depth);
+    if (rows.length < 3 || rows[0].join('|') !== DEPTH_COLUMNS.join('|')) {
+      report(
+        file,
+        `Depth record is malformed: needs a table with columns ${DEPTH_COLUMNS.join(', ')}`
+      );
+      continue;
+    }
+    const byArea = new Map(rows.slice(2).map((row) => [row[0], row]));
+    for (const area of needed) {
+      const row = byArea.get(area);
+      if (!row) {
+        report(file, `Depth record has no row for "${area}", which is In and Explored or Tested`);
+        continue;
+      }
+      DEPTH_COLUMNS.slice(1).forEach((group, index) => {
+        const cell = row[index + 1] ?? '';
+        if (!/^(Tried\b|Not tried: \S.{2,})/.test(cell)) {
+          report(
+            file,
+            `Depth record row "${area}" has "${cell}" for ${group}; use "Tried" or "Not tried: <reason>"`
+          );
+        }
+      });
+    }
+  }
+}
+
 function checkVocabulary(): void {
   const notes = [SPECS_DIR, path.join('docs', 'targets'), 'examples'];
   for (const file of notes.flatMap((dir) => listFiles(dir))) {
@@ -570,6 +630,7 @@ async function main(): Promise<void> {
   checkAgentsDigest();
   checkConfidenceBlocks();
   checkCoverageMaps();
+  checkDepthRecords();
   checkVocabulary();
   checkScenarioLinks();
   checkNoHardcodedOrigins();

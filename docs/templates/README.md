@@ -56,6 +56,45 @@ Used during exploration to guarantee no blind spot. Seven dimensions:
    (`%%%`, `<script>`), empty submissions, rapid double-clicks, URL/param
    tampering.
 
+## Depth checklist (every area explored)
+
+Every area gets these four groups. Each is recorded in the plan's "Depth record" as
+`Tried` or `Not tried: <reason>`; "not applicable" is a reason, silence is not.
+
+- **Positive**: the intended flow works with typical valid input, and the result is
+  what a user would expect.
+- **Negative**: invalid, empty, wrong-type, too-long and hostile input; the app refuses
+  it with a message the user can act on.
+- **Edge**: zero, one and many; limits just inside and outside; unusual characters;
+  double-clicks; refresh and back mid-flow; a small screen; signed out; keyboard only.
+- **Failure**: a request that fails (4xx, 5xx), a slow response, the network going
+  offline, an expired session. The app says what happened and recovers. "Makes no
+  request" means no request to the app's own origin; third-party calls the app makes
+  itself (telemetry, fonts) do not count as the area's own and are logged as sweep
+  findings. The reason text in the `Not tried: <reason>` cell is where a failure-group
+  finding is recorded; there is no extra column.
+
+When an area makes no request of its own (for example sign-in done in the browser),
+record the failure group as `Not tried: makes no request` and say so as the finding;
+offline and 4xx/5xx use `browser_network_state_set` and `browser_route`.
+
+The techniques table below says how to pick the inputs for each group.
+
+## Per-page sweep (every page opened, including one you only landed on)
+
+Read the console and the failed requests. Tab through the page: focus is visible and
+there is no trap. Images have alt text and controls have names. For a signed-in page,
+check cookies (`Secure`, `HttpOnly`, `SameSite`) and the response's security headers. Read
+the headers with `browser_network_request` (one request's details, by its number from
+`browser_network_requests`); when a static host answers a page's own address with 404
+(the target file's `expectStatus` says so), read headers and cookies from the document
+response the page was actually loaded from and record the status they came from; read a cookie's flags with `browser_cookie_get` (by name;
+`browser_cookie_list` shows no flags). `document.cookie` cannot see `HttpOnly` cookies.
+Each finding names the page, the steps, what was seen and where the proof is (a
+screenshot, a console line or a request; a screenshot is saved as the explorer file
+says); if it cannot be repeated on a second fresh
+load it is an observation, not a defect.
+
 ## Oracles (`FEW HICCUPPS`)
 
 Evaluate every exploration against all 11, UI or API alike - these are
