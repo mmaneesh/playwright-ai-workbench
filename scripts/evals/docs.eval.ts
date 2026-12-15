@@ -10,7 +10,8 @@ import { after, test } from 'node:test';
 const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-eval-'));
 const SKIP = /^(node_modules|\.git|\.env|test-results|playwright-report)$/;
 fs.cpSync('.', copy, { recursive: true, filter: (from) => !SKIP.test(path.basename(from)) });
-fs.symlinkSync(path.resolve('node_modules'), path.join(copy, 'node_modules'), 'dir');
+// 'junction' needs no admin rights on Windows and is ignored elsewhere.
+fs.symlinkSync(path.resolve('node_modules'), path.join(copy, 'node_modules'), 'junction');
 // A probe target of the copy's own, so the agnosticism case needs no example app.
 fs.writeFileSync(
   path.join(copy, 'specs', 'probe-app.target.ts'),
@@ -109,6 +110,12 @@ rejects('examples/saucedemo/saucedemo.plan.md', [
     '- Risk: `R-005`',
     '- Risk: `R-004`',
     /R-005 has no scenario and no "Not covered: R-005/,
+  ],
+  [
+    'a "Not covered" line with a too-short reason says why it is rejected',
+    '- Risk: `R-005`',
+    '- Risk: `R-004`\n\nNot covered: R-005, no',
+    /R-005 has a "Not covered" line the check rejects/,
   ],
   [
     'a Done entry while an in-scope row is Not explored',

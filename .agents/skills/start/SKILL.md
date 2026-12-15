@@ -118,7 +118,7 @@ covers web UI only, and offer in plain words to explore it for deeper work (the
 
 ## The deeper pass
 
-The 3-5 test limit applies to the quick first pass only. When the user says "go" to the
+The 3-5 test limit applies to the quick first pass only. When the user says "go" (or any clear sign-off) to the
 deeper pass, work on one area at a time, taking the highest-priority row of the plan's
 coverage map that is not `Tested`: run the `explore`, `scenarios` and `test-spec`
 skills for that area only. Show the user the risk list for the area in plain words and
