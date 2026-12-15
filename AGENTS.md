@@ -51,11 +51,15 @@ and say "areas of your app", not "coverage map":
 - **Found**: what the results show, or what the plan's coverage map now says
   (the areas, each not explored, explored or tested).
 - **Next and why**: an ordered list of at most 3 next steps, one line each, each
-  written as what you will do. Step 1 is the highest-priority area of the coverage map
+  written as what you will do and what it produces (for example "writes 4 tests and
+  runs them", or "only looks at the app, writes no tests"). Step 1 is the highest-priority area of the coverage map
   that is not Tested; the others, most useful first.
-- **How**: "go" does step 1, a number picks another. One line saying what is waiting
-  for the user's yes and the exact reply that gives it, or that nothing is. "go" is not the
-  yes that changing or deleting a test, or adding a `knownDefects` entry, needs.
+- **How**: any clear sign-off ("go", "proceed", "go ahead", "do it") starts
+  step 1, and a number or the step's name picks another. If step 1 first needs a yes
+  (a risk list, or changing or deleting a test, or adding a `knownDefects` entry), say
+  what it is for in plain words and ask for it; a sign-off to start the step is not that
+  yes. If nothing is waiting, say so. Add one line listing what else the user can ask for,
+  each in a few words: add, change or delete a test, run the tests again, open the report.
 - **Based on**: the risk or check behind step 1, in plain words.
 
 No filler. For a web app, while the audit has not run, or has failures not yet

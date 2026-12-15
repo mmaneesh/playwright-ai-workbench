@@ -183,3 +183,9 @@ Checks below were run fresh on 2026-12-06 on `main` (`e672ea5`) on a Mac (macOS 
 
 - Text changes to the skills, the explorer agent and the docs after a first-time-user trial, on branch `trial-findings-fixes`; not committed. One test-code change: the position of `test.fail()` in the Sauce Demo `SC-006`, which ran as an expected failure.
 - Not yet verified: no agent trial against the new instructions; no audit run (the audit and visual statements in `docs/USING.md` come from reading the code).
+
+## Windows check, plan-line errors and defect re-check (2026-12-15, nothing ticked)
+
+- Changes: `docs.eval` uses a junction link; the "Not covered" rejection message says why; an explorer defect needs a second reproduction; the "How" line in `AGENTS.md` says what needs a yes before "go"; the `test-spec` flake step re-runs timed-out tests with `--workers=1`. Recorded in `D-010`.
+- Verified: the new "Not covered" rejection message, by a `docs.eval` case; `npm run check` passes.
+- Not yet verified: no run on Windows (the junction change is from reading the Node documentation); no agent trial of the defect re-check rule, the wider sign-off wording, the "what each step produces" lines or the `--workers=1` re-run step. `docs:eval` only checks documents the checkers read, so these need a trial run.

@@ -222,7 +222,13 @@ function checkCoverageMaps(): void {
     }
     for (const id of [...declared].sort()) {
       if (!covered.has(id)) {
-        report(file, `${id} has no scenario and no "Not covered: ${id}, <reason>" line`);
+        const short = new RegExp(`Not covered:\\s*\`?${id}\`?`).test(content);
+        report(
+          file,
+          short
+            ? `${id} has a "Not covered" line the check rejects: after "${id}," put a reason that starts with 3 or more non-space characters, for example "Not covered: ${id}, low risk"`
+            : `${id} has no scenario and no "Not covered: ${id}, <reason>" line`
+        );
       }
     }
     const logSection = /## Confidence Log([\s\S]*)$/.exec(content)?.[1] ?? '';
