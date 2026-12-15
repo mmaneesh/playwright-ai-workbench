@@ -417,7 +417,7 @@ Numbered so later work can trace to them.
 3. **Simple code**: KISS, DRY, YAGNI; composition over inheritance (`D-024`).
 4. **Locators**: role, then label, then text/placeholder, then the configured test-id attribute, then a stable unique id or `data-*` as a last resort; never XPath or CSS chains; each step below the first needs a one-line reason as a comment on the locator; `CORE_PRINCIPLES.md` owns the detail.
 5. **Playwright practices**: web-first assertions, no fixed waits, independent tests, auth through a setup project, no assertions in page objects.
-6. **It runs**: CI and Docker work and are verified; a new project is not done until a CI job runs it (`L-008`; a job that runs only on a merge to `main` counts).
+6. **It runs**: CI and Docker work and are verified; a new project is not done until a CI job runs it (`L-008`); every pull request and every merge to `main` runs the full suite.
 
 ## 13. Baseline (ready-made tests)
 

@@ -43,7 +43,7 @@ The loops are instructions the agent follows, not a program that drives it. Some
 - A coding agent, installed and signed in. Use the vendor's own install page; this repo gives no install command. For Claude Code: https://docs.claude.com/en/docs/claude-code/overview. Claude Code is the one that has been tested.
 - The address of a web app you are allowed to test.
 
-**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux (pull requests: Chromium and API; every merge to `main`: also the other browsers, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and has not run yet; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`).
+**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and has not run yet; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`).
 
 1. Clone the repo, open a terminal in the cloned folder and start your coding agent there. It must be started inside the folder so it reads `AGENTS.md`.
 2. Ask: **"how do I get started?"**

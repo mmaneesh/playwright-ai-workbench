@@ -113,9 +113,8 @@ What the agent tells you: what each part found (accessibility, speed, search eng
 
 `.github/workflows/playwright.yml` runs on push to `main` or `master`, on pull requests and on manual start.
 
-- **Pull requests** run the fast set: `check` (Linux and Windows) and three example legs: `ui-chromium`, `ui-chromium-authenticated` and `api`.
-- **Every push to `main` or `master` (every merge) and a manual start** run everything: also Firefox and WebKit (with their signed-in legs), `visual`, `audit`, `baseline` and `independence-check`. These use public demo sites you do not control, so they do not block a pull request. A merge to `main` that fails the full suite is the signal to fix it quickly: look at the failing job on the Actions page.
-- The legs of the `test` job are listed once, in `.github/ci-matrix.json` (`"fullOnly": true` marks the ones that run only on a merge to `main` or a manual start). Every Playwright project still runs in CI (`L-008`).
+- **Every pull request, every push to `main` or `master` (every merge) and every manual start** runs everything: `check` on Linux and Windows, all nine example legs (Chromium, Firefox and WebKit, signed in and not, `api`, `audit`, `visual`), `baseline` and `independence-check`. Everything is tested before it merges. The legs are listed in the `test` job's matrix; every Playwright project runs in CI (`L-008`).
+- The examples use public demo sites you do not control. If a leg fails for a reason that has nothing to do with your change (a site is down or slow), open the failed job, read the error, and re-run the failed jobs before blaming the change. A real failure is fixed in the code, never by a retry setting.
 
 - The **`check`** job runs `npm run check`. Nothing else runs until it passes. **`check-windows`** runs `npm ci` and `npm run check` on Windows (no browsers).
 - The **`test`**, **`independence-check`** and **`baseline`** jobs run the **example apps** (`EXAMPLE=<app>`), not your own tests.

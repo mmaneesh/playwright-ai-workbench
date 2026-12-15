@@ -13,7 +13,7 @@ Updated: 2026-12-15. What is shipped and what is being worked on. What to do nex
 
 ## In progress
 
-- Noise cleanup and review follow-ups (docs trimmed, agent files shortened, deeper examples, CI split, guardrails). Not merged yet.
+- Noise cleanup and review follow-ups (docs trimmed, agent files shortened, deeper examples, full-suite CI on every pull request, guardrails). Not merged yet.
 
 ## Not verified yet
 
