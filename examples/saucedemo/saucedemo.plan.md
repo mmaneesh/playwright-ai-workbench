@@ -236,8 +236,8 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 ### SC-022 - The product list still works when every product image fails to load
 
 - Risk: `R-009` · Priority: `P2` · Technique: Fault injection (blocked image requests) · Oracle: Purpose
-- Preconditions: logged in as `standard_user`, every `/static/media/*.jpg` request dropped (`failRequests`)
-- Test case: 1) Open the inventory page -> expect: product names listed and images keep a non-empty alt text 2) Add the backpack -> expect: cart badge shows "1"
+- Preconditions: logged in as `standard_user`, every image request dropped (`failRequestsOfType`, by resource type, because the image paths change)
+- Test case: 1) Open the inventory page -> expect: every product image fails to load, product names are listed and images keep a non-empty alt text 2) Add the backpack -> expect: cart badge shows "1"
 - Decision: `Automate`
 - Spec: `examples/saucedemo/tests/ui/inventory.authenticated.spec.ts`
 

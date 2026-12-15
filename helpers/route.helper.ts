@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, Request } from '@playwright/test';
 
 // The one place that encodes "navigate, then wait for a ready marker", never networkidle.
 export async function openRoute(page: Page, path: string, readyMarker: Locator): Promise<void> {
@@ -21,6 +21,25 @@ export async function failRequests(
     mode === 'offline'
       ? route.abort('internetdisconnected')
       : route.fulfill({ status: mode, body: '' })
+  );
+}
+
+// Every request of one resource type (for example 'image') fails, whatever its URL: a
+// pattern written from today's paths stops matching when the app moves its assets (a path
+// pattern matched nothing on the CI run of SC-022 while a local run still passed).
+export async function failRequestsOfType(
+  page: Page,
+  resourceType: ReturnType<Request['resourceType']>,
+  mode: 'offline' | number
+): Promise<void> {
+  await page.route(
+    (url) => url.protocol.startsWith('http'),
+    (route) => {
+      if (route.request().resourceType() !== resourceType) return route.continue();
+      return mode === 'offline'
+        ? route.abort('internetdisconnected')
+        : route.fulfill({ status: mode, body: '' });
+    }
   );
 }
 
