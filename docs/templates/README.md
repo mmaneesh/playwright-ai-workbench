@@ -59,7 +59,7 @@ Used during exploration to guarantee no blind spot. Seven dimensions:
 ## Depth checklist (every area explored)
 
 Every area gets these four groups. Each is recorded in the plan's "Depth record" as
-`Tried` or `Not tried: <reason>`; "not applicable" is a reason, silence is not.
+`Tried: <SC-nnn or evidence file>` or `Not tried: <reason>`; "not applicable" is a reason, silence is not. `docs:check` verifies the scenario or file exists.
 
 - **Positive**: the intended flow works with typical valid input, and the result is
   what a user would expect.

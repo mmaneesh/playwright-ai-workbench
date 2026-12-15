@@ -51,10 +51,10 @@ function expectPay(
 
 expectPay('a completed payment is paid once', [paid], { posts: 1, declines: 0 });
 expectPay('one decline is paid again', [declined, paid], { posts: 2, declines: 1 });
-expectPay('three declines fail, with no fourth attempt', [declined], {
-  posts: 3,
-  declines: 3,
-  error: /payment failed after 3 attempts/,
+expectPay('two declines fail, with no third attempt', [declined], {
+  posts: 2,
+  declines: 2,
+  error: /payment failed after 2 attempts/,
 });
 expectPay(
   'another failure code fails at once',

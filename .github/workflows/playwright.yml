@@ -19,6 +19,19 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  # The same check on Windows (npm ci and npm run check only; no browsers).
+  check-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
   test:
     needs: check
     runs-on: ubuntu-latest

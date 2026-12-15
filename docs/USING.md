@@ -113,7 +113,10 @@ What the agent tells you: what each part found (accessibility, speed, search eng
 
 `.github/workflows/playwright.yml` runs on push to `main` or `master`, on pull requests and on manual start.
 
-- The **`check`** job runs `npm run check`. Nothing else runs until it passes.
+- **Every pull request, every push to `main` or `master` (every merge) and every manual start** runs everything: `check` on Linux and Windows, all nine example legs (Chromium, Firefox and WebKit, signed in and not, `api`, `audit`, `visual`), `baseline` and `independence-check`. Everything is tested before it merges. The legs are listed in the `test` job's matrix; every Playwright project runs in CI (`L-008`).
+- The examples use public demo sites you do not control. If a leg fails for a reason that has nothing to do with your change (a site is down or slow), open the failed job, read the error, and re-run the failed jobs before blaming the change. A real failure is fixed in the code, never by a retry setting.
+
+- The **`check`** job runs `npm run check`. Nothing else runs until it passes. **`check-windows`** runs `npm ci` and `npm run check` on Windows (no browsers).
 - The **`test`**, **`independence-check`** and **`baseline`** jobs run the **example apps** (`EXAMPLE=<app>`), not your own tests.
 - Running your own tests in CI is **not built**. You would add a job that sets `TARGET=<name>` and passes your secrets as GitHub secrets.
 
@@ -131,13 +134,14 @@ Two public demo apps live in `examples/<app>/`: `saucedemo` (UI) and `billpay` (
 
 ## Troubleshooting
 
-| What you see                                                                          | What it means and what to do                                                                                                                                                             |
-| :------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listen EADDRINUSE: address already in use ::1:9323` when opening a report            | An earlier report is still being served on the usual port. Use `npm run report` (it picks a free port; `npm run report -- <folder>` for another suite). Or stop the old one with Ctrl+C. |
-| `API_KEY is empty. <target file> sends it in the X-API-Key header: set API_KEY in …`  | The key named in the target file has no value. Set it in `.env` (or the `ENV` file, or the CI secret). The variable name is the one the message shows.                                   |
-| `ENV=<name> has no file in env-config/ (found: …)`                                    | There is no `env-config/<name>.env`. Create it from `env-config/example.env`, or fix the spelling. The message lists the files found.                                                    |
-| `UI_BASE_URL is set (shell, .env or an environment file). Addresses come only from …` | Remove `UI_BASE_URL` or `API_BASE_URL` from the shell, `.env` or the env file. The address goes in the target file (per environment under `environments`).                               |
-| `EXAMPLE=<name> has no folder in examples/ (found: …)`                                | The example name is misspelt. The message lists the examples.                                                                                                                            |
-| `fatal: Unable to create '…/.git/index.lock': File exists.`                           | Git thinks another git process is running. If none is, a crashed one left the lock file. Check that no git process is running, then delete `.git/index.lock`.                            |
-| Browser tests fail at once with a launch error                                        | The browser is not installed. Run `npx playwright install chromium` (the agent does this on the first run).                                                                              |
-| The app sends the browser to its login page, or tests fail on a login redirect        | The saved session expired. Sign in again (see "Logins and saved sessions").                                                                                                              |
+<!-- prettier-ignore -->
+| What you see | What it means and what to do |
+| :-- | :-- |
+| `listen EADDRINUSE: address already in use ::1:9323` when opening a report | An earlier report is still being served on the usual port. Use `npm run report` (it picks a free port; `npm run report -- <folder>` for another suite). Or stop the old one with Ctrl+C. |
+| `API_KEY is empty. <target file> sends it in the X-API-Key header: set API_KEY in …` | The key named in the target file has no value. Set it in `.env` (or the `ENV` file, or the CI secret). The variable name is the one the message shows. |
+| `ENV=<name> has no file in env-config/ (found: …)` | There is no `env-config/<name>.env`. Create it from `env-config/example.env`, or fix the spelling. The message lists the files found. |
+| `UI_BASE_URL is set (shell, .env or an environment file). Addresses come only from …` | Remove `UI_BASE_URL` or `API_BASE_URL` from the shell, `.env` or the env file. The address goes in the target file (per environment under `environments`). |
+| `EXAMPLE=<name> has no folder in examples/ (found: …)` | The example name is misspelt. The message lists the examples. |
+| `fatal: Unable to create '…/.git/index.lock': File exists.` | Git thinks another git process is running. If none is, a crashed one left the lock file. Check that no git process is running, then delete `.git/index.lock`. |
+| Browser tests fail at once with a launch error | The browser is not installed. Run `npx playwright install chromium` (the agent does this on the first run). |
+| The app sends the browser to its login page, or tests fail on a login redirect | The saved session expired. Sign in again (see "Logins and saved sessions"). |

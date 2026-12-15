@@ -36,36 +36,37 @@ Labs' own seeded-defect accounts).
 | `R-006` | A product renders the wrong (or no) image and nothing notices (`DEF-002`)                  | L          | M      | `P2`     |
 | `R-007` | The checkout form throws an uncaught client-side exception and nothing notices (`DEF-003`) | L          | M      | `P2`     |
 | `R-008` | A layout or rendering regression on login/inventory/cart/checkout goes unnoticed           | L          | M      | `P2`     |
+| `R-009` | A failing image request breaks the product list or adding to the cart                      | L          | M      | `P2`     |
 
 ## Coverage map
 
 Built from the scenarios, charters and "Not covered" table below; nothing new was explored.
 
-| Area                         | Status       | Pass | Risks                     | Scenarios                                        |
-| :--------------------------- | :----------- | :--- | :------------------------ | :----------------------------------------------- |
-| Login and locked-out account | Tested       | In   | `R-001`                   | `SC-001`, `SC-002`                               |
-| Cart                         | Tested       | In   | `R-002`                   | `SC-003`, `SC-004`                               |
-| Checkout                     | Tested       | In   | `R-003`, `R-004`, `R-007` | `SC-005`, `SC-006`, `SC-010`                     |
-| Sorting                      | Tested       | In   | `R-005`                   | `SC-007`                                         |
-| Product images               | Tested       | In   | `R-006`                   | `SC-008`                                         |
-| Page layout (visual)         | Tested       | In   | `R-008`                   | `SC-011`, `SC-012`, `SC-013`, `SC-014`, `SC-015` |
-| Slow account timing          | Explored     | Out  | -                         | -                                                |
-| Landmark roles (`CH-002`)    | Not explored | Out  | -                         | -                                                |
-| visual_user layout           | Explored     | Out  | -                         | -                                                |
-| API and audit                | Not explored | Out  | -                         | -                                                |
+| Area                         | Status       | Pass | Risks                     | Scenarios                                                  |
+| :--------------------------- | :----------- | :--- | :------------------------ | :--------------------------------------------------------- |
+| Login and locked-out account | Tested       | In   | `R-001`                   | `SC-001`, `SC-002`, `SC-016`, `SC-017`, `SC-018`           |
+| Cart                         | Tested       | In   | `R-002`                   | `SC-003`, `SC-004`                                         |
+| Checkout                     | Tested       | In   | `R-003`, `R-004`, `R-007` | `SC-005`, `SC-006`, `SC-010`, `SC-019`, `SC-020`, `SC-021` |
+| Sorting                      | Tested       | In   | `R-005`                   | `SC-007`                                                   |
+| Product images               | Tested       | In   | `R-006`, `R-009`          | `SC-008`, `SC-022`                                         |
+| Page layout (visual)         | Tested       | In   | `R-008`                   | `SC-011`, `SC-012`, `SC-013`, `SC-014`, `SC-015`           |
+| Slow account timing          | Explored     | Out  | -                         | -                                                          |
+| Landmark roles (`CH-002`)    | Not explored | Out  | -                         | -                                                          |
+| visual_user layout           | Explored     | Out  | -                         | -                                                          |
+| API and audit                | Not explored | Out  | -                         | -                                                          |
 
 ## Depth record
 
 Built from the scenarios below; nothing new was explored.
 
-| Area                         | Positive                                             | Negative                                 | Edge                                         | Failure                               |
-| :--------------------------- | :--------------------------------------------------- | :--------------------------------------- | :------------------------------------------- | :------------------------------------ |
-| Login and locked-out account | Tried (SC-001)                                       | Tried (SC-002)                           | Not tried: empty and over-long credentials   | Not tried: a failing sign-in request  |
-| Cart                         | Tried (SC-003)                                       | Not tried: the cart takes no typed input | Tried (SC-004)                               | Not tried: a failing cart request     |
-| Checkout                     | Tried (SC-005)                                       | Tried (SC-006, SC-010)                   | Not tried: very long or unusual field values | Not tried: a failing checkout request |
-| Sorting                      | Tried (SC-007)                                       | Not tried: no typed input                | Not tried: only one sort order checked       | Not tried: no request is made         |
-| Product images               | Not tried: only the broken-image account was checked | Tried (SC-008)                           | Not tried: small screens                     | Not tried: a failing image request    |
-| Page layout (visual)         | Tried (SC-011 to SC-015)                             | Not tried: no input                      | Not tried: baselines cover three sizes only  | Not tried: a failing page request     |
+| Area                         | Positive                                             | Negative                                       | Edge                                                    | Failure                               |
+| :--------------------------- | :--------------------------------------------------- | :--------------------------------------------- | :------------------------------------------------------ | :------------------------------------ |
+| Login and locked-out account | Tried (SC-001)                                       | Tried (SC-002, SC-017)                         | Tried (SC-016, SC-018); over-long credentials not tried | Not tried: a failing sign-in request  |
+| Cart                         | Tried (SC-003)                                       | Not tried: the cart takes no typed input       | Tried (SC-004)                                          | Not tried: a failing cart request     |
+| Checkout                     | Tried (SC-005)                                       | Tried (SC-006, SC-010, SC-019, SC-020, SC-021) | Not tried: very long or unusual field values            | Not tried: a failing checkout request |
+| Sorting                      | Tried (SC-007)                                       | Not tried: no typed input                      | Not tried: only one sort order checked                  | Not tried: no request is made         |
+| Product images               | Not tried: only the broken-image account was checked | Tried (SC-008)                                 | Not tried: small screens                                | Tried (SC-022)                        |
+| Page layout (visual)         | Tried (SC-011 to SC-015)                             | Not tried: no input                            | Not tried: baselines cover three sizes only             | Not tried: a failing page request     |
 
 ## Scenarios
 
@@ -183,6 +184,62 @@ non-flaky way to assert its slowness is ever found (see "Not covered" below).
 - Test case: 1) Reach checkout step two -> expect: matches the committed baseline screenshot
 - Decision: `Automate`
 - Spec: `examples/saucedemo/tests/visual/checkout.spec.ts`
+
+### SC-016 - The empty login form asks for a username
+
+- Risk: `R-001` · Priority: `P2` · Technique: Boundary values (empty input) · Oracle: Explainability
+- Preconditions: guest, login page
+- Test case: 1) Submit with both fields empty -> expect: accessible error "Username is required"; no navigation to inventory
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/login.spec.ts`
+
+### SC-017 - A wrong password is refused with a clear message
+
+- Risk: `R-001` · Priority: `P1` · Technique: Equivalence classes (invalid) · Oracle: Explainability
+- Preconditions: guest, `standard_user`
+- Test case: 1) Log in with a wrong password -> expect: accessible error "Username and password do not match any user"; no navigation to inventory
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/login.spec.ts`
+
+### SC-018 - A username with no password asks for a password
+
+- Risk: `R-001` · Priority: `P2` · Technique: Boundary values (empty input) · Oracle: Explainability
+- Preconditions: guest, `standard_user`
+- Test case: 1) Submit with an empty password -> expect: accessible error "Password is required"; no navigation to inventory
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/login.spec.ts`
+
+### SC-019 - Checkout step one refuses a missing first name
+
+- Risk: `R-003` · Priority: `P1` · Technique: Boundary values (empty input) · Oracle: Explainability
+- Preconditions: logged in, one item in cart, on checkout step one
+- Test case: 1) Fill last name and postal code, leave first name empty, continue -> expect: accessible error "Error: First Name is required"; still on step one
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/checkout.authenticated.spec.ts`
+
+### SC-020 - Checkout step one refuses a missing last name
+
+- Risk: `R-003` · Priority: `P1` · Technique: Boundary values (empty input) · Oracle: Explainability
+- Preconditions: logged in, one item in cart, on checkout step one
+- Test case: 1) Fill first name and postal code, leave last name empty, continue -> expect: accessible error "Error: Last Name is required"; still on step one
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/checkout.authenticated.spec.ts`
+
+### SC-021 - Checkout step one refuses a missing postal code
+
+- Risk: `R-003` · Priority: `P1` · Technique: Boundary values (empty input) · Oracle: Explainability
+- Preconditions: logged in, one item in cart, on checkout step one
+- Test case: 1) Fill first and last name, leave postal code empty, continue -> expect: accessible error "Error: Postal Code is required"; still on step one
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/checkout.authenticated.spec.ts`
+
+### SC-022 - The product list still works when every product image fails to load
+
+- Risk: `R-009` · Priority: `P2` · Technique: Fault injection (blocked image requests) · Oracle: Purpose
+- Preconditions: logged in as `standard_user`, every image request dropped (`failRequestsOfType`, by resource type, because the image paths change)
+- Test case: 1) Open the inventory page -> expect: every product image fails to load, product names are listed and images keep a non-empty alt text 2) Add the backpack -> expect: cart badge shows "1"
+- Decision: `Automate`
+- Spec: `examples/saucedemo/tests/ui/inventory.authenticated.spec.ts`
 
 ## Exploratory charters
 

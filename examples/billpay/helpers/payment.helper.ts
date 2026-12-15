@@ -1,12 +1,13 @@
 import type { APIRequestContext, APIResponse, TestInfo } from '@playwright/test';
 import { PaymentResponseSchema, type PaymentResponse } from '../types/schemas/payment.schema';
 
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 2; // the first try plus at most one retry
 const DECLINED = 'BANK_DECLINED';
 
 // The one exception to "never mask with a retry" (docs/INTENT.md §4 Stage 4, D-030,
-// DEF-005): a payment the service declines with BANK_DECLINED is paid again, at most 3
-// attempts, and every decline is recorded. Anything else fails at once.
+// DEF-005): a payment the service declines with BANK_DECLINED is paid again, at most 2
+// attempts. Every decline is annotated on the test as `payment-retry`, and a second decline
+// fails the test. Anything else fails at once.
 export async function payBill(
   request: APIRequestContext,
   data: { billId: string; amount: number; paymentMethodId: string },
@@ -28,9 +29,9 @@ export async function payBill(
 
     const { code = 'no code', reason = 'no reason' } = parsed.data.failure ?? {};
     if (code !== DECLINED) throw new Error(`payment failed: ${code} - ${reason}`);
-    const note = `attempt ${attempt}: ${code} - ${reason} (${parsed.data.id})`;
+    const note = `attempt ${attempt} declined: ${code} - ${reason} (${parsed.data.id})`;
     console.log(`payment declined, ${note}`);
-    testInfo.annotations.push({ type: 'payment-declined', description: note });
+    testInfo.annotations.push({ type: 'payment-retry', description: note });
   }
-  throw new Error(`payment failed after ${MAX_ATTEMPTS} attempts (see payment-declined)`);
+  throw new Error(`payment failed after ${MAX_ATTEMPTS} attempts (see payment-retry)`);
 }

@@ -179,11 +179,15 @@ export function checkContent(filePath: string, content: string): Violation[] {
   return [...violations, ...checkLocators(filePath, content)];
 }
 
-// A spec that signs in with credentials from the environment (credentialsFromEnv) or
+// A spec that signs in with credentials from the environment (credentialsFromEnv, or a
+// hand-written process.env read of a secret) or
 // through the baseline helper (openKeyPage, which signs in when a page needs it) must call
 // secretSafe, so it records no trace of what it typed. Setup files are covered by the
 // `setup` project, and the helpers by the specs that call them, so only *.spec.ts is judged.
-const SIGNS_IN = /\b(credentialsFromEnv|openKeyPage)\s*\(/;
+// A hand-written read of a secret-looking variable (process.env.APP_PASSWORD, or an indexed
+// process.env[name], whose name cannot be judged) counts the same: the spec is about to type it.
+const SIGNS_IN =
+  /\b(credentialsFromEnv|openKeyPage)\s*\(|\bprocess\.env\.\w*(PASS|SECRET|TOKEN|KEY|CRED)\w*|\bprocess\.env\s*\[/i;
 const SECRET_SAFE = /\bsecretSafe\s*\(/;
 
 function checkSecretSafe(filePath: string, content: string): Violation[] {

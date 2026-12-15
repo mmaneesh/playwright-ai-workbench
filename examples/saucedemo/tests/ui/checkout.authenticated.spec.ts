@@ -65,4 +65,35 @@ test.describe('Checkout', () => {
       });
     }
   );
+
+  const missingFieldCases = [
+    { id: 'SC-019', missing: 'First Name', fill: ['', 'User', '12345'] },
+    { id: 'SC-020', missing: 'Last Name', fill: ['Test', '', '12345'] },
+    { id: 'SC-021', missing: 'Postal Code', fill: ['Test', 'User', ''] },
+  ] as const;
+
+  for (const { id, missing, fill } of missingFieldCases) {
+    test(
+      `${id} checkout step one refuses a missing ${missing.toLowerCase()}`,
+      { tag: '@regression', annotation: [{ type: 'scenario', description: id }] },
+      async ({ saucedemoInventoryPage, saucedemoCartPage, saucedemoCheckoutPage, page }) => {
+        await test.step('Go to cart and start checkout', async () => {
+          await saucedemoInventoryPage.openCart();
+          await saucedemoCartPage.checkout();
+        });
+
+        await test.step(`Fill the form without the ${missing.toLowerCase()} and continue`, async () => {
+          await saucedemoCheckoutPage.fillInfo(fill[0], fill[1], fill[2]);
+          await saucedemoCheckoutPage.continueToOverview();
+        });
+
+        await test.step('Verify the field error and that checkout did not advance', async () => {
+          await expect(saucedemoCheckoutPage.errorMessage).toHaveText(
+            `Error: ${missing} is required`
+          );
+          await expect(page).toHaveURL(/checkout-step-one\.html/);
+        });
+      }
+    );
+  }
 });

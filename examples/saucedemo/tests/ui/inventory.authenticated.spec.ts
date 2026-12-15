@@ -1,4 +1,5 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
+import { failRequestsOfType } from '@helpers/route.helper';
 import { SortOption } from '@examples/saucedemo/types/sort-option.enum';
 
 // Runs already logged in via examples/saucedemo/tests/ui/auth.setup.ts's saved storageState.
@@ -21,6 +22,34 @@ test.describe('Inventory sorting', () => {
         const prices = priceTexts.map((text) => Number.parseFloat(text.replace('$', '')));
         const sorted = [...prices].sort((a, b) => a - b);
         expect(prices).toEqual(sorted);
+      });
+    }
+  );
+
+  test(
+    'SC-022 the product list still works when every product image fails to load',
+    { tag: '@edge', annotation: [{ type: 'scenario', description: 'SC-022' }] },
+    async ({ page, saucedemoInventoryPage }) => {
+      await test.step('Fail every product image request and reload the page', async () => {
+        await failRequestsOfType(page, 'image', 'offline');
+        await saucedemoInventoryPage.open();
+      });
+
+      await test.step('Verify the injected failure took effect and the products are still listed', async () => {
+        const images = await saucedemoInventoryPage.productImages.count();
+        expect(images, 'the inventory must list product images').toBeGreaterThan(0);
+        await expect
+          .poll(() => saucedemoInventoryPage.brokenImageCount(), {
+            message: 'every product image should have failed to load',
+          })
+          .toBe(images);
+        await expect(saucedemoInventoryPage.productNames.first()).toBeVisible();
+        await expect(saucedemoInventoryPage.productImages.first()).toHaveAttribute('alt', /\S/);
+      });
+
+      await test.step('Verify a product can still be added to the cart', async () => {
+        await saucedemoInventoryPage.addToCart('sauce-labs-backpack');
+        await expect(saucedemoInventoryPage.cartBadge).toHaveText('1');
       });
     }
   );

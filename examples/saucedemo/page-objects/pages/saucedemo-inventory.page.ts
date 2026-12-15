@@ -40,6 +40,18 @@ export class SaucedemoInventoryPage {
     return this.productImages.evaluateAll((images) => images.map((img) => img.getAttribute('src')));
   }
 
+  // Product images the browser has finished with and could not draw: `complete` is true
+  // only once the load has ended, so an image still loading is not counted.
+  async brokenImageCount(): Promise<number> {
+    return this.productImages.evaluateAll(
+      (images) =>
+        images.filter(
+          (img) =>
+            (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth === 0
+        ).length
+    );
+  }
+
   async sortBy(option: SortOption): Promise<void> {
     await this.sortDropdown.selectOption({ label: option });
   }

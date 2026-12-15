@@ -63,4 +63,4 @@ Meet a new decline (about 1 run in 10; creates data on the service):
 TARGET=billpay npx playwright test --config=config/playwright.api.config.ts billing-lifecycle
 ```
 
-How the tests handle it: `examples/billpay/helpers/payment.helper.ts` (`D-030`).
+How the tests handle it: `examples/billpay/helpers/payment.helper.ts` (`D-030`) pays a declined payment once more, annotates the test `payment-retry`, and fails the test on a second decline. At the observed 11% decline rate, a run that pays once fails about 1% of the time on this defect; that is the visible cost, not masked.
