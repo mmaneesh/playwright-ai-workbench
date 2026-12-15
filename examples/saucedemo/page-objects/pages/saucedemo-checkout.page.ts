@@ -12,6 +12,7 @@ export class SaucedemoCheckoutPage {
   readonly taxLabel: Locator;
   readonly totalLabel: Locator;
   readonly completeHeader: Locator;
+  readonly errorMessage: Locator;
 
   constructor(readonly page: Page) {
     this.firstNameInput = page
@@ -37,6 +38,7 @@ export class SaucedemoCheckoutPage {
     this.completeHeader = page
       .getByRole('heading', { level: 2 })
       .describe('order complete heading');
+    this.errorMessage = page.getByRole('alert').describe('checkout form error message');
   }
 
   async fillInfo(firstName: string, lastName: string, postalCode: string): Promise<void> {

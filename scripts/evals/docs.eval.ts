@@ -125,9 +125,27 @@ rejects('examples/saucedemo/saucedemo.plan.md', [
   ],
   [
     'a Depth record group that is neither Tried nor a reason',
-    'Not tried: empty and over-long credentials',
+    'Not tried: a failing sign-in request',
     'later',
-    /Depth record row "Login and locked-out account" has "later" for Edge/,
+    /Depth record row "Login and locked-out account" has "later" for Failure/,
+  ],
+  [
+    'a Tried cell that names no scenario or evidence file',
+    'Not tried: a failing sign-in request',
+    'Tried',
+    /says Tried but names no scenario/,
+  ],
+  [
+    'a Tried cell that cites a scenario the plan does not have',
+    'Not tried: a failing sign-in request',
+    'Tried: SC-099',
+    /cites SC-099, which is not a scenario in this plan/,
+  ],
+  [
+    'a Tried cell that cites an evidence file that is missing',
+    'Not tried: a failing sign-in request',
+    'Tried: docs/targets/evidence/missing.png',
+    /cites docs\/targets\/evidence\/missing\.png, which does not exist/,
   ],
   [
     'a Done entry while an in-scope row is Not explored',
@@ -223,7 +241,7 @@ rejects('AGENTS.md', [
 const ENTRY = '| `D-002`';
 rejects('docs/LOG.md', [
   ['a duplicate log ID', '| `D-003`', ENTRY, /duplicate ID D-002/],
-  ['an invalid log phase', '| All   | Active', '| 9 | Active', /invalid phase/],
+  ['an invalid log phase', '| All | Active', '| 9 | Active', /invalid phase/],
   ['an inactive log entry', '| Active |', '| Retired |', /has status "Retired"/],
   ['a log over its cap', ENTRY, `| \`D-900\` | - | All | Active | x |\n${ENTRY}`, /exceed the cap/],
 ]);

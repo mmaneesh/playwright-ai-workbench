@@ -38,4 +38,51 @@ test.describe('Login', () => {
       });
     }
   );
+
+  test(
+    'SC-016 submitting the empty login form asks for a username',
+    { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-016' }] },
+    async ({ page, saucedemoLoginPage }) => {
+      await test.step('Submit with both fields empty', async () => {
+        await saucedemoLoginPage.login('', '');
+      });
+
+      await test.step('Verify the username error and no navigation', async () => {
+        await expect(saucedemoLoginPage.errorMessage).toHaveText(/Username is required/);
+        await expect(page).not.toHaveURL(/inventory\.html/);
+      });
+    }
+  );
+
+  test(
+    'SC-017 a wrong password is refused with a clear message',
+    { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-017' }] },
+    async ({ page, saucedemoLoginPage }) => {
+      await test.step('Log in as standard_user with a wrong password', async () => {
+        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, 'not-the-password');
+      });
+
+      await test.step('Verify the mismatch error and no navigation', async () => {
+        await expect(saucedemoLoginPage.errorMessage).toHaveText(
+          /Username and password do not match any user/
+        );
+        await expect(page).not.toHaveURL(/inventory\.html/);
+      });
+    }
+  );
+
+  test(
+    'SC-018 a username with no password asks for a password',
+    { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-018' }] },
+    async ({ page, saucedemoLoginPage }) => {
+      await test.step('Submit standard_user with an empty password', async () => {
+        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, '');
+      });
+
+      await test.step('Verify the password error and no navigation', async () => {
+        await expect(saucedemoLoginPage.errorMessage).toHaveText(/Password is required/);
+        await expect(page).not.toHaveURL(/inventory\.html/);
+      });
+    }
+  );
 });

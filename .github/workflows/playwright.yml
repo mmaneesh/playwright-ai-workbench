@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  schedule:
+    - cron: '0 3 * * *' # nightly, UTC: every browser, the visual, audit, baseline and independence jobs
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,8 +21,39 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  # The legs of the `test` job come from .github/ci-matrix.json, the one list of them.
+  # Pull requests and pushes run the legs marked "nightly": false; the nightly schedule and a
+  # manual run (workflow_dispatch) run every leg. Every Playwright project still runs in CI
+  # (L-008), just not on every pull request.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        env:
+          FULL: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          matrix=$(jq -c --arg full "$FULL" '{include: [.[] | select($full == "true" or .nightly == false)]}' .github/ci-matrix.json)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  # The same check on Windows (npm ci and npm run check only; no browsers).
+  check-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
   test:
-    needs: check
+    needs: [check, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -29,49 +62,7 @@ jobs:
       EXAMPLE: ${{ matrix.config == 'api' && 'billpay' || 'saucedemo' }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: ui-chromium
-            config: ui
-            project: chromium
-            browser: chromium
-          - name: ui-firefox
-            config: ui
-            project: firefox
-            browser: firefox
-          - name: ui-webkit
-            config: ui
-            project: webkit
-            browser: webkit
-          - name: api
-            config: api
-            project: ''
-            browser: ''
-          - name: audit
-            config: audit
-            project: audit-chrome
-            browser: chromium
-          # desktop-chrome runs on chromium; tablet/mobile use the iPad/iPhone device
-          # presets, whose defaultBrowserType is webkit - both engines must be installed.
-          - name: visual
-            config: visual
-            project: ''
-            browser: 'chromium webkit'
-          # Each *-authenticated project depends on "setup" (chromium, per
-          # config/playwright.ui.config.ts), so these legs need chromium installed
-          # too, alongside their own target browser.
-          - name: ui-chromium-authenticated
-            config: ui
-            project: chromium-authenticated
-            browser: chromium
-          - name: ui-firefox-authenticated
-            config: ui
-            project: firefox-authenticated
-            browser: 'chromium firefox'
-          - name: ui-webkit-authenticated
-            config: ui
-            project: webkit-authenticated
-            browser: 'chromium webkit'
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -102,6 +93,8 @@ jobs:
 
   baseline:
     needs: check
+    # Nightly and manual runs only (see the plan job).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -142,6 +135,8 @@ jobs:
 
   independence-check:
     needs: check
+    # Nightly and manual runs only (see the plan job).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

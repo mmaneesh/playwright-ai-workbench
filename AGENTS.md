@@ -44,23 +44,21 @@ For "how do I get started?" and similar, follow `.agents/skills/start/SKILL.md`.
 ## How every step ends
 
 First give the results, and anything another rule says the user must be told, in
-plain words. Then close with this block, in plain words: no skill or stage names,
-and say "areas of your app", not "coverage map":
+plain words. Then close with this block: no skill or stage names, and say "areas of
+your app", not "coverage map":
 
 - **Done**: what was done, in at most 2 lines.
-- **Found**: what the results show, or what the plan's coverage map now says
-  (the areas, each not explored, explored or tested).
-- **Next and why**: an ordered list of at most 3 next steps, one line each, each
-  written as what you will do and what it produces (for example "writes 4 tests and
-  runs them", or "only looks at the app, writes no tests"). Step 1 is the highest-priority area of the coverage map
-  that is not Tested; the others, most useful first.
-- **How**: any clear sign-off ("go", "proceed", "go ahead", "do it") starts
-  step 1, and a number or the step's name picks another. If step 1 first needs a yes
-  (a risk list, or changing or deleting a test, or adding a `knownDefects` entry), say
-  what it is for in plain words and ask for it; a sign-off to start the step is not that
-  yes. If nothing is waiting, say so. Add one line listing what else the user can ask for,
-  each in a few words: add, change or delete a test, run the tests again, open the report.
-- **Based on**: the risk or check behind step 1, in plain words.
+- **Found**: what the results show, or the areas of the app and whether each is
+  not explored, explored or tested.
+- **Next**: at most 3 steps, one line each: what you will do and what it produces
+  (for example "writes 4 tests and runs them", or "only looks at the app, writes no
+  tests"). Step 1 is the highest-priority area not yet tested, with the risk or
+  check behind it in plain words; the others, most useful first.
+- **How**: a clear sign-off ("go", "proceed", "go ahead", "do it") starts step 1; a
+  number or name picks another. If step 1 first needs a yes (a risk list, changing
+  or deleting a test, or a `knownDefects` entry), say what it is for and ask for it;
+  a sign-off to start is not that yes. If nothing is waiting, say so. Add one line of what else the user can ask
+  for: add, change or delete a test, run the tests again, open the report.
 
 No filler. For a web app, while the audit has not run, or has failures not yet
 recorded, one of the 3 steps says so: not the first unless the user asked about
@@ -70,9 +68,10 @@ A fixed verdict format stays as it is.
 
 Only when tests were written or run in this step, for a web app, add after that,
 marked "optional, if you want to run these yourself" (each with a few plain words
-saying what it runs; name filled in; leave out what cannot run yet; files named `*.authenticated.spec.ts` also need
-`--project=chromium-authenticated`; after an audit the report command is
-`npm run report -- playwright-report/audit`; a report stays open until Ctrl+C):
+saying what it runs; name filled in; leave out what cannot run yet; files named
+`*.authenticated.spec.ts` also need `--project=chromium-authenticated`; after an
+audit the report command is `npm run report -- playwright-report/audit`; a report
+stays open until Ctrl+C):
 
 ```sh
 TARGET=<name> npm run test:ui -- --project=chromium
@@ -84,11 +83,9 @@ TARGET=<name> npm run test:audit
 
 - `docs/INTENT.md`: what this project is for and why - the final word if anything
   here conflicts with it.
-- `docs/maintainers/PLAN-V2.md`: the concrete, phased build plan derived from `docs/INTENT.md`.
-- `docs/maintainers/PLAN-LEDGER.md`: progress against that plan, one checkbox per item,
-  struck through only once verified. Update it in the same commit as the
-  work - a checklist that falls behind is worse than none, because a reader
-  has no sign that it's lying.
+- `docs/maintainers/PLAN-LEDGER.md`: project status, what is shipped.
+- `docs/maintainers/BACKLOG.md`: what is next, known gaps, ideas and what was dropped.
+- `docs/maintainers/ARCHIVE.md`: the v2 layer checklists and Phase 5 results (evidence).
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands, folder structure.
 - `docs/templates/README.md`: shared vocabulary (IDs, priority, SFDIPOT, the
   tours, the 11 oracles, test techniques, defect severity/status).

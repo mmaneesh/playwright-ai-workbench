@@ -2,16 +2,27 @@ import '@helpers/env.helper';
 import { test as base, type APIRequestContext } from '@playwright/test';
 import { apiKeyFor, baseUrlFor } from '@helpers/target.helper';
 import { UserResponseSchema } from '../types/schemas/user.schema';
-import { PaymentMethodResponseSchema } from '../types/schemas/payment.schema';
+import {
+  PaymentMethodResponseSchema,
+  PaymentResponseSchema,
+} from '../types/schemas/payment.schema';
+import { BillerListResponseSchema } from '../types/schemas/biller.schema';
+import { BillSingleResponseSchema } from '../types/schemas/bill.schema';
+import { payBill } from '../helpers/payment.helper';
 
 type IsolatedUser = {
   userId: string;
   paymentMethodId: string;
 };
 
+type PendingBill = IsolatedUser & { billId: string; amount: number };
+type PaidBill = PendingBill & { paymentId: string };
+
 type ApiFixtures = {
   authedRequest: APIRequestContext;
   isolatedUser: IsolatedUser;
+  pendingBill: PendingBill;
+  paidBill: PaidBill;
 };
 
 export const test = base.extend<ApiFixtures>({
@@ -59,6 +70,41 @@ export const test = base.extend<ApiFixtures>({
     const paymentMethod = PaymentMethodResponseSchema.parse(await paymentMethodResponse.json());
 
     await use({ userId: user.data.id, paymentMethodId: paymentMethod.data.id });
+  },
+
+  // A new pending bill for the isolated user, on the first biller the service lists.
+  pendingBill: async ({ authedRequest, isolatedUser }, use) => {
+    const amount = 499;
+    const dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const billers = await authedRequest.get('/v1/billers', { params: { limit: 1 } });
+    const billerId = BillerListResponseSchema.parse(await billers.json()).data[0].id;
+    const created = await authedRequest.post('/v1/bills', {
+      data: {
+        userId: isolatedUser.userId,
+        billerId,
+        customerIdentifier: '9876543210',
+        customerName: 'Workbench Automation User',
+        amount,
+        dueDate,
+      },
+    });
+    const bill = BillSingleResponseSchema.parse(await created.json());
+    await use({ ...isolatedUser, billId: bill.data.id, amount });
+  },
+
+  // The pending bill after one payment call (a declined payment is paid once more,
+  // annotated on the test: payBill, D-030).
+  paidBill: async ({ authedRequest, pendingBill }, use, testInfo) => {
+    const { parsed } = await payBill(
+      authedRequest,
+      {
+        billId: pendingBill.billId,
+        amount: pendingBill.amount,
+        paymentMethodId: pendingBill.paymentMethodId,
+      },
+      testInfo
+    );
+    await use({ ...pendingBill, paymentId: PaymentResponseSchema.parse(parsed).data.id });
   },
 });
 

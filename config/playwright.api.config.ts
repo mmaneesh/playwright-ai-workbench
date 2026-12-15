@@ -13,7 +13,7 @@ export default defineConfig({
   outputDir: '../test-results/api',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  // No retries: a retried run would hide a payment that failed all its attempts (D-030).
+  // No retries: a retried run would hide a payment that was declined twice (D-030).
   retries: 0,
   workers: process.env.CI ? 2 : 3,
   timeout: 30_000,

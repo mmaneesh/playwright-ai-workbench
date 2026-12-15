@@ -464,6 +464,30 @@ function tableRows(section: string): string[][] {
     );
 }
 
+// A "Tried" cell names what it rests on: scenario IDs that exist in the plan, or
+// evidence files that exist in the repository.
+function checkTriedEvidence(
+  file: string,
+  area: string,
+  group: string,
+  cell: string,
+  scenarioIds: Set<string>
+): void {
+  const ids = cell.match(/\bSC-\d+\b/g) ?? [];
+  const files = cell.match(/[\w./-]+\.(?:png|jpe?g|md|json|txt|zip)\b/g) ?? [];
+  const where = `Depth record row "${area}" (${group})`;
+  if (ids.length === 0 && files.length === 0) {
+    report(file, `${where} says Tried but names no scenario (SC-nnn) or evidence file`);
+  }
+  for (const id of ids) {
+    if (!scenarioIds.has(id))
+      report(file, `${where} cites ${id}, which is not a scenario in this plan`);
+  }
+  for (const evidence of files) {
+    if (!fs.existsSync(evidence)) report(file, `${where} cites ${evidence}, which does not exist`);
+  }
+}
+
 function checkDepthRecords(): void {
   for (const file of planFiles()) {
     const content = read(file);
@@ -487,6 +511,7 @@ function checkDepthRecords(): void {
       );
       continue;
     }
+    const scenarioIds = new Set([...content.matchAll(/^### (SC-\d+)\b/gm)].map((m) => m[1]));
     const byArea = new Map(rows.slice(2).map((row) => [row[0], row]));
     for (const area of needed) {
       const row = byArea.get(area);
@@ -499,8 +524,10 @@ function checkDepthRecords(): void {
         if (!/^(Tried\b|Not tried: \S.{2,})/.test(cell)) {
           report(
             file,
-            `Depth record row "${area}" has "${cell}" for ${group}; use "Tried" or "Not tried: <reason>"`
+            `Depth record row "${area}" has "${cell}" for ${group}; use "Tried: <SC-nnn or evidence file>" or "Not tried: <reason>"`
           );
+        } else if (cell.startsWith('Tried')) {
+          checkTriedEvidence(file, area, group, cell, scenarioIds);
         }
       });
     }

@@ -77,6 +77,31 @@ const cases: Case[] = [
     expectRule: 'SECRET_SAFE_REQUIRED',
   },
   {
+    name: 'a hand-written process.env read of a password without secretSafe is rejected',
+    code: `await page.getByLabel('Password').fill(process.env.APP_PASSWORD ?? '');`,
+    expectRule: 'SECRET_SAFE_REQUIRED',
+  },
+  {
+    name: 'a hand-written indexed process.env read without secretSafe is rejected',
+    code: `const value = process.env[auth.passwordEnv];`,
+    expectRule: 'SECRET_SAFE_REQUIRED',
+  },
+  {
+    name: 'a hand-written process.env read of a token with secretSafe passes',
+    code: `secretSafe(test, target);\nconst token = process.env.API_TOKEN;`,
+    expectRule: null,
+  },
+  {
+    name: 'a process.env read of a non-secret setting is not judged',
+    code: `const target = process.env.TARGET;`,
+    expectRule: null,
+  },
+  {
+    name: 'a process.env read of a password only in a comment is not judged',
+    code: `// const password = process.env.APP_PASSWORD;`,
+    expectRule: null,
+  },
+  {
     name: 'a setup file is not judged by the secretSafe rule',
     code: `const creds = credentialsFromEnv(auth);`,
     file: 'tests/ui/login.setup.ts',

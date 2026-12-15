@@ -40,6 +40,11 @@ export class SaucedemoInventoryPage {
     return this.productImages.evaluateAll((images) => images.map((img) => img.getAttribute('src')));
   }
 
+  // True when the browser actually decoded the first product image (it has a width).
+  async firstImageLoaded(): Promise<boolean> {
+    return this.productImages.first().evaluate((img: HTMLImageElement) => img.naturalWidth > 0);
+  }
+
   async sortBy(option: SortOption): Promise<void> {
     await this.sortDropdown.selectOption({ label: option });
   }

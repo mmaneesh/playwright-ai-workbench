@@ -4,8 +4,9 @@ Amended 2026-12-09 (coverage map and deeper pass; §1); earlier 2026-12-08 (test
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
-happened to grow into. `docs/maintainers/PLAN-V2.md` is the active
-plan derived from this file (the earlier one is the shipped v1 plan, in git history); if a
+happened to grow into. `docs/maintainers/PLAN-LEDGER.md` is the
+status page and `docs/maintainers/BACKLOG.md` the list of what is next (the v1 and v2 build plans are in git
+history; the v2 layer checklists are kept in `docs/maintainers/ARCHIVE.md`); if a
 plan and this file disagree, this file wins and the plan is wrong.
 
 **Standing rule, not a one-time reminder**: every new piece of work - a file, a
@@ -62,7 +63,7 @@ getting real value on the first prompt is the actual bar, not an aspiration.
 
 The five stages above stay the way to do deeper work. A newcomer gets a shorter
 path on top of them. Owner-approved 2026-12-05. Built and run headless with Claude Code on public practice sites
-(2026-12-06; `docs/maintainers/PLAN-V2.md` v2 Phase 5.5 and its "Built ahead" lines); the human
+(2026-12-06; v2 Phase 5.5 of the deleted `docs/maintainers/PLAN-V2.md`, in git history); the human
 trial is still open.
 
 1. The user asks how to get started.
@@ -244,7 +245,8 @@ real in the target or environment - report the flake pattern; never mask it
 with a retry or a sleep.
 **One exception** (`D-030`): a payment the app declined with `BANK_DECLINED` may
 be paid again, at most 3 attempts, each decline recorded, with the defect on file
-(`DEF-005`).
+(`DEF-005`). Amended 2026-12-15: one retry only (2 attempts), each decline annotated
+on the test, a second decline fails it.
 
 ### Stage 5 - PR review (the verifier agent)
 
@@ -415,7 +417,7 @@ Numbered so later work can trace to them.
 3. **Simple code**: KISS, DRY, YAGNI; composition over inheritance (`D-024`).
 4. **Locators**: role, then label, then text/placeholder, then the configured test-id attribute, then a stable unique id or `data-*` as a last resort; never XPath or CSS chains; each step below the first needs a one-line reason as a comment on the locator; `CORE_PRINCIPLES.md` owns the detail.
 5. **Playwright practices**: web-first assertions, no fixed waits, independent tests, auth through a setup project, no assertions in page objects.
-6. **It runs**: CI and Docker work and are verified; a new project is not done until a CI job runs it (`L-008`).
+6. **It runs**: CI and Docker work and are verified; a new project is not done until a CI job runs it (`L-008`; a nightly job counts).
 
 ## 13. Baseline (ready-made tests)
 
@@ -448,7 +450,7 @@ Judged per layer, never averaged:
 - Each layer has a pass/fail checklist.
 - Every item traces to an INTENT item and is actually run on the owner's Mac.
 - No invented scores.
-- The checklists are written in the planning phase.
+- The checklists are written in the planning phase. The v2 checklists (L1-xx, L2-xx, L3-xx, with the must-pass items) and the Phase 5 results are kept in `docs/maintainers/ARCHIVE.md`.
 - Stage confidence (§3, §4) is an agent's self-report that one stage met its Done criteria. It is not a layer score. A layer passes only on its measured checklist.
 
 ### Bar

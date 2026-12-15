@@ -55,15 +55,17 @@ tested. Update it whenever a stage changes an area.
 
 One row per area that is `In` and `Explored` or `Tested`. Each of the four groups
 (`docs/templates/README.md`, "Depth checklist") is `Tried`, optionally followed by what
-was tried, or `Not tried: <reason>`. The Area text in each row must match the Coverage
+was tried, or `Not tried: <reason>`. A `Tried` cell names what it rests on: a scenario ID
+or an evidence file, e.g. `Tried: SC-007`. The Area text in each row must match the Coverage
 map row's Area text exactly.
 
-| Area   | Positive | Negative | Edge                | Failure             |
-| :----- | :------- | :------- | :------------------ | :------------------ |
-| <area> | Tried    | Tried    | Not tried: <reason> | Not tried: <reason> |
+| Area   | Positive      | Negative      | Edge                | Failure             |
+| :----- | :------------ | :------------ | :------------------ | :------------------ |
+| <area> | Tried: SC-001 | Tried: SC-002 | Not tried: <reason> | Not tried: <reason> |
 
 - `npm run docs:check` fails an `In` area that is `Explored` or `Tested` with no row,
-  or a row with a group that is neither `Tried` nor `Not tried: <reason>`.
+  or a row with a group that is neither `Tried` nor `Not tried: <reason>`, or a `Tried` that
+  names no scenario in the plan and no existing evidence file.
 
 ## Scenarios
 

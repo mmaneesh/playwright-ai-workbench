@@ -1,0 +1,59 @@
+[
+  {
+    "name": "ui-chromium",
+    "config": "ui",
+    "project": "chromium",
+    "browser": "chromium",
+    "nightly": false
+  },
+  {
+    "name": "ui-chromium-authenticated",
+    "config": "ui",
+    "project": "chromium-authenticated",
+    "browser": "chromium",
+    "nightly": false
+  },
+  { "name": "api", "config": "api", "project": "", "browser": "", "nightly": false },
+  {
+    "name": "ui-firefox",
+    "config": "ui",
+    "project": "firefox",
+    "browser": "firefox",
+    "nightly": true
+  },
+  {
+    "name": "ui-webkit",
+    "config": "ui",
+    "project": "webkit",
+    "browser": "webkit",
+    "nightly": true
+  },
+  {
+    "name": "audit",
+    "config": "audit",
+    "project": "audit-chrome",
+    "browser": "chromium",
+    "nightly": true
+  },
+  {
+    "name": "visual",
+    "config": "visual",
+    "project": "",
+    "browser": "chromium webkit",
+    "nightly": true
+  },
+  {
+    "name": "ui-firefox-authenticated",
+    "config": "ui",
+    "project": "firefox-authenticated",
+    "browser": "chromium firefox",
+    "nightly": true
+  },
+  {
+    "name": "ui-webkit-authenticated",
+    "config": "ui",
+    "project": "webkit-authenticated",
+    "browser": "chromium webkit",
+    "nightly": true
+  }
+]
