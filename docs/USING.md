@@ -116,16 +116,16 @@ What the agent tells you: what each part found (accessibility, speed, search eng
 
 `.github/workflows/playwright.yml` runs on push to `main` or `master`, on pull requests and on manual start.
 
-- **Every pull request, every push to `main` or `master` (every merge) and every manual start** runs everything: `check` on Linux and Windows, all nine example legs (Chromium, Firefox and WebKit, signed in and not, `api`, `audit`, `visual`), `baseline` and `independence-check`. Everything is tested before it merges. The legs are listed in the `test` job's matrix; every Playwright project runs in CI (`L-008`).
+- In the workbench's own repository, **every pull request, every push to `main` or `master` (every merge) and every manual start** runs everything: `check` on Linux and Windows, all nine example legs (Chromium, Firefox and WebKit, signed in and not, `api`, `audit`, `visual`), `baseline` and `independence-check`. Everything is tested before it merges. The legs are listed in the `test` job's matrix; every Playwright project runs in CI (`L-008`).
 - The examples use public demo sites you do not control. If a leg fails for a reason that has nothing to do with your change (a site is down or slow), open the failed job, read the error, and re-run the failed jobs before blaming the change. A real failure is fixed in the code, never by a retry setting.
 
-- The **`check`** job runs `npm run check`. Nothing else runs until it passes. **`check-windows`** runs `npm ci` and `npm run check` on Windows (no browsers).
-- The **`test`**, **`independence-check`** and **`baseline`** jobs run the **example apps** (`EXAMPLE=<app>`), not your own tests.
+- The **`check`** job runs `npm run check`. Nothing else runs until it passes. **`check-windows`** runs `npm ci` and `npm run check` on Windows (no browsers). In the workbench's own repository both run `npm run check:maintainer`, which adds the example apps' evals.
+- The **`test`**, **`independence-check`** and **`baseline`** jobs run the **example apps** (`EXAMPLE=<app>`), not your own tests. They are skipped in your copy of the repository.
 - Running your own tests in CI is **not built**. You would add a job that sets `TARGET=<name>` and passes your secrets as GitHub secrets.
 
 ## The examples
 
-Two public demo apps live in `examples/<app>/`: `saucedemo` (UI) and `billpay` (API). Run one on request with `npm run example -- <app>`, or `EXAMPLE=<app>` with any `test:*` script. A normal run reads only `specs/`, `tests/ui`, `tests/api` and never the examples. Visual baseline screenshots of the examples are recorded in Docker (`npm run test:visual:docker`).
+Two public demo apps live in `examples/<app>/`: `saucedemo` (UI) and `billpay` (API). Run one on request with `npm run example -- <app>`, or `EXAMPLE=<app>` with any `test:*` script. They are there to check the workbench itself; you never need to run them. A normal run reads only `specs/`, `tests/ui`, `tests/api` and never the examples. Visual baseline screenshots of the examples are recorded in Docker (`npm run test:visual:docker`).
 
 ## What to keep fresh
 

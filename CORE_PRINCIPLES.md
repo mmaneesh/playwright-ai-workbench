@@ -13,13 +13,14 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | :-- | :-- |
 | `ENV=<name> npm run <command>` | Load `env-config/<name>.env` directly (git-ignored, secrets only) |
 | `npm run check` | Quality gate: lint, format, typecheck, self-tests, guardrail and docs checks |
+| `npm run check:maintainer` | `check` plus the example apps' evals; for work on the workbench itself |
 | `npm run test:ui` | Run UI and E2E tests |
 | `npm run test:api` | Run API contract tests |
 | `npm run test:visual` | Run visual regression tests (Docker: `npm run test:visual:docker`) |
 | `npm run test:audit` | Run Accessibility, Web Vitals, and SEO audits |
 | `npm run test:baseline` | Run the baseline for the target named by `TARGET` |
 | `npm run example -- <app>` | Run one example app on request (`EXAMPLE=<app>`; never your own) |
-| `npm run eval` | Self-tests for the checkers and examples |
+| `npm run eval` | Self-tests for the checkers |
 | `npm run heal:verify <file>` | Downgrade a heal verdict to ASK when it is not verified |
 | `npm run guardrails:check` | Run the rule checker over all test code, helpers and examples |
 

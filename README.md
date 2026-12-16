@@ -43,7 +43,7 @@ The loops are instructions the agent follows, not a program that drives it. Some
 - A coding agent, installed and signed in. Use the vendor's own install page; this repo gives no install command. For Claude Code: https://docs.claude.com/en/docs/claude-code/overview. Claude Code is the one that has been tested.
 - The address of a web app you are allowed to test.
 
-**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`). In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
+**Platforms:** macOS has been run (headless agent trials). In this repository, CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`). In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
 
 1. Clone the repo, open a terminal in the cloned folder and start your coding agent there. It must be started inside the folder so it reads `AGENTS.md`.
 2. Ask: **"how do I get started?"**
@@ -72,7 +72,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 - Diagnose a test that was green and now fails: fix the test, ask you, or flag the app as wrong. It never loosens a check to make it pass.
 - Run ready-made checks for a target: a baseline (`npm run test:baseline`) and an audit (accessibility, SEO, web vitals). Run your own UI, API contract and visual tests. See `CORE_PRINCIPLES.md` for the commands and `docs/USING.md` for what the audit and visual checks cover.
 - Keep passwords and API keys out of tests, traces and reports, with a guardrail that fails a test that signs in without protecting them.
-- Run the same checks in GitHub Actions (`.github/workflows/playwright.yml`).
+- Run `npm run check` in GitHub Actions (`.github/workflows/playwright.yml`).
 - Show the framework working on two public demo apps in `examples/` (`npm run example -- <app>`).
 
 ## What it cannot do
