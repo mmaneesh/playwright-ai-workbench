@@ -63,6 +63,26 @@ function passedCount(file: string): number {
   return report.stats.expected;
 }
 
+type Suite = {
+  suites?: Suite[];
+  specs?: { file: string; tests: { status: string }[] }[];
+};
+
+// Did the page-load check pass? Accessibility and speed findings do not decide this.
+function pagesLoad(file: string): boolean {
+  if (!fs.existsSync(file)) return false;
+  const specs = (suite: Suite): NonNullable<Suite['specs']> => [
+    ...(suite.specs ?? []),
+    ...(suite.suites ?? []).flatMap(specs),
+  ];
+  const smoke = specs(JSON.parse(fs.readFileSync(file, 'utf-8')) as Suite).filter((spec) =>
+    spec.file.endsWith('baseline-smoke.spec.ts')
+  );
+  return (
+    smoke.length > 0 && smoke.every((spec) => spec.tests.every((t) => t.status === 'expected'))
+  );
+}
+
 function baselineImages(name: string): number {
   // Recorded with the app they belong to: an example's own folder, else the user's tests/.
   const home = process.env.EXAMPLE ? path.join('examples', process.env.EXAMPLE) : '.';
@@ -75,11 +95,12 @@ function baselineImages(name: string): number {
 }
 
 if (target.ui) {
-  const healthy = run('smoke, accessibility, performance', 'audit', ['--grep', '@baseline']);
+  run('smoke, accessibility, performance', 'audit', ['--grep', '@baseline']);
+  const healthy = pagesLoad(path.resolve('test-results', 'baseline-audit.json'));
   const first = baselineImages(target.name) === 0;
   // A broken page must never become the reference.
   if (first && !healthy) {
-    results.push('first-visit visual: not recorded: the checks above failed');
+    results.push('first-visit visual: not recorded: the page-load check failed');
   } else {
     const update = `--update-snapshots=${first ? 'all' : 'none'}`;
     const ok = run('first-visit visual', 'visual', ['--grep', '@baseline', update]);

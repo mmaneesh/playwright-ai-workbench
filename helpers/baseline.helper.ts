@@ -74,6 +74,8 @@ export async function openKeyPage(
   const response = await page.goto(keyPage.path, { waitUntil: 'load' });
   // locator-reason: any page has a body; this waits for it to show some text
   await page.locator('body').filter({ hasText: /\S/ }).waitFor();
+  // eslint-disable-next-line playwright/no-networkidle -- no element of the app is known to wait for
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
   return response;
 }
 

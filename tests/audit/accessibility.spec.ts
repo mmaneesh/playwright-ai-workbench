@@ -60,6 +60,11 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
         });
       }
 
+      console.log(
+        `Pages scanned: ${target.ui.keyPages.map((keyPage) => keyPage.path).join(', ')}. ` +
+          'Other pages were not audited.'
+      );
+
       for (const defect of known) {
         console.log(`Known, not failing: ${defect.rule} (${defect.reason}; ${defect.recordedOn})`);
       }
@@ -97,7 +102,9 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
     page,
   }) => {
     await test.step('Navigate to target application root', async () => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/', { waitUntil: 'load' });
+      // eslint-disable-next-line playwright/no-networkidle -- no element of the app is known to wait for
+      await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
     });
 
     await test.step('Verify interactive inputs have accessible programmatic names', async () => {

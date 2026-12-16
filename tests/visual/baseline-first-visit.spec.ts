@@ -16,12 +16,11 @@ test.describe('Baseline first visit', { tag: ['@visual', '@baseline'] }, () => {
 
       await test.step('Compare against the baseline screenshot', async () => {
         // Per platform: linux baselines are committed, local ones are ignored.
-        await expect(page).toHaveScreenshot([
-          'baseline',
-          target.name,
-          process.platform,
-          `${slug}.png`,
-        ]);
+        // Tighter than the config: these are recorded and compared on the same platform.
+        await expect(page).toHaveScreenshot(
+          ['baseline', target.name, process.platform, `${slug}.png`],
+          { maxDiffPixelRatio: 0.002 }
+        );
       });
     });
   }
