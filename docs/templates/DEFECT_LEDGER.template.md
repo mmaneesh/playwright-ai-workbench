@@ -17,8 +17,7 @@ nothing more) gets this, applying **RIMGEA**: **R**eplicate, **I**solate,
 
 ### [DEF-nnn]: [Descriptive title]
 
-- **Severity** / **Level** / **Oracle** / **Status** / **Found by**: from the
-  table above.
+- **Severity**: <value> · **Level**: <value> · **Oracle**: <name> · **Status**: <value> · **Found by**: <value> (as in the table above)
 - **Route or endpoint**:
 - **Element or field**:
 

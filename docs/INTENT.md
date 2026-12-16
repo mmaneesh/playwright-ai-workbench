@@ -4,8 +4,7 @@ Amended 2026-12-09 (coverage map and deeper pass; §1); earlier 2026-12-08 (test
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
-happened to grow into. `docs/maintainers/PLAN-LEDGER.md` is the
-status page and `docs/maintainers/BACKLOG.md` the list of what is next (the v1 and v2 build plans are in git
+happened to grow into. `docs/maintainers/BACKLOG.md` is the list of what is next (the v1 and v2 build plans are in git
 history; the v2 layer checklists are kept in `docs/maintainers/ARCHIVE.md`); if a
 plan and this file disagree, this file wins and the plan is wrong.
 

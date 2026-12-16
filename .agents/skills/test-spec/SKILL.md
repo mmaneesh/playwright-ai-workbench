@@ -65,8 +65,9 @@ These two rules own the first run going green; `start` and `change` point here.
   overlap them, so add `--workers=1` to those runs); it never lets one test depend on
   another. Cleanup opens a page once; it does not reload a page it is already on.
 - **Known defect.** Keep `test.fail()` with the `defect` annotation (`CORE_PRINCIPLES.md`
-  section 7), but call it inside the test body after setup and navigation, just before the
-  assertion that shows the defect, so an earlier failure reports as real.
+  section 7), but call it inside the test body after setup, navigation and the assertions on
+  what must still work, just before the assertion that shows the defect, so an earlier
+  failure reports as real.
 - **Signed-in and signed-out tests go in separate spec files**, each named after what it
   covers.
 

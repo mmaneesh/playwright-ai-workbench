@@ -142,6 +142,12 @@ rejects('examples/saucedemo/saucedemo.plan.md', [
     /cites SC-099, which is not a scenario in this plan/,
   ],
   [
+    'a Tried cell that cites a file outside the evidence folder',
+    'Not tried: a failing sign-in request',
+    'Tried: README.md',
+    /cites README\.md; evidence files are in docs\/targets\/evidence/,
+  ],
+  [
     'a Tried cell that cites an evidence file that is missing',
     'Not tried: a failing sign-in request',
     'Tried: docs/targets/evidence/missing.png',

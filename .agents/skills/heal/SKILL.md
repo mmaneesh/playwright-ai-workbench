@@ -72,7 +72,6 @@ only. That alone does not make the verdict ASK: leave its projects out of the co
 ## Never
 
 - The bans in `CORE_PRINCIPLES.md` section 3.
-- Open a pull request or commit.
 
 ## Verdict (fixed format)
 

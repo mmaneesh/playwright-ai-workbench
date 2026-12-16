@@ -11,7 +11,11 @@ function problems(body: string): string[] {
     [steps.length > 0, 'no test case'],
     [steps.every((step) => step.includes('-> expect:')), 'a step with no expected result'],
     [!/-> expect:\s*$/m.test(text), 'an empty expected result'],
-    [!/\b(valid|invalid|correct|appropriate)\b/i.test(text), 'a vague value'],
+    // Quoted text is what the app says ("Invalid password"), not a vague value.
+    [
+      !/\b(valid|invalid|correct|appropriate)\b/i.test(text.replace(/"[^"]*"/g, '')),
+      'a vague value',
+    ],
     [!/<[a-z][^>]*>/i.test(text), 'a placeholder'],
   ];
   return checks.filter(([ok]) => !ok).map(([, problem]) => problem);
@@ -21,6 +25,8 @@ const read = (file: string) => scenarios(fs.readFileSync(file, 'utf-8'));
 for (const { id, title, body } of read('scripts/evals/fixtures/weak-testcases.md')) {
   void test(`rejects ${id}: ${title}`, () => assert.notDeepEqual(problems(body), []));
 }
+void test('accepts a vague word inside quoted app text', () =>
+  assert.deepEqual(problems('- Test case: 1) Log in -> expect: "Invalid password" is shown'), []));
 for (const file of planFiles()) {
   for (const { id, body } of read(file)) {
     void test(`accepts reference ${id} (${file})`, () => assert.deepEqual(problems(body), []));

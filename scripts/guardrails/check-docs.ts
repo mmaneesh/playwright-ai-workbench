@@ -465,7 +465,11 @@ function checkTriedEvidence(
       report(file, `${where} cites ${id}, which is not a scenario in this plan`);
   }
   for (const evidence of files) {
-    if (!fs.existsSync(evidence)) report(file, `${where} cites ${evidence}, which does not exist`);
+    // Only saved evidence counts: a plan must not cite itself or another note.
+    if (!evidence.startsWith('docs/targets/evidence/'))
+      report(file, `${where} cites ${evidence}; evidence files are in docs/targets/evidence/`);
+    else if (!fs.existsSync(evidence))
+      report(file, `${where} cites ${evidence}, which does not exist`);
   }
 }
 

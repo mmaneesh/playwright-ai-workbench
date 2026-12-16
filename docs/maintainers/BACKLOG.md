@@ -4,7 +4,7 @@ Updated: 2026-12-15.
 
 **Rule: build nothing on this list until a tester or user asks for it.** Nothing here is promised.
 
-Every item had to pass one test: does it help an agent reach correct, trusted tests with less steering, or make the repo easier for a stranger to adopt? What failed the test is under "Dropped", so it is not suggested again. What is shipped and what is in progress is on the status page, `docs/maintainers/PLAN-LEDGER.md`, not here.
+Every item had to pass one test: does it help an agent reach correct, trusted tests with less steering, or make the repo easier for a stranger to adopt? What failed the test is under "Dropped", so it is not suggested again.
 
 ## Next
 

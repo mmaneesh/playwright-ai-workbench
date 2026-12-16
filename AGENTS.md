@@ -17,7 +17,7 @@ where a real decision is being made.
 ## Rules that cannot wait
 
 - The decision layer stays with the human. Agents recommend; a human decides
-  the merge. (D-017)
+  the merge. Do not commit, push or open a pull request unless the user asks. (D-017)
 - Every fact has one owner. Reference it; do not copy it. (D-002)
 - Agents (not skills) exist only where isolation or restricted permissions
   earn their keep: `explorer` and `verifier`. (D-004)
@@ -33,8 +33,6 @@ where a real decision is being made.
 - Every stage has a Definition of Done and a stop condition
   (`docs/INTENT.md` §4). Complete the goal, or stop with a precise, actionable
   reason why not - never trail off with silent, unexplained partial work.
-- Use the Playwright or Node built-in; a helper must name what the built-in
-  can't do.
 - The process layer (this file, `CORE_PRINCIPLES.md`, every agent and skill)
   must never name a specific target - checked by `npm run docs:check`
   (`docs/INTENT.md` §2).
@@ -85,7 +83,6 @@ TARGET=<name> npm run test:audit
 
 - `docs/INTENT.md`: what this project is for and why - the final word if anything
   here conflicts with it.
-- `docs/maintainers/PLAN-LEDGER.md`: project status, what is shipped.
 - `docs/maintainers/BACKLOG.md`: what is next, known gaps, ideas and what was dropped.
 - `docs/maintainers/ARCHIVE.md`: the v2 layer checklists and Phase 5 results (evidence).
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands, folder structure.
