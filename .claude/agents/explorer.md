@@ -16,8 +16,8 @@ target, collect (ask the user for whatever isn't already stated or documented):
 
 - What is being tested, in one line, and the names the process layer must never use.
 - Which surfaces apply (UI, API), with each base URL and the key pages or health path.
-- Key pages: include the important ones past the landing page (such as a cart or a
-  checkout); the audit and baseline visit no others.
+- Key pages: `/` and the important ones past it (such as a cart or a checkout); the
+  audit and baseline visit no others.
 - Whether real database access exists, and how.
 - The auth method, and the names of the environment variables that hold
   credentials - never the values.

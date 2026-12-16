@@ -1,5 +1,5 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
-import { failRequestsOfType } from '@helpers/route.helper';
+import { abortRequestsOfType } from '@helpers/route.helper';
 import { SortOption } from '@examples/saucedemo/types/sort-option.enum';
 
 // Runs already logged in via examples/saucedemo/tests/ui/auth.setup.ts's saved storageState.
@@ -13,7 +13,9 @@ test.describe('Inventory sorting', () => {
     { tag: '@edge', annotation: [{ type: 'scenario', description: 'SC-007' }] },
     async ({ saucedemoInventoryPage }) => {
       await test.step('Sort by Price (low to high)', async () => {
-        await saucedemoInventoryPage.sortBy(SortOption.PRICE_LOW_TO_HIGH);
+        await saucedemoInventoryPage.sortDropdown.selectOption({
+          label: SortOption.PRICE_LOW_TO_HIGH,
+        });
       });
 
       await test.step('Verify the prices are ascending', async () => {
@@ -31,7 +33,7 @@ test.describe('Inventory sorting', () => {
     { tag: '@edge', annotation: [{ type: 'scenario', description: 'SC-022' }] },
     async ({ page, saucedemoInventoryPage }) => {
       await test.step('Fail every product image request and reload the page', async () => {
-        await failRequestsOfType(page, 'image', 'offline');
+        await abortRequestsOfType(page, 'image');
         await saucedemoInventoryPage.open();
       });
 
@@ -48,7 +50,7 @@ test.describe('Inventory sorting', () => {
       });
 
       await test.step('Verify a product can still be added to the cart', async () => {
-        await saucedemoInventoryPage.addToCart('sauce-labs-backpack');
+        await saucedemoInventoryPage.addToCartButton('sauce-labs-backpack').click();
         await expect(saucedemoInventoryPage.cartBadge).toHaveText('1');
       });
     }

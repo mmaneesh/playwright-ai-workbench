@@ -15,8 +15,8 @@ fs.symlinkSync(path.resolve('node_modules'), path.join(copy, 'node_modules'), 'j
 // A probe target of the copy's own, so the agnosticism case needs no example app.
 fs.writeFileSync(
   path.join(copy, 'specs', 'probe-app.target.ts'),
-  `import { defineTarget } from '../types/schemas/target.schema';
-export default defineTarget({
+  `import type { Target } from '../types/schemas/target.schema';
+export default {
   name: 'probe-app',
   aliases: ['probe-app'],
   summary: 'probe',
@@ -27,7 +27,7 @@ export default defineTarget({
   scope: { included: ['home'], excluded: ['rest'] },
   originConfirmedOn: '2026-12-06',
   unknowns: [],
-});
+} satisfies Target;
 `
 );
 after(() => fs.rmSync(copy, { recursive: true, force: true }));

@@ -108,7 +108,3 @@ export const TargetSchema = z
 
 export type Target = z.infer<typeof TargetSchema>;
 export type Surface = 'ui' | 'api';
-
-export function defineTarget(target: Target): Target {
-  return target;
-}

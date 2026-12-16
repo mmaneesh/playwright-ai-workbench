@@ -1,4 +1,4 @@
-import { errors, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { Target } from '../types/schemas/target.schema';
 
 // The one form login: page objects, the setup project and the baseline all use it.
@@ -24,15 +24,6 @@ export async function submitLoginForm(
   await page.getByRole('button', { name: labels.submit }).describe('login button').click();
 }
 
-export function formAuth(target: Target): FormAuth {
-  if (target.auth.method !== 'form') {
-    throw new Error(
-      `${target.name} needs a login but declares auth method "${target.auth.method}"`
-    );
-  }
-  return target.auth;
-}
-
 export function credentialsFromEnv(auth: FormAuth): Credentials {
   const username = process.env[auth.usernameEnv];
   const password = process.env[auth.passwordEnv];
@@ -53,17 +44,9 @@ export async function signIn(page: Page, auth: FormAuth, credentials: Credential
   test.setTimeout(test.info().timeout + SIGN_IN_TIMEOUT_MS);
   await page.goto(auth.loginPath);
   await submitLoginForm(page, credentials, labels);
-  try {
-    await page
-      .getByRole('textbox', { name: labels.password })
-      .waitFor({ state: 'hidden', timeout: SIGN_IN_TIMEOUT_MS });
-  } catch (error) {
-    if (!(error instanceof errors.TimeoutError)) throw error;
-    throw new Error(
-      `Login failed: the form at ${auth.loginPath} was still showing after ` +
-        `${SIGN_IN_TIMEOUT_MS / 1000}s. Check the values of ${auth.usernameEnv} and ` +
-        `${auth.passwordEnv}, and auth.labels in the target file.`,
-      { cause: error }
-    );
-  }
+  await expect(
+    page.getByRole('textbox', { name: labels.password }),
+    `Login failed: the form at ${auth.loginPath} was still showing. Check the values of ` +
+      `${auth.usernameEnv} and ${auth.passwordEnv}, and auth.labels in the target file.`
+  ).toBeHidden({ timeout: SIGN_IN_TIMEOUT_MS });
 }

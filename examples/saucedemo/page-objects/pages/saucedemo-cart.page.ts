@@ -1,5 +1,4 @@
 import type { Page, Locator } from '@playwright/test';
-import { openRoute } from '@helpers/route.helper';
 
 export class SaucedemoCartPage {
   readonly title: Locator;
@@ -21,15 +20,12 @@ export class SaucedemoCartPage {
   }
 
   async open(): Promise<void> {
-    await openRoute(this.page, '/cart.html', this.title);
+    await this.page.goto('/cart.html');
+    await this.title.waitFor();
   }
 
-  async removeItem(productSlug: string): Promise<void> {
+  removeButton(productSlug: string): Locator {
     // locator-reason: every button is named "Remove"
-    await this.page.getByTestId(`remove-${productSlug}`).click();
-  }
-
-  async checkout(): Promise<void> {
-    await this.checkoutButton.click();
+    return this.page.getByTestId(`remove-${productSlug}`).describe('remove from cart button');
   }
 }

@@ -1,6 +1,4 @@
 import type { Page, Locator } from '@playwright/test';
-import { openRoute } from '@helpers/route.helper';
-import type { SortOption } from '@examples/saucedemo/types/sort-option.enum';
 
 export class SaucedemoInventoryPage {
   readonly title: Locator;
@@ -28,16 +26,13 @@ export class SaucedemoInventoryPage {
   }
 
   async open(): Promise<void> {
-    await openRoute(this.page, '/inventory.html', this.title);
+    await this.page.goto('/inventory.html');
+    await this.title.waitFor();
   }
 
-  async addToCart(productSlug: string): Promise<void> {
+  addToCartButton(productSlug: string): Locator {
     // locator-reason: every button is named "Add to cart"
-    await this.page.getByTestId(`add-to-cart-${productSlug}`).click();
-  }
-
-  async productImageSrcs(): Promise<(string | null)[]> {
-    return this.productImages.evaluateAll((images) => images.map((img) => img.getAttribute('src')));
+    return this.page.getByTestId(`add-to-cart-${productSlug}`).describe('add to cart button');
   }
 
   // Product images the browser has finished with and could not draw: `complete` is true
@@ -50,13 +45,5 @@ export class SaucedemoInventoryPage {
             (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth === 0
         ).length
     );
-  }
-
-  async sortBy(option: SortOption): Promise<void> {
-    await this.sortDropdown.selectOption({ label: option });
-  }
-
-  async openCart(): Promise<void> {
-    await this.cartLink.click();
   }
 }

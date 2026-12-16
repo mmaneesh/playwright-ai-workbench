@@ -2,10 +2,10 @@ import '../helpers/env.helper';
 import { defineConfig } from '@playwright/test';
 import { testDirFor } from '../helpers/suite.helper';
 import { apiTrace, redactReporter } from '../helpers/secret.helper';
-import { baseUrlFor } from '../helpers/target.helper';
+import { baseUrlFor, targetFor } from '../helpers/target.helper';
 
 // Requests carry the secret of a login or key: no trace when the target has one.
-const trace = await apiTrace();
+const trace = apiTrace(await targetFor('api'));
 const redact = await redactReporter('api');
 
 export default defineConfig({

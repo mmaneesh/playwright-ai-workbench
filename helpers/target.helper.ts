@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
 import { TargetSchema, type Surface, type Target } from '../types/schemas/target.schema';
 
 // The one place that decides which target a suite runs against. It names no target:
@@ -14,10 +15,7 @@ const ARTICLE: Record<Surface, string> = { ui: 'a ui', api: 'an api' };
 export function parseTarget(input: unknown, source: string): Target {
   const result = TargetSchema.safeParse(input);
   if (result.success) return result.data;
-  const issues = result.error.issues.map(
-    (issue) => `${issue.path.join('.') || '(file)'}: ${issue.message}`
-  );
-  throw new Error(`${source} is not a valid target file - ${issues.join('; ')}`);
+  throw new Error(`${source} is not a valid target file\n${z.prettifyError(result.error)}`);
 }
 
 // The example apps are self-contained folders (examples/<app>/<app>.target.ts). A normal
@@ -99,9 +97,17 @@ export function targetFile(target: Target): string {
     : `specs/${target.name}.target.ts`;
 }
 
+// The target this run is for: TARGET names it, else the only one with that surface.
+export async function targetFor<S extends Surface>(
+  surface: S
+): Promise<Target & Required<Pick<Target, S>>> {
+  const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
+  return target as Target & Required<Pick<Target, S>>;
+}
+
 // The address comes from the target file; with ENV set, from that environment's entry.
 export async function baseUrlFor(surface: Surface): Promise<string> {
-  const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
+  const target = await targetFor(surface);
   const env = process.env.ENV;
   const url = env ? target.environments?.[env]?.[surface] : target[surface]!.baseUrl;
   if (!url) {
@@ -116,19 +122,8 @@ export async function baseUrlFor(surface: Surface): Promise<string> {
   return url;
 }
 
-// The test-id attribute is a fact about the app, so it comes from the target file.
-export async function testIdAttributeFor(surface: 'ui'): Promise<string> {
-  const target = pickTarget(await loadTargets(), surface, process.env.TARGET);
-  return target[surface]!.testIdAttribute ?? 'data-testid';
-}
-
 // The API key travels in the header the target file names; its value comes from the
 // environment variable the target file names. There is no built-in fallback value.
-export async function apiKeyFor(): Promise<{ header: string; value: string }> {
-  const target = pickTarget(await loadTargets(), 'api', process.env.TARGET);
-  return apiKeyOf(target, process.env);
-}
-
 export function apiKeyOf(
   target: Target,
   env: Record<string, string | undefined>

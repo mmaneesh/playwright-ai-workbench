@@ -8,7 +8,7 @@ test.describe('Checkout', () => {
   test.beforeEach(async ({ saucedemoInventoryPage }) => {
     await test.step('Open the inventory page and add a product to the cart', async () => {
       await saucedemoInventoryPage.open();
-      await saucedemoInventoryPage.addToCart(BACKPACK_SLUG);
+      await saucedemoInventoryPage.addToCartButton(BACKPACK_SLUG).click();
     });
   });
 
@@ -17,13 +17,13 @@ test.describe('Checkout', () => {
     { tag: '@smoke', annotation: [{ type: 'scenario', description: 'SC-005' }] },
     async ({ saucedemoInventoryPage, saucedemoCartPage, saucedemoCheckoutPage }) => {
       await test.step('Go to cart and start checkout', async () => {
-        await saucedemoInventoryPage.openCart();
-        await saucedemoCartPage.checkout();
+        await saucedemoInventoryPage.cartLink.click();
+        await saucedemoCartPage.checkoutButton.click();
       });
 
       await test.step('Fill checkout info and continue', async () => {
         await saucedemoCheckoutPage.fillInfo('Test', 'User', '12345');
-        await saucedemoCheckoutPage.continueToOverview();
+        await saucedemoCheckoutPage.continueButton.click();
       });
 
       await test.step('Verify the order total equals item price + tax, then finish', async () => {
@@ -32,7 +32,7 @@ test.describe('Checkout', () => {
         const tax = parseAmount(await saucedemoCheckoutPage.taxLabel.innerText());
         const total = parseAmount(await saucedemoCheckoutPage.totalLabel.innerText());
         expect(total).toBeCloseTo(subtotal + tax, 2);
-        await saucedemoCheckoutPage.finish();
+        await saucedemoCheckoutPage.finishButton.click();
       });
 
       await test.step('Verify the confirmation page', async () => {
@@ -46,13 +46,13 @@ test.describe('Checkout', () => {
     { tag: '@regression', annotation: [{ type: 'defect', description: 'DEF-001' }] },
     async ({ saucedemoInventoryPage, saucedemoCartPage, saucedemoCheckoutPage, page }) => {
       await test.step('Go to cart and start checkout', async () => {
-        await saucedemoInventoryPage.openCart();
-        await saucedemoCartPage.checkout();
+        await saucedemoInventoryPage.cartLink.click();
+        await saucedemoCartPage.checkoutButton.click();
       });
 
       await test.step('Fill checkout info and press Enter', async () => {
         await saucedemoCheckoutPage.fillInfo('Test', 'User', '12345');
-        await saucedemoCheckoutPage.submitWithEnterKey();
+        await saucedemoCheckoutPage.postalCodeInput.press('Enter');
       });
 
       // Known defect DEF-001 (examples/saucedemo/saucedemo-defects.md): Enter submits "Cancel"
@@ -78,13 +78,13 @@ test.describe('Checkout', () => {
       { tag: '@regression', annotation: [{ type: 'scenario', description: id }] },
       async ({ saucedemoInventoryPage, saucedemoCartPage, saucedemoCheckoutPage, page }) => {
         await test.step('Go to cart and start checkout', async () => {
-          await saucedemoInventoryPage.openCart();
-          await saucedemoCartPage.checkout();
+          await saucedemoInventoryPage.cartLink.click();
+          await saucedemoCartPage.checkoutButton.click();
         });
 
         await test.step(`Fill the form without the ${missing.toLowerCase()} and continue`, async () => {
           await saucedemoCheckoutPage.fillInfo(fill[0], fill[1], fill[2]);
-          await saucedemoCheckoutPage.continueToOverview();
+          await saucedemoCheckoutPage.continueButton.click();
         });
 
         await test.step('Verify the field error and that checkout did not advance', async () => {

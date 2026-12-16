@@ -2,7 +2,7 @@ import '../helpers/env.helper';
 import { defineConfig, devices } from '@playwright/test';
 import { testDirFor, snapshotDirFor } from '../helpers/suite.helper';
 import { redactReporter } from '../helpers/secret.helper';
-import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
+import { baseUrlFor, targetFor } from '../helpers/target.helper';
 
 // The baseline uses Chromium only, at all three viewports.
 const engine = process.env.BASELINE_RUN ? { browserName: 'chromium' as const } : {};
@@ -27,7 +27,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: await baseUrlFor('ui'),
-    testIdAttribute: await testIdAttributeFor('ui'),
+    // From the target file; undefined keeps Playwright's default.
+    testIdAttribute: (await targetFor('ui')).ui.testIdAttribute,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

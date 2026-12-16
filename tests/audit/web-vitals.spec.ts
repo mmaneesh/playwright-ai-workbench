@@ -1,9 +1,10 @@
 import { test, expect } from '@fixtures';
-import { secretSafe } from '@helpers/secret.helper';
-import { baselineTarget, openKeyPage } from '@helpers/baseline.helper';
+import { targetFor } from '@helpers/target.helper';
+import { openKeyPage } from '@helpers/baseline.helper';
 
-const target = await baselineTarget();
-secretSafe(test, target);
+const target = await targetFor('ui');
+// May sign in: a trace would record every typed value.
+test.use({ trace: 'off' });
 
 /**
  * ============================================================================

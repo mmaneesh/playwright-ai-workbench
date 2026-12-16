@@ -1,13 +1,17 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
+import { submitLoginForm } from '@helpers/login.helper';
 import {
   SAUCEDEMO_ACCOUNTS,
   SAUCEDEMO_PASSWORD,
 } from '@examples/saucedemo/test-data/saucedemo-accounts.data';
 
 test.describe('Inventory page visual baseline', { tag: '@visual' }, () => {
-  test.beforeEach(async ({ saucedemoLoginPage, saucedemoInventoryPage }) => {
+  test.beforeEach(async ({ page, saucedemoLoginPage, saucedemoInventoryPage }) => {
     await saucedemoLoginPage.open();
-    await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, SAUCEDEMO_PASSWORD);
+    await submitLoginForm(page, {
+      username: SAUCEDEMO_ACCOUNTS.standard,
+      password: SAUCEDEMO_PASSWORD,
+    });
     await saucedemoInventoryPage.title.waitFor();
   });
 

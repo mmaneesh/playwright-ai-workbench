@@ -1,6 +1,6 @@
-import { defineTarget } from '../../types/schemas/target.schema';
+import type { Target } from '../../types/schemas/target.schema';
 
-export default defineTarget({
+export default {
   name: 'billpay',
   aliases: ['billpay', 'gauravkhurana'],
   summary: 'Public bill-payment practice API (billers, bills, payments)',
@@ -51,4 +51,4 @@ export default defineTarget({
     'The full list of endpoints and methods beyond those the existing tests call',
     'Whether the recorded DELETE behaviour (405 and 409) still holds; not re-checked at Intake',
   ],
-});
+} satisfies Target;

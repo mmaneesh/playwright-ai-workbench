@@ -79,7 +79,7 @@ removal, the test says so plainly (a comment and the plan's Unknowns) and the us
 ## Procedure
 
 1. Write the page object / fixture / spec per `CORE_PRINCIPLES.md`; page objects follow its
-   "Page object pattern". Start from the steps recorded for the area in the plan, not from memory of the page. When a spec passes, set its area's row in the plan's "## Coverage map" to `Tested`, and make sure the area has a "## Depth record" row. A test of a failure case uses `failRequests` or `holdRequests` from `helpers/route.helper.ts`.
+   "Page object pattern". Start from the steps recorded for the area in the plan, not from memory of the page. When a spec passes, set its area's row in the plan's "## Coverage map" to `Tested`, and make sure the area has a "## Depth record" row. A test of a failure case fakes the failure with `page.route` (`route.abort`, or `route.fulfill` with a status).
 2. Format and check (`AGENTS.md`, Commands).
 3. Run the new spec against the real target. It passes green, or fails exactly
    as expected for a known defect (`test.fail()`, with the `DEF-ID` cited, placed as "Spec rules" says).

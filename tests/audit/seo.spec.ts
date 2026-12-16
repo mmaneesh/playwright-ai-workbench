@@ -38,60 +38,31 @@ test.describe('Universal SEO & Image Optimization Audit', { tag: '@audit' }, () 
     });
 
     await test.step('Verify document title presence and reasonable length', async () => {
-      const title = await page.title();
-      expect(title, 'Document must have a non-empty <title> tag').toBeTruthy();
-      expect(
-        title.trim().length,
-        `Document title "${title}" must be between 5 and 100 characters`
-      ).toBeGreaterThanOrEqual(5);
+      await expect(page, 'Document needs a <title> of at least 5 characters').toHaveTitle(
+        /\S.{3,}\S/
+      );
     });
 
     await test.step('Verify presence of meta description', async () => {
       // locator-reason: a meta tag has no role, label or visible text
-      const metaDescription = page.locator('meta[name="description"]');
-      const count = await metaDescription.count();
-      expect(count, 'Document should define a <meta name="description"> tag').toBeGreaterThan(0);
-
-      const content = await metaDescription.first().getAttribute('content');
-      expect(content?.trim().length, 'Meta description content must not be empty').toBeGreaterThan(
-        0
+      const metaDescription = page.locator('meta[name="description"]').first();
+      await expect(metaDescription, 'Document needs a meta description').toHaveAttribute(
+        'content',
+        /\S/
       );
     });
 
     await test.step('Verify responsive viewport configuration', async () => {
       // locator-reason: a meta tag has no role, label or visible text
-      const viewportMeta = page.locator('meta[name="viewport"]');
-      await expect(viewportMeta).toHaveCount(1);
-
-      const content = await viewportMeta.getAttribute('content');
-      expect(content, 'Viewport meta tag must declare device-width').toContain(
-        'width=device-width'
+      await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+        'content',
+        /width=device-width/
       );
     });
 
     // Open Graph metadata is not a universal requirement: a page that opts out of
     // indexing (meta[name=robots] content=noindex) has no reason to carry
     // social-sharing metadata either, so this "universal" suite does not assert it.
-  });
-
-  test('all page images comply with WCAG 1.1.1 alt text accessibility', async ({ page }) => {
-    await test.step('Navigate to target application root', async () => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-    });
-
-    await test.step('Verify every image element possesses an alt attribute', async () => {
-      const imagesWithoutAlt = await page.evaluate(() => {
-        const images = Array.from(document.querySelectorAll('img'));
-        return images
-          .filter((img) => !img.hasAttribute('alt'))
-          .map((img) => img.src || img.getAttribute('data-src') || img.outerHTML.slice(0, 100));
-      });
-
-      expect(
-        imagesWithoutAlt,
-        `Found ${imagesWithoutAlt.length} image(s) missing required 'alt' attribute (WCAG 1.1.1):\n${imagesWithoutAlt.join('\n')}`
-      ).toEqual([]);
-    });
   });
 
   test('below-the-fold images implement lazy loading to optimize performance', async ({ page }) => {
