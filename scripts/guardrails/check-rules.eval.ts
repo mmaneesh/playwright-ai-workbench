@@ -57,38 +57,43 @@ const cases: Case[] = [
     '// expect(true).toBe(true);',
   ].map((code) => ({ name: `can fail or is a comment: ${code}`, code, expectRule: null })),
   {
-    name: 'a spec that signs in from the environment without secretSafe is rejected',
+    name: 'a spec that signs in from the environment with the trace on is rejected',
     code: `const creds = credentialsFromEnv(auth);\nawait signIn(page, auth, creds);`,
     expectRule: 'SECRET_SAFE_REQUIRED',
   },
   {
-    name: 'a spec that opens key pages (may sign in) without secretSafe is rejected',
+    name: 'a spec that opens key pages (may sign in) with the trace on is rejected',
     code: `await openKeyPage(page, target, keyPage);`,
     expectRule: 'SECRET_SAFE_REQUIRED',
   },
   {
-    name: 'a spec that signs in from the environment with secretSafe passes',
-    code: `secretSafe(test, target);\nconst creds = credentialsFromEnv(auth);`,
+    name: 'a spec that signs in from the environment with the trace off passes',
+    code: `test.use({ trace: 'off' });\nconst creds = credentialsFromEnv(auth);`,
     expectRule: null,
   },
   {
-    name: 'secretSafe only in a comment does not count',
-    code: `// secretSafe(test, target);\nconst creds = credentialsFromEnv(auth);`,
+    name: 'trace off only in a comment does not count',
+    code: `// test.use({ trace: 'off' });\nconst creds = credentialsFromEnv(auth);`,
     expectRule: 'SECRET_SAFE_REQUIRED',
   },
   {
-    name: 'a hand-written process.env read of a password without secretSafe is rejected',
+    name: 'a hand-written process.env read of a password with the trace on is rejected',
     code: `await page.getByLabel('Password').fill(process.env.APP_PASSWORD ?? '');`,
     expectRule: 'SECRET_SAFE_REQUIRED',
   },
   {
-    name: 'a hand-written indexed process.env read without secretSafe is rejected',
+    name: 'a hand-written indexed process.env read with the trace on is rejected',
     code: `const value = process.env[auth.passwordEnv];`,
     expectRule: 'SECRET_SAFE_REQUIRED',
   },
   {
-    name: 'a hand-written process.env read of a token with secretSafe passes',
-    code: `secretSafe(test, target);\nconst token = process.env.API_TOKEN;`,
+    name: 'a trace kept on failure does not count',
+    code: `test.use({ trace: 'retain-on-failure' });\nconst creds = credentialsFromEnv(auth);`,
+    expectRule: 'SECRET_SAFE_REQUIRED',
+  },
+  {
+    name: 'a hand-written process.env read of a token with the trace off passes',
+    code: `test.use({ trace: 'off' });\nconst token = process.env.API_TOKEN;`,
     expectRule: null,
   },
   {
@@ -102,7 +107,7 @@ const cases: Case[] = [
     expectRule: null,
   },
   {
-    name: 'a setup file is not judged by the secretSafe rule',
+    name: 'a setup file is not judged by the secret-safe rule',
     code: `const creds = credentialsFromEnv(auth);`,
     file: 'tests/ui/login.setup.ts',
     expectRule: null,

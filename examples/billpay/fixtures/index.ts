@@ -1,6 +1,6 @@
 import '@helpers/env.helper';
 import { test as base, type APIRequestContext } from '@playwright/test';
-import { apiKeyFor, baseUrlFor } from '@helpers/target.helper';
+import { apiKeyOf, baseUrlFor, targetFor } from '@helpers/target.helper';
 import { UserResponseSchema } from '../types/schemas/user.schema';
 import {
   PaymentMethodResponseSchema,
@@ -27,7 +27,7 @@ type ApiFixtures = {
 
 export const test = base.extend<ApiFixtures>({
   authedRequest: async ({ playwright }, use) => {
-    const key = await apiKeyFor();
+    const key = apiKeyOf(await targetFor('api'), process.env);
     const context = await playwright.request.newContext({
       baseURL: await baseUrlFor('api'),
       extraHTTPHeaders: {

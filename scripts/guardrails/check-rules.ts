@@ -182,19 +182,19 @@ export function checkContent(filePath: string, content: string): Violation[] {
 // A spec that signs in with credentials from the environment (credentialsFromEnv, or a
 // hand-written process.env read of a secret) or
 // through the baseline helper (openKeyPage, which signs in when a page needs it) must call
-// secretSafe, so it records no trace of what it typed. Setup files are covered by the
+// test.use({ trace: 'off' }), so it records no trace of what it typed. Setup files are covered by the
 // `setup` project, and the helpers by the specs that call them, so only *.spec.ts is judged.
 // A hand-written read of a secret-looking variable (process.env.APP_PASSWORD, or an indexed
 // process.env[name], whose name cannot be judged) counts the same: the spec is about to type it.
 const SIGNS_IN =
   /\b(credentialsFromEnv|openKeyPage)\s*\(|\bprocess\.env\.\w*(PASS|SECRET|TOKEN|KEY|CRED)\w*|\bprocess\.env\s*\[/i;
-const SECRET_SAFE = /\bsecretSafe\s*\(/;
+const TRACE_OFF = /\btest\.use\(\s*\{[^}]*\btrace\s*:\s*['"]off['"]/;
 
 function checkSecretSafe(filePath: string, content: string): Violation[] {
   if (!filePath.endsWith('.spec.ts')) return [];
   const lines = content.split('\n');
   const code = lines.filter((line) => !isComment(line));
-  if (code.some((line) => SECRET_SAFE.test(line))) return [];
+  if (TRACE_OFF.test(code.join('\n'))) return [];
   const index = lines.findIndex((line) => !isComment(line) && SIGNS_IN.test(line));
   if (index === -1) return [];
   return [
@@ -221,26 +221,6 @@ function checkAssertions(filePath: string, content: string): Violation[] {
 function scanFile(filePath: string): Violation[] {
   const content = fs.readFileSync(filePath, 'utf-8');
   return checkContent(filePath, content);
-}
-
-function walkDir(dir: string, fileList: string[] = []): string[] {
-  if (!fs.existsSync(dir)) return fileList;
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (
-        !['node_modules', '.git', 'test-results', 'playwright-report', 'dist'].includes(entry.name)
-      ) {
-        walkDir(fullPath, fileList);
-      }
-    } else if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.js'))) {
-      fileList.push(fullPath);
-    }
-  }
-
-  return fileList;
 }
 
 function checkJsonTestData(): Violation[] {
@@ -311,7 +291,7 @@ async function handleClaudeHook(): Promise<void> {
         .join('\n');
     }
 
-    // An Edit shows only a fragment, which cannot show whether the file calls secretSafe.
+    // An Edit shows only a fragment, which cannot show whether the file turns tracing off.
     const violations = checkContent(targetPath, textToCheck).filter(
       (v) => v.rule !== 'SECRET_SAFE_REQUIRED' || payload.tool_name === 'Write'
     );
@@ -341,7 +321,12 @@ function handleFileScan(): void {
   const targetDirs = ['tests', 'page-objects', 'fixtures', 'test-data', 'helpers', 'examples'].map(
     (d) => path.resolve(d)
   );
-  const filesToScan = targetDirs.flatMap((d) => walkDir(d));
+  const filesToScan = targetDirs
+    .filter((dir) => fs.existsSync(dir))
+    .flatMap((dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile() && /\.[tj]s$/.test(entry.name))
+    .map((entry) => path.join(entry.parentPath, entry.name))
+    .filter((file) => !/[/\\](node_modules|test-results|playwright-report|dist)[/\\]/.test(file));
 
   const codeViolations = filesToScan.flatMap((file) => scanFile(file));
   const jsonViolations = checkJsonTestData();

@@ -1,18 +1,24 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
+import { submitLoginForm } from '@helpers/login.helper';
 import {
   SAUCEDEMO_ACCOUNTS,
   SAUCEDEMO_PASSWORD,
 } from '@examples/saucedemo/test-data/saucedemo-accounts.data';
 
 test.describe('Cart page visual baseline', { tag: '@visual' }, () => {
-  test.beforeEach(async ({ saucedemoLoginPage, saucedemoInventoryPage, saucedemoCartPage }) => {
-    await saucedemoLoginPage.open();
-    await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, SAUCEDEMO_PASSWORD);
-    await saucedemoInventoryPage.addToCart('sauce-labs-backpack');
-    await saucedemoInventoryPage.addToCart('sauce-labs-bike-light');
-    await saucedemoInventoryPage.openCart();
-    await saucedemoCartPage.title.waitFor();
-  });
+  test.beforeEach(
+    async ({ page, saucedemoLoginPage, saucedemoInventoryPage, saucedemoCartPage }) => {
+      await saucedemoLoginPage.open();
+      await submitLoginForm(page, {
+        username: SAUCEDEMO_ACCOUNTS.standard,
+        password: SAUCEDEMO_PASSWORD,
+      });
+      await saucedemoInventoryPage.addToCartButton('sauce-labs-backpack').click();
+      await saucedemoInventoryPage.addToCartButton('sauce-labs-bike-light').click();
+      await saucedemoInventoryPage.cartLink.click();
+      await saucedemoCartPage.title.waitFor();
+    }
+  );
 
   test(
     'SC-013 the cart with two items matches its visual baseline',

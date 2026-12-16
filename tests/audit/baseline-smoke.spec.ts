@@ -1,9 +1,10 @@
 import { test, expect } from '@fixtures';
-import { secretSafe } from '@helpers/secret.helper';
-import { baselineTarget, openKeyPage, statusProblem } from '@helpers/baseline.helper';
+import { targetFor } from '@helpers/target.helper';
+import { openKeyPage, statusProblem } from '@helpers/baseline.helper';
 
-const target = await baselineTarget();
-secretSafe(test, target);
+const target = await targetFor('ui');
+// May sign in: a trace would record every typed value.
+test.use({ trace: 'off' });
 
 test.describe('Baseline smoke', { tag: '@baseline' }, () => {
   test('every key page loads without errors', async ({ page }) => {

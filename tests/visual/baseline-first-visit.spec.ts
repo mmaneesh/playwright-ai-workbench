@@ -1,9 +1,10 @@
 import { test, expect } from '@fixtures';
-import { secretSafe } from '@helpers/secret.helper';
-import { baselineTarget, openKeyPage } from '@helpers/baseline.helper';
+import { targetFor } from '@helpers/target.helper';
+import { openKeyPage } from '@helpers/baseline.helper';
 
-const target = await baselineTarget();
-secretSafe(test, target);
+const target = await targetFor('ui');
+// May sign in: a trace would record every typed value.
+test.use({ trace: 'off' });
 
 test.describe('Baseline first visit', { tag: ['@visual', '@baseline'] }, () => {
   for (const keyPage of target.ui.keyPages) {
@@ -16,12 +17,11 @@ test.describe('Baseline first visit', { tag: ['@visual', '@baseline'] }, () => {
 
       await test.step('Compare against the baseline screenshot', async () => {
         // Per platform: linux baselines are committed, local ones are ignored.
-        await expect(page).toHaveScreenshot([
-          'baseline',
-          target.name,
-          process.platform,
-          `${slug}.png`,
-        ]);
+        // Tighter than the config: these are recorded and compared on the same platform.
+        await expect(page).toHaveScreenshot(
+          ['baseline', target.name, process.platform, `${slug}.png`],
+          { maxDiffPixelRatio: 0.002 }
+        );
       });
     });
   }

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { TestInfo } from '@playwright/test';
-import { knownDefectNodes, reportKnownNodes, splitKnown } from '../../helpers/baseline.helper';
+import { knownDefectNodes, splitKnown } from '../../helpers/baseline.helper';
 import {
   apiKeyOf,
   exampleNames,
@@ -11,7 +10,7 @@ import {
   pickTarget,
 } from '../../helpers/target.helper';
 import RedactReporter from '../../helpers/redact.reporter';
-import { secretNames, secretSafe, traceFor } from '../../helpers/secret.helper';
+import { apiTrace, secretNames } from '../../helpers/secret.helper';
 import { sessionFile } from '../../helpers/session.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins } from '../targets/origins';
@@ -52,7 +51,11 @@ function reject(label: string, change: object, message: RegExp): void {
 }
 
 expectName('a valid file is accepted', () => parseTarget(web, 'fixture'), 'web-one');
-reject('a missing field is rejected', { scope: undefined }, /scope: (Required|Invalid input)/);
+reject(
+  'a missing field is rejected',
+  { scope: undefined },
+  /(Required|Invalid input)[^\n]*\n\s+→ at scope/
+);
 reject('a file with no surface is rejected', { ui: undefined }, /at least one surface/);
 expectName(
   'addresses per environment are accepted',
@@ -73,7 +76,7 @@ reject('an unknown key is rejected', { password: 'hunter2' }, /Unrecognized key.
 reject(
   'a secret value where a variable name belongs is rejected',
   { auth: { ...web.auth, passwordEnv: 'secret_value' } },
-  /passwordEnv: must name an environment variable/
+  /must name an environment variable[^\n]*\n\s+→ at auth\.passwordEnv/
 );
 reject(
   'a secret key inside auth is rejected',
@@ -121,17 +124,17 @@ reject(
       keyPages: [{ path: '/', requiresLogin: false, expectStatus: { status: 404 } }],
     },
   },
-  /expectStatus\.reason: (Required|Invalid input)/
+  /(Required|Invalid input)[^\n]*\n\s+→ at ui\.keyPages\[0\]\.expectStatus\.reason/
 );
 reject(
   'a known defect without a reason is rejected',
   { knownDefects: [{ check: 'accessibility', rule: 'label', recordedOn: '2026-01-01' }] },
-  /knownDefects\.0\.reason: (Required|Invalid input)/
+  /(Required|Invalid input)[^\n]*\n\s+→ at knownDefects\[0\]\.reason/
 );
 reject(
   'a known defect for a check that cannot use it is rejected',
   { knownDefects: [{ check: 'smoke', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
-  /knownDefects\.0\.check/
+  /knownDefects\[0\]\.check/
 );
 
 const known = [
@@ -182,7 +185,7 @@ expectSplit(
 reject(
   'a known defect without selectors is rejected',
   { knownDefects: [{ check: 'accessibility', rule: 'x', reason: 'y', recordedOn: '2026-01-01' }] },
-  /knownDefects\.0\.selectors: (Required|Invalid input)/
+  /(Required|Invalid input)[^\n]*\n\s+→ at knownDefects\[0\]\.selectors/
 );
 
 const axeRule = (id: string, ...selectors: string[]) => ({
@@ -199,23 +202,6 @@ void test('known-defect nodes are listed with their axe bucket, and only those',
     ['/p label [violations] #a', '/p label [incomplete] .b']
   );
 });
-
-function expectReport(label: string, lines: string[], listed: typeof known, want: string): void {
-  void test(label, async () => {
-    const attached: string[] = [];
-    const testInfo = {
-      attach: async (name: string, options: { body: string }) => {
-        attached.push(`${name}=${options.body}`);
-      },
-    };
-    await reportKnownNodes(testInfo as unknown as TestInfo, lines, listed);
-    assert.equal(attached.join(), want);
-  });
-}
-
-expectReport('node lines are attached', ['a', 'b'], known, 'known-defect-nodes=a\nb');
-expectReport('no nodes is stated', [], known, 'known-defect-nodes=none found');
-expectReport('nothing is attached without known defects', ['a'], [], '');
 
 function expectFound(label: string, content: string, count: number): void {
   void test(label, () => assert.equal(hardcodedOrigins(content).length, count));
@@ -306,12 +292,7 @@ for (const [target, trace] of [
 ] as const) {
   const { method } = target.auth;
   void test(`an API run with auth ${method} has trace ${trace}`, () =>
-    assert.equal(traceFor(target), trace));
-  void test(`secretSafe turns the trace off with auth ${method}`, () => {
-    const used: unknown[] = [];
-    secretSafe({ use: (options: unknown) => used.push(options) }, target);
-    assert.deepEqual(used, [{ trace: 'off' }]);
-  });
+    assert.equal(apiTrace(target), trace));
 }
 
 void test('the redact reporter scrubs a secret from errors, step titles and attachments', () => {

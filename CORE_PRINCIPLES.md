@@ -27,6 +27,8 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 
 ## 2. Code Standards
 
+Use the Playwright or Node built-in; a helper must name what the built-in can't do.
+
 Native Playwright, modular composition, and high-signal diagnostics.
 
 <!-- prettier-ignore -->
@@ -60,7 +62,7 @@ Eliminate flakiness, coupling, and maintenance nightmares.
 | **No Skip** | Never use `test.skip()`. A check that sometimes doesn't apply must be designed to hold vacuously true (see Code Standards: Universal checks), never silently skipped. |
 | **No Conditional** | Never use `if`/branching inside a test body. A test's path must be fixed by its setup (fixtures, project config), not decided at runtime by what the page happens to contain. |
 | **No Fixme** | Never use `test.fixme()`. A failing test is reported, not parked. |
-| **Secret Safe** | A spec that signs in with credentials from the environment (`credentialsFromEnv`, `openKeyPage`, which signs in when a page needs it, or a hand-written `process.env` read of a secret-looking name or an indexed `process.env[...]`) must call `secretSafe(test, target)` (`helpers/secret.helper.ts`), so it records no trace of what it typed. Checked by `guardrails:check` (rule `SECRET_SAFE_REQUIRED`). |
+| **Secret Safe** | A spec that signs in with credentials from the environment (`credentialsFromEnv`, `openKeyPage`, which signs in when a page needs it, or a hand-written `process.env` read of a secret-looking name or an indexed `process.env[...]`) must call `test.use({ trace: 'off' })`, so it records no trace of what it typed. Checked by `guardrails:check` (rule `SECRET_SAFE_REQUIRED`). |
 | **No Added Retries** | Never add retries or lengthen a timeout to turn a failing test green. |
 | **No Unproven Change** | Never change an expected value without evidence from a documented contract, the target file or a defect entry. |
 
@@ -149,7 +151,7 @@ How tests are organised, so every scenario is traceable and every test stays ind
 | **Spec files** | One spec file per feature area, in the folder for its level, named after the area. |
 | **Grouping** | Group the tests of one feature area in a `test.describe` named after the area. Setup shared by the group lives inside it. |
 | **Independence** | Every test runs alone and in any order. No shared mutable state between tests. Mechanically checked in CI by the `independence-check` job (`--repeat-each=2 --workers=4 --retries=0`), not just asserted here. |
-| **Page objects** | They expose locators and actions, never assertions. No raw selectors outside page objects. |
+| **Page objects** | They hold locators, never assertions; tests act on them with Playwright built-ins. No raw selectors outside page objects. |
 | **Locator order** | Role, then label, then text or placeholder, then the configured test-id attribute, then a stable unique id or `data-*` as a last resort. Never XPath or CSS chains. Each step below the first carries a one-line reason as a comment on the locator. The reason for a raw `#id` is the comment `// locator-reason: <why>` directly above the line or its statement; the checker enforces it. |
 | **Known defects** | A test for an already-logged, open defect in `docs/targets/<site>-defects.md` calls `test.fail()` with a `defect` annotation naming the `DEF-ID`, so CI reports an expected failure instead of blocking the build. Remove `test.fail()` only once the defect moves to `Remediated`, then re-verify with a clean run before `Verified`. |
 | **Eventual consistency** | An assertion that depends on asynchronous backend processing (a status that transitions after a write) uses `expect.poll()`, never a single immediate assertion and never `waitForTimeout`. |
@@ -158,8 +160,10 @@ How tests are organised, so every scenario is traceable and every test stays ind
 
 Every page object declares its locators as `readonly` `Locator` fields, set in the
 constructor, each with `.describe()`. A `// locator-reason:` comment sits above any
-locator that cannot use a role or a label. Actions are `async` methods. No assertions,
-and no getter accessors (`get x()`); `npm run guardrails:check` rejects a getter.
+locator that cannot use a role or a label; a locator that takes a value is a method that
+returns a `Locator`. A single action is the built-in on the locator
+(`await cart.checkoutButton.click()`); add a method only for several steps together.
+No assertions, and no getter accessors (`get x()`); `npm run guardrails:check` rejects a getter.
 
 ```ts
 export class ExamplePage {

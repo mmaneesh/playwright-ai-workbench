@@ -15,7 +15,7 @@ test.describe('Cart', () => {
     { tag: '@smoke', annotation: [{ type: 'scenario', description: 'SC-003' }] },
     async ({ saucedemoInventoryPage, saucedemoCartPage }) => {
       await test.step('Add the backpack to the cart', async () => {
-        await saucedemoInventoryPage.addToCart(BACKPACK_SLUG);
+        await saucedemoInventoryPage.addToCartButton(BACKPACK_SLUG).click();
       });
 
       await test.step('Verify the header badge shows one item', async () => {
@@ -23,7 +23,7 @@ test.describe('Cart', () => {
       });
 
       await test.step('Open the cart and verify the item is listed', async () => {
-        await saucedemoInventoryPage.openCart();
+        await saucedemoInventoryPage.cartLink.click();
         await expect(saucedemoCartPage.cartItems).toHaveCount(1);
       });
     }
@@ -32,7 +32,7 @@ test.describe('Cart', () => {
   test.describe('with one item in the cart', () => {
     test.beforeEach(async ({ saucedemoInventoryPage }) => {
       await test.step('Add the backpack to the cart', async () => {
-        await saucedemoInventoryPage.addToCart(BACKPACK_SLUG);
+        await saucedemoInventoryPage.addToCartButton(BACKPACK_SLUG).click();
         await expect(saucedemoInventoryPage.cartBadge).toHaveText('1');
       });
     });
@@ -42,8 +42,8 @@ test.describe('Cart', () => {
       { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-004' }] },
       async ({ saucedemoInventoryPage, saucedemoCartPage }) => {
         await test.step('Open the cart and remove the item', async () => {
-          await saucedemoInventoryPage.openCart();
-          await saucedemoCartPage.removeItem(BACKPACK_SLUG);
+          await saucedemoInventoryPage.cartLink.click();
+          await saucedemoCartPage.removeButton(BACKPACK_SLUG).click();
         });
 
         await test.step('Verify the cart is empty and the badge is gone', async () => {

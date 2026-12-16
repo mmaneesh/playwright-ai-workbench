@@ -1,4 +1,4 @@
-import { loadTargets, pickTarget } from './target.helper';
+import { targetFor } from './target.helper';
 
 // The one owner of the saved-session path (docs/INTENT.md §1, Login): one file per app,
 // and per environment when ENV is set. The start skill, the UI config and every setup
@@ -9,6 +9,5 @@ export function sessionFile(targetName: string, env = process.env.ENV): string {
 }
 
 export async function sessionFileFor(): Promise<string> {
-  const target = pickTarget(await loadTargets(), 'ui', process.env.TARGET);
-  return sessionFile(target.name);
+  return sessionFile((await targetFor('ui')).name);
 }

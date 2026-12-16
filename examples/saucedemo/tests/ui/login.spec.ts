@@ -1,4 +1,5 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
+import { submitLoginForm } from '@helpers/login.helper';
 import {
   SAUCEDEMO_ACCOUNTS,
   SAUCEDEMO_PASSWORD,
@@ -12,9 +13,12 @@ test.describe('Login', () => {
   test(
     'SC-001 valid credentials reach the inventory page',
     { tag: '@smoke', annotation: [{ type: 'scenario', description: 'SC-001' }] },
-    async ({ page, saucedemoLoginPage, saucedemoInventoryPage }) => {
+    async ({ page, saucedemoInventoryPage }) => {
       await test.step('Log in as standard_user', async () => {
-        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, SAUCEDEMO_PASSWORD);
+        await submitLoginForm(page, {
+          username: SAUCEDEMO_ACCOUNTS.standard,
+          password: SAUCEDEMO_PASSWORD,
+        });
       });
 
       await test.step('Verify the inventory page loads', async () => {
@@ -29,7 +33,10 @@ test.describe('Login', () => {
     { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-002' }] },
     async ({ page, saucedemoLoginPage }) => {
       await test.step('Log in as locked_out_user', async () => {
-        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.lockedOut, SAUCEDEMO_PASSWORD);
+        await submitLoginForm(page, {
+          username: SAUCEDEMO_ACCOUNTS.lockedOut,
+          password: SAUCEDEMO_PASSWORD,
+        });
       });
 
       await test.step('Verify an accessible lockout error and no navigation', async () => {
@@ -44,7 +51,7 @@ test.describe('Login', () => {
     { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-016' }] },
     async ({ page, saucedemoLoginPage }) => {
       await test.step('Submit with both fields empty', async () => {
-        await saucedemoLoginPage.login('', '');
+        await submitLoginForm(page, { username: '', password: '' });
       });
 
       await test.step('Verify the username error and no navigation', async () => {
@@ -59,7 +66,10 @@ test.describe('Login', () => {
     { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-017' }] },
     async ({ page, saucedemoLoginPage }) => {
       await test.step('Log in as standard_user with a wrong password', async () => {
-        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, 'not-the-password');
+        await submitLoginForm(page, {
+          username: SAUCEDEMO_ACCOUNTS.standard,
+          password: 'not-the-password',
+        });
       });
 
       await test.step('Verify the mismatch error and no navigation', async () => {
@@ -76,7 +86,7 @@ test.describe('Login', () => {
     { tag: '@regression', annotation: [{ type: 'scenario', description: 'SC-018' }] },
     async ({ page, saucedemoLoginPage }) => {
       await test.step('Submit standard_user with an empty password', async () => {
-        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, '');
+        await submitLoginForm(page, { username: SAUCEDEMO_ACCOUNTS.standard, password: '' });
       });
 
       await test.step('Verify the password error and no navigation', async () => {

@@ -33,6 +33,8 @@ where a real decision is being made.
 - Every stage has a Definition of Done and a stop condition
   (`docs/INTENT.md` §4). Complete the goal, or stop with a precise, actionable
   reason why not - never trail off with silent, unexplained partial work.
+- Use the Playwright or Node built-in; a helper must name what the built-in
+  can't do.
 - The process layer (this file, `CORE_PRINCIPLES.md`, every agent and skill)
   must never name a specific target - checked by `npm run docs:check`
   (`docs/INTENT.md` §2).

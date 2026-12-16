@@ -1,4 +1,5 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
+import { submitLoginForm } from '@helpers/login.helper';
 import {
   SAUCEDEMO_ACCOUNTS,
   SAUCEDEMO_PASSWORD,
@@ -7,16 +8,20 @@ import {
 test.describe('Checkout visual baseline', { tag: '@visual' }, () => {
   test.beforeEach(
     async ({
+      page,
       saucedemoLoginPage,
       saucedemoInventoryPage,
       saucedemoCartPage,
       saucedemoCheckoutPage,
     }) => {
       await saucedemoLoginPage.open();
-      await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.standard, SAUCEDEMO_PASSWORD);
-      await saucedemoInventoryPage.addToCart('sauce-labs-backpack');
-      await saucedemoInventoryPage.openCart();
-      await saucedemoCartPage.checkout();
+      await submitLoginForm(page, {
+        username: SAUCEDEMO_ACCOUNTS.standard,
+        password: SAUCEDEMO_PASSWORD,
+      });
+      await saucedemoInventoryPage.addToCartButton('sauce-labs-backpack').click();
+      await saucedemoInventoryPage.cartLink.click();
+      await saucedemoCartPage.checkoutButton.click();
       await saucedemoCheckoutPage.firstNameInput.waitFor();
     }
   );
@@ -37,7 +42,7 @@ test.describe('Checkout visual baseline', { tag: '@visual' }, () => {
     async ({ page, saucedemoCheckoutPage }) => {
       await test.step('Advance to the overview step', async () => {
         await saucedemoCheckoutPage.fillInfo('Jane', 'Doe', '12345');
-        await saucedemoCheckoutPage.continueToOverview();
+        await saucedemoCheckoutPage.continueButton.click();
         await saucedemoCheckoutPage.totalLabel.waitFor();
       });
 

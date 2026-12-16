@@ -23,10 +23,10 @@ const results: string[] = [];
 let failed = false;
 let ran = 0;
 
-function run(label: string, config: string, args: string[]): boolean {
+function run(label: string, config: string, args: string[], name = config): boolean {
   console.log(`\n== ${label} ==`);
   const command = ['playwright', 'test', `--config=config/playwright.${config}.config.ts`];
-  const json = path.resolve('test-results', `baseline-${config}.json`);
+  const json = path.resolve('test-results', `baseline-${name}.json`);
   fs.rmSync(json, { force: true });
   // The redact reporter first: it scrubs this target's secrets from what a test leaves behind.
   const flags = [
@@ -42,7 +42,7 @@ function run(label: string, config: string, args: string[]): boolean {
     env: {
       ...env,
       REDACT_ENV_NAMES: redactNames,
-      PLAYWRIGHT_HTML_OUTPUT_DIR: path.resolve('playwright-report', config),
+      PLAYWRIGHT_HTML_OUTPUT_DIR: path.resolve('playwright-report', name),
       PLAYWRIGHT_HTML_OPEN: 'never',
       PLAYWRIGHT_JSON_OUTPUT_NAME: json,
     },
@@ -53,7 +53,7 @@ function run(label: string, config: string, args: string[]): boolean {
   ran++;
   failed ||= !ok;
   const why = status === 0 && !ok ? ': no test passed' : '';
-  results.push(`${label}: ${ok ? 'passed' : `FAILED${why}`} (playwright-report/${config})`);
+  results.push(`${label}: ${ok ? 'passed' : `FAILED${why}`} (playwright-report/${name})`);
   return ok;
 }
 
@@ -75,11 +75,14 @@ function baselineImages(name: string): number {
 }
 
 if (target.ui) {
-  const healthy = run('smoke, accessibility, performance', 'audit', ['--grep', '@baseline']);
+  // Page load runs on its own: it alone decides whether screenshots may be recorded.
+  const smoke = 'Baseline smoke';
+  const healthy = run('page load', 'audit', ['--grep', smoke], 'audit-pages');
+  run('accessibility, performance', 'audit', ['--grep', '@baseline', '--grep-invert', smoke]);
   const first = baselineImages(target.name) === 0;
   // A broken page must never become the reference.
   if (first && !healthy) {
-    results.push('first-visit visual: not recorded: the checks above failed');
+    results.push('first-visit visual: not recorded: the page-load check failed');
   } else {
     const update = `--update-snapshots=${first ? 'all' : 'none'}`;
     const ok = run('first-visit visual', 'visual', ['--grep', '@baseline', update]);

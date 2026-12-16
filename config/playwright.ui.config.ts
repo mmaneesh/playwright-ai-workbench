@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { testDirFor } from '../helpers/suite.helper';
 import { redactReporter } from '../helpers/secret.helper';
 import { sessionFileFor } from '../helpers/session.helper';
-import { baseUrlFor, testIdAttributeFor } from '../helpers/target.helper';
+import { baseUrlFor, targetFor } from '../helpers/target.helper';
 
 const redact = await redactReporter('ui');
 const session = await sessionFileFor();
@@ -23,7 +23,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: await baseUrlFor('ui'),
-    testIdAttribute: await testIdAttributeFor('ui'),
+    // From the target file; undefined keeps Playwright's default.
+    testIdAttribute: (await targetFor('ui')).ui.testIdAttribute,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

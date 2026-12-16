@@ -55,7 +55,7 @@ ENV=stg TARGET=<name> npm run test:ui
 
 - **Stored, git-ignored:** `.env` and `env-config/<name>.env` (all but the blank `env-config/example.env`), and `playwright/.auth/`. Start `.env` from the blank `.env.example`.
 - **In the target file:** only the names of the variables (`usernameEnv`, `passwordEnv`, `keyEnv`), never values.
-- **Never in a test, fixture, target file or report:** a password, key or token. A spec that signs in with credentials from the environment calls `secretSafe(test, target)` (`helpers/secret.helper.ts`) so it records no trace. `npm run check` fails a spec that signs in without it. `helpers/redact.reporter.ts` scrubs the target's password and key from error messages, step titles and text attachments.
+- **Never in a test, fixture, target file or report:** a password, key or token. A spec that signs in with credentials from the environment calls `test.use({ trace: 'off' })` so it records no trace. `npm run check` fails a spec that signs in without it. `helpers/redact.reporter.ts` scrubs the target's password and key from error messages, step titles and text attachments.
 - **Never typed in chat.** The agent never reads `.env` or session files.
 - **In CI:** use GitHub secrets named as in the target file. The agent tells you which to add and never adds them.
 - **Public demo values** (login names and a demo key of the example apps) are in `examples/<app>/demo.env`. They are shown on those demo sites themselves and are used only when an example runs.
@@ -86,14 +86,14 @@ To check your web app for accessibility, speed and search-engine basics, ask the
 The first run writes only UI tests. It does not run the audit or record screenshots; ask the agent to.
 
 - **Audit** (ready-made, reads your target file): `TARGET=<name> npm run test:audit`. Report: `playwright-report/audit`.
-- **Visual:** `npm run test:visual` runs only visual tests written for your app, and the ready-made `baseline-*` file is left out, so a new app has none and the run ends with "No tests found". `TARGET=<name> npm run test:baseline` is the visual coverage a new app has: one screenshot of the first visit to each key page, at three sizes, in Chromium. The first run only records, and only if its other page checks passed; later runs compare. Screenshots recorded on macOS or Windows are git-ignored.
+- **Visual:** `npm run test:visual` runs only visual tests written for your app, and the ready-made `baseline-*` file is left out, so a new app has none and the run ends with "No tests found". `TARGET=<name> npm run test:baseline` is the visual coverage a new app has: one screenshot of the first visit to each key page, at three sizes, in Chromium. The first run only records, and only if every key page loads (accessibility or speed findings do not block it); later runs compare and fail when more than 0.2% of pixels differ. For a page with moving data, drop it from `keyPages` (the audit then skips it too) or write your own visual test with a `mask`. Screenshots recorded on macOS or Windows are git-ignored.
 
 ### What the audit covers
 
 It runs in Chromium at 1280x720.
 
 - The accessibility scan and web vitals (page speed measures) visit every key page in the target file.
-- The form-label, page-language and three SEO (search) checks visit only `/`, signed out.
+- The two SEO (search) checks visit only `/`, signed out. Form labels, page language and image text are part of the accessibility scan, so list `/` in `keyPages`.
 - A key page with `requiresLogin` is signed in to with the form login values from the environment; key pages listed after it are then visited signed in too.
 - No saved session is used. With SSO or a one-time code, a `requiresLogin` page stops the scan with an error.
 - Apart from `/`, pages not listed as key pages are not audited.

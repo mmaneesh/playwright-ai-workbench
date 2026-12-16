@@ -10,7 +10,7 @@ It is for starting a new test suite for a web app or API. Bringing in an existin
 
 - **An agent** (the coding agent you bring) does the work and types the commands. You do not run terminal commands for the first test.
 - **Skills** (`.agents/skills/`) are short step lists for each job: `start`, `change`, `explore`, `scenarios`, `test-spec`, `heal`, `pr-review`, `claims-audit`. Two standing agents, `explorer` and `verifier`, exist only where isolation or restricted permissions matter.
-- **Guardrails** stop bad tests mechanically: a rules checker (no fixed waits, no XPath, no `any`, no sign-in without `secretSafe`), a docs checker, lint, format and typecheck. `npm run check` runs them all.
+- **Guardrails** stop bad tests mechanically: a rules checker (no fixed waits, no XPath, no `any`, no sign-in with tracing on), a docs checker, lint, format and typecheck. `npm run check` runs them all.
 - **Playwright** runs the tests. A browser server (`@playwright/mcp`, configured in `.mcp.json`) lets the agent look at the live app.
 
 The first-time journey, step by step (`docs/INTENT.md` §1 owns it):

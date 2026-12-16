@@ -46,18 +46,4 @@ export class SaucedemoCheckoutPage {
     await this.lastNameInput.fill(lastName);
     await this.postalCodeInput.fill(postalCode);
   }
-
-  async continueToOverview(): Promise<void> {
-    await this.continueButton.click();
-  }
-
-  // For DEF-001 (examples/saucedemo/saucedemo-defects.md): pressing Enter here currently
-  // triggers "Cancel", not "Continue". This method exists to reproduce that, not to work around it.
-  async submitWithEnterKey(): Promise<void> {
-    await this.postalCodeInput.press('Enter');
-  }
-
-  async finish(): Promise<void> {
-    await this.finishButton.click();
-  }
 }

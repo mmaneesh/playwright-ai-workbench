@@ -1,6 +1,6 @@
-import dotenv from 'dotenv';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 import { ENV_NAME } from '../types/schemas/target.schema';
 import { exampleNames } from './target.helper';
 
@@ -25,12 +25,12 @@ if (name) {
   if (!ENV_NAME.test(name) || name === 'example' || !fs.existsSync(file)) {
     stop(`ENV=${name} has no file in env-config/ (found: ${found.join(', ') || 'none'})`);
   }
-  dotenv.config({ path: file });
+  process.loadEnvFile(file);
   // Workers and the baseline's child runs inherit this marker, so the line prints once.
   if (!process.env.ENV_ANNOUNCED) console.log(`Environment: ${name} (env-config/${name}.env)`);
   process.env.ENV_ANNOUNCED = '1';
-} else {
-  dotenv.config();
+} else if (fs.existsSync('.env')) {
+  process.loadEnvFile('.env');
 }
 
 // EXAMPLE=<app> runs one example app (examples/<app>/) and nothing of the user's own.
@@ -44,7 +44,7 @@ if (example) {
   // The example's public demo values (login names, demo key) fill any variable still empty.
   const demo = fileURLToPath(new URL(`../examples/${example}/demo.env`, import.meta.url));
   if (fs.existsSync(demo)) {
-    for (const [key, value] of Object.entries(dotenv.parse(fs.readFileSync(demo)))) {
+    for (const [key, value] of Object.entries(parseEnv(fs.readFileSync(demo, 'utf-8')))) {
       if (!process.env[key]) process.env[key] = value;
     }
   }

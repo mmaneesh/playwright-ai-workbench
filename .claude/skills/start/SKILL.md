@@ -108,12 +108,12 @@ database-only target is not supported yet (`docs/INTENT.md` §8): say so.
    (a UI example under `examples/` has one), and name those specs
    `*.authenticated.spec.ts`. Test data: ask what may be created, use unique values, and say so when
    cleanup is not possible. Never put a password in a spec or a report. A spec that signs in with
-   credentials from the environment calls `secretSafe(test, target)` (from
-   `helpers/secret.helper.ts`) so it records no trace. Assert every
+   credentials from the environment calls
+   `test.use({ trace: 'off' })` so it records no trace. Assert every
    part of the approved expected results; do not drop one silently. When the target
    file names `usernameEnv` and the app shows who is signed in, assert the exact value
    read from that environment variable, never only its shape (such as "looks like an
-   email"), with `secretSafe` where it applies. If the app
+   email"), with the trace off where it applies. If the app
    shows something else (a display name), say so and agree what to assert. Before the first run, follow
    "Before the first run" in the `test-spec` skill (every locator resolved on the live
    page; text assertions tolerate whitespace).

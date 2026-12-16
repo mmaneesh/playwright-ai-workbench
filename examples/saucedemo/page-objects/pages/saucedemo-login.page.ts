@@ -1,6 +1,4 @@
 import type { Page, Locator } from '@playwright/test';
-import { submitLoginForm } from '@helpers/login.helper';
-import { openRoute } from '@helpers/route.helper';
 
 export class SaucedemoLoginPage {
   readonly usernameInput: Locator;
@@ -12,10 +10,7 @@ export class SaucedemoLoginPage {
   }
 
   async open(): Promise<void> {
-    await openRoute(this.page, '/', this.usernameInput);
-  }
-
-  async login(username: string, password: string): Promise<void> {
-    await submitLoginForm(this.page, { username, password });
+    await this.page.goto('/');
+    await this.usernameInput.waitFor();
   }
 }

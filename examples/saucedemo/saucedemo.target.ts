@@ -1,6 +1,6 @@
-import { defineTarget } from '../../types/schemas/target.schema';
+import type { Target } from '../../types/schemas/target.schema';
 
-export default defineTarget({
+export default {
   name: 'saucedemo',
   aliases: ['saucedemo', 'sauce demo', 'swag labs'],
   summary: 'Public demo storefront built as an automation practice target',
@@ -45,4 +45,4 @@ export default defineTarget({
   },
   originConfirmedOn: '2026-12-04',
   unknowns: [],
-});
+} satisfies Target;

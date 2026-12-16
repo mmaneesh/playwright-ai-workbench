@@ -1,4 +1,5 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
+import { submitLoginForm } from '@helpers/login.helper';
 import {
   SAUCEDEMO_ACCOUNTS,
   SAUCEDEMO_PASSWORD,
@@ -17,10 +18,13 @@ test.describe('Seeded-defect accounts (CH-001)', () => {
   test(
     'SC-008 problem_user sees the same broken placeholder image for every product',
     { tag: '@regression', annotation: [{ type: 'defect', description: 'DEF-002' }] },
-    async ({ saucedemoLoginPage, saucedemoInventoryPage }) => {
+    async ({ page, saucedemoLoginPage, saucedemoInventoryPage }) => {
       await test.step('Log in as problem_user', async () => {
         await saucedemoLoginPage.open();
-        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.problem, SAUCEDEMO_PASSWORD);
+        await submitLoginForm(page, {
+          username: SAUCEDEMO_ACCOUNTS.problem,
+          password: SAUCEDEMO_PASSWORD,
+        });
       });
 
       await test.step('Verify every product image is the same broken placeholder', async () => {
@@ -29,7 +33,9 @@ test.describe('Seeded-defect accounts (CH-001)', () => {
           saucedemoInventoryPage.productImages.first(),
           'inventory must list at least one product'
         ).toBeVisible();
-        const srcs = await saucedemoInventoryPage.productImageSrcs();
+        const srcs = await saucedemoInventoryPage.productImages.evaluateAll((images) =>
+          images.map((img) => img.getAttribute('src'))
+        );
         expect(srcs.length, 'inventory must list at least one product').toBeGreaterThan(0);
         const uniqueSrcs = new Set(srcs);
         expect(uniqueSrcs.size, 'DEF-002: every product renders the identical image').toBe(1);
@@ -52,10 +58,13 @@ test.describe('Seeded-defect accounts (CH-001)', () => {
 
       await test.step('Log in as error_user and reach checkout step one', async () => {
         await saucedemoLoginPage.open();
-        await saucedemoLoginPage.login(SAUCEDEMO_ACCOUNTS.error, SAUCEDEMO_PASSWORD);
-        await saucedemoInventoryPage.addToCart(BACKPACK_SLUG);
-        await saucedemoInventoryPage.openCart();
-        await saucedemoCartPage.checkout();
+        await submitLoginForm(page, {
+          username: SAUCEDEMO_ACCOUNTS.error,
+          password: SAUCEDEMO_PASSWORD,
+        });
+        await saucedemoInventoryPage.addToCartButton(BACKPACK_SLUG).click();
+        await saucedemoInventoryPage.cartLink.click();
+        await saucedemoCartPage.checkoutButton.click();
       });
 
       await test.step('Fill the checkout form', async () => {

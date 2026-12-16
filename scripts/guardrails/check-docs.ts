@@ -26,30 +26,13 @@ function report(file: string, message: string): void {
   problems.push({ file, message });
 }
 
-function read(file: string): string {
-  return fs.readFileSync(file, 'utf-8');
-}
-
-function collectMarkdown(dir: string, out: string[] = []): string[] {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) collectMarkdown(full, out);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
 // Every document path mentioned must exist. Paths with placeholders are skipped.
 function checkFileReferences(files: string[]): void {
   const docPath =
     /docs\/(?:templates|targets)\/[A-Za-z0-9_.\-/<>]+\.md|docs\/[A-Z_]+\.md|CORE_PRINCIPLES\.md/g;
   const templateName = /\b0[1-6]-[A-Z-]+\.template\.md\b/g;
   for (const file of files) {
-    const content = read(file);
+    const content = fs.readFileSync(file, 'utf-8');
     for (const match of content.matchAll(docPath)) {
       const ref = match[0];
       if (!ref.includes('<') && !fs.existsSync(ref)) report(file, `references missing file ${ref}`);
@@ -66,7 +49,7 @@ function checkFileReferences(files: string[]): void {
 function checkLog(): void {
   const ids = new Set<string>();
   let active = 0;
-  for (const line of read(LOG_FILE).split('\n')) {
+  for (const line of fs.readFileSync(LOG_FILE, 'utf-8').split('\n')) {
     const cells = line.split('|').map((cell) => cell.trim());
     const id = /^`([DL]-\d{3})`$/.exec(cells[1] ?? '')?.[1];
     if (!id) continue;
@@ -93,7 +76,7 @@ function checkLog(): void {
 // enforced instead of an instruction nothing verifies.
 function checkConfidenceBlocks(): void {
   for (const file of planFiles()) {
-    const content = read(file);
+    const content = fs.readFileSync(file, 'utf-8');
     const logSection = /## Confidence Log([\s\S]*)$/.exec(content)?.[1];
     if (logSection === undefined) {
       report(file, 'has no "## Confidence Log" section');
@@ -148,7 +131,7 @@ const MAP_COLUMNS = ['Area', 'Status', 'Pass', 'Risks', 'Scenarios'];
 
 function checkCoverageMaps(): void {
   for (const file of planFiles()) {
-    const content = read(file);
+    const content = fs.readFileSync(file, 'utf-8');
     const section = /^## Coverage map[ \t]*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(content)?.[1];
     if (section === undefined) {
       report(file, 'has no "## Coverage map" section (format: specs/TEMPLATE.md)');
@@ -269,7 +252,7 @@ function checkNoHardcodedOrigins(): void {
     'docker-compose.yml',
   ];
   for (const file of files) {
-    for (const origin of hardcodedOrigins(read(file))) {
+    for (const origin of hardcodedOrigins(fs.readFileSync(file, 'utf-8'))) {
       report(file, `hardcodes ${origin}; origins belong in the target file`);
     }
   }
@@ -292,7 +275,7 @@ function checkProcessLayerAgnostic(targets: Target[]): void {
   ].filter((file) => fs.existsSync(file));
 
   for (const file of processFiles) {
-    const lower = read(file).toLowerCase();
+    const lower = fs.readFileSync(file, 'utf-8').toLowerCase();
     for (const name of names) {
       if (lower.includes(name)) {
         report(file, `names a specific target ("${name}") - the process layer must stay agnostic`);
@@ -301,14 +284,13 @@ function checkProcessLayerAgnostic(targets: Target[]): void {
   }
 }
 
-function listFiles(dir: string, out: string[] = []): string[] {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) listFiles(full, out);
-    else out.push(full);
-  }
-  return out;
+// Full paths of the files under `dir`, and [] when there is no such folder.
+function listFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
 function body(content: string): string {
@@ -329,7 +311,10 @@ function checkSkillCopies(): void {
     return;
   }
   for (const file of sourceFiles) {
-    if (read(path.join(source, file)) !== read(path.join(copy, file))) {
+    if (
+      fs.readFileSync(path.join(source, file), 'utf-8') !==
+      fs.readFileSync(path.join(copy, file), 'utf-8')
+    ) {
       report(path.join(copy, file), 'differs from .agents/skills; run npm run skills:sync');
     }
   }
@@ -343,7 +328,10 @@ function checkAgentBodies(): void {
     const copy = path.join('.claude', 'agents', name);
     if (!fs.existsSync(copy)) {
       report(copy, 'missing Claude copy of the agent');
-    } else if (body(read(path.join(source, name))) !== body(read(copy))) {
+    } else if (
+      body(fs.readFileSync(path.join(source, name), 'utf-8')) !==
+      body(fs.readFileSync(copy, 'utf-8'))
+    ) {
       report(copy, 'body differs from .agents/agents; keep the bodies identical');
     }
   }
@@ -355,7 +343,7 @@ function checkAgentBodies(): void {
 function checkClaudeToolServers(): void {
   const agentsDir = path.join('.claude', 'agents');
   if (!fs.existsSync(agentsDir) || !fs.existsSync('.mcp.json')) return;
-  const parsed: unknown = JSON.parse(read('.mcp.json'));
+  const parsed: unknown = JSON.parse(fs.readFileSync('.mcp.json', 'utf-8'));
   const serverConfigs =
     typeof parsed === 'object' && parsed !== null && 'mcpServers' in parsed
       ? (parsed as { mcpServers: Record<string, { args?: string[] }> }).mcpServers
@@ -364,7 +352,7 @@ function checkClaudeToolServers(): void {
 
   const allowlistPath = path.join('scripts', 'guardrails', 'mcp-tool-allowlist.json');
   const allowlist: Record<string, Record<string, string[]>> = fs.existsSync(allowlistPath)
-    ? JSON.parse(read(allowlistPath))
+    ? JSON.parse(fs.readFileSync(allowlistPath, 'utf-8'))
     : {};
 
   // Resolve each server's pinned "<package>@<version>" from its launch args, e.g.
@@ -377,7 +365,7 @@ function checkClaudeToolServers(): void {
 
   for (const name of fs.readdirSync(agentsDir)) {
     const file = path.join(agentsDir, name);
-    const toolsLine = /^tools:\s*(.+)$/m.exec(read(file))?.[1] ?? '';
+    const toolsLine = /^tools:\s*(.+)$/m.exec(fs.readFileSync(file, 'utf-8'))?.[1] ?? '';
     for (const tool of toolsLine.split(',').map((t) => t.trim())) {
       const match = /^mcp__([^_]+(?:_[^_]+)*?)__(.+)$/.exec(tool);
       if (!match) continue;
@@ -428,7 +416,7 @@ function checkStageDoneSections(): void {
       continue;
     }
     const section = /^## Done \/ stop conditions.*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
-      read(file)
+      fs.readFileSync(file, 'utf-8')
     )?.[1];
     if (section === undefined) {
       report(file, 'has no "## Done / stop conditions" section');
@@ -490,7 +478,7 @@ function checkTriedEvidence(
 
 function checkDepthRecords(): void {
   for (const file of planFiles()) {
-    const content = read(file);
+    const content = fs.readFileSync(file, 'utf-8');
     const mapRows = tableRows(
       /^## Coverage map[ \t]*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(content)?.[1] ?? ''
     ).slice(2);
@@ -538,7 +526,7 @@ function checkVocabulary(): void {
   const notes = [SPECS_DIR, path.join('docs', 'targets'), 'examples'];
   for (const file of notes.flatMap((dir) => listFiles(dir))) {
     if (!file.endsWith('.md') || file.endsWith('TEMPLATE.md')) continue;
-    const content = read(file);
+    const content = fs.readFileSync(file, 'utf-8');
     const rows = content.split('\n').filter((line) => line.startsWith('| `DEF-'));
     const used = [
       ...rows.map((row) => row.split('|')[5]),
@@ -548,7 +536,7 @@ function checkVocabulary(): void {
   }
   for (const dir of ['.agents', '.claude']) {
     const file = path.join(dir, 'agents', 'explorer.md');
-    const content = read(file);
+    const content = fs.readFileSync(file, 'utf-8');
     const list = (title: string) =>
       (content.split(`**${title}**`)[1]?.split(':\n')[1]?.split('\n\n')[0] ?? '')
         .replace(/\s+/g, ' ')
@@ -575,12 +563,14 @@ function checkVocabulary(): void {
 function checkScenarioLinks(): void {
   for (const file of planFiles()) {
     // A heading that looks like a scenario but is not parsed would hide it.
-    for (const [heading] of read(file).matchAll(/^#+\s+\W*(?:SC|VIS|AUD)-?\d.*$/gm)) {
+    for (const [heading] of fs
+      .readFileSync(file, 'utf-8')
+      .matchAll(/^#+\s+\W*(?:SC|VIS|AUD)-?\d.*$/gm)) {
       if (!/^#{3,4} (SC|VIS|AUD)-\d{3} - /.test(heading)) {
         report(file, `"${heading}" is not a scenario heading`);
       }
     }
-    for (const { id, body } of scenarios(read(file))) {
+    for (const { id, body } of scenarios(fs.readFileSync(file, 'utf-8'))) {
       const priority = /^`(P[012])`/.exec(field(body, 'Priority'))?.[1];
       if (!priority) report(file, `${id} has no priority \`P0\`, \`P1\` or \`P2\``);
       if (priority !== 'P0' && priority !== 'P1') continue;
@@ -596,7 +586,7 @@ function checkScenarioLinks(): void {
         continue;
       }
       // Comments are dropped first, so a commented-out test does not count.
-      const code = read(spec).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+      const code = fs.readFileSync(spec, 'utf-8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
       if (!/\btest(\.fail)?\(/.test(code) || !new RegExp(`['"\`]${id}\\b`).test(code)) {
         report(file, `${id}: ${spec} does not name it`);
       }
@@ -614,7 +604,7 @@ function checkInstructionStubs(): void {
       report(name, 'missing');
       continue;
     }
-    const content = read(name);
+    const content = fs.readFileSync(name, 'utf-8');
     if (!content.includes('AGENTS.md')) report(name, 'does not point at AGENTS.md');
     if (content.split('\n').length > 25) report(name, 'is a stub and must stay under 25 lines');
   }
@@ -627,12 +617,14 @@ function checkAgentsDigest(): void {
     return;
   }
   const active = new Set<string>();
-  for (const line of read(LOG_FILE).split('\n')) {
+  for (const line of fs.readFileSync(LOG_FILE, 'utf-8').split('\n')) {
     const cells = line.split('|').map((cell) => cell.trim());
     const id = /^`([DL]-\d{3})`$/.exec(cells[1] ?? '')?.[1];
     if (id && cells[4] === 'Active') active.add(id);
   }
-  const digest = /## Rules that cannot wait([\s\S]*?)(?=\n## |$)/.exec(read('AGENTS.md'))?.[1];
+  const digest = /## Rules that cannot wait([\s\S]*?)(?=\n## |$)/.exec(
+    fs.readFileSync('AGENTS.md', 'utf-8')
+  )?.[1];
   if (digest === undefined) {
     report('AGENTS.md', 'has no "Rules that cannot wait" section');
     return;
@@ -645,7 +637,9 @@ function checkAgentsDigest(): void {
 
 async function main(): Promise<void> {
   console.log('🔍 Running Playwright AI Workbench Documentation Checker...');
-  const files = collectMarkdown('.');
+  const files = listFiles('.').filter(
+    (file) => file.endsWith('.md') && !file.split(path.sep).some((part) => SKIP_DIRS.has(part))
+  );
 
   checkFileReferences(files);
   checkLog();
