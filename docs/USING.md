@@ -10,13 +10,15 @@ Ask the agent. It follows `.agents/skills/change/SKILL.md`. Each step ends with 
 - **Change:** if the app changed on purpose, tell the agent so. It shows the old and the new expectation side by side and changes the test only after your yes. If you do not say it was on purpose, a failure is treated as a failing test, not as a change.
 - **Delete:** the agent names the file and what the test checks, waits for your yes, removes only that test (and the file if it is then empty) and runs the rest.
 - **A test that was green now fails:** the agent follows `.agents/skills/heal/SKILL.md` and ends with one verdict: fix the test, ask you, or flag the app as wrong. A fix needs evidence of what changed on the page. A check is never loosened to pass.
-- **Where things are:** your target file is `specs/<name>.target.ts`, your plan is `specs/<name>.plan.md`, your tests are in `tests/ui/<name>/` (or `tests/api/`).
+- **Where things are:** your target file is `specs/<name>.target.ts`, your plan is `specs/<name>.plan.md`, your tests are in `tests/ui/<name>/` (or `tests/api/<name>/`). With `TARGET=<name>` set, `test:ui` and `test:api` run only that app's folder.
 - **Shared account or cart:** use one test account per tester. Tests that change the same account or cart are kept in one file so they do not run at the same time in one browser; to run them in several browsers or repeatedly, add `--workers=1`.
 - **Known defects:** a test for a logged defect is marked as an expected failure just before the check that shows it, so anything that breaks earlier still fails the run.
 - **Signed in and signed out:** these tests are kept in separate files.
 - **Where was I:** ask "where was I?" and the agent reports what exists, what last ran (from `playwright-report/`), what passed and failed, and the next step.
 
 ## What a deeper pass checks
+
+The agent first lists the areas of your app (or the resource families of your API): what state each is in, why it matters, and the order it recommends. You pick one, or name a feature. It does not test anything to make that list, and after each area it asks what you want next.
 
 A deeper pass takes one area of your app at a time and looks at it the way an experienced tester would. For each area it works through four groups, and records in your plan which it tried and, for the others, why not:
 

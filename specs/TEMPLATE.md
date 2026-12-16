@@ -38,7 +38,7 @@ tested. Update it whenever a stage changes an area.
 
 - Status is `Not explored`, `Explored` or `Tested` (a passing test exists).
 - List an area for every item in the app's main navigation and every flow the user
-  named, not only the ones looked at. Areas outside the chosen part are rows marked
+  named, not only the ones looked at (for an API, for every resource family). Areas outside the chosen part are rows marked
   `Out` and `Not explored`. A map with only tested rows is incomplete.
 - The Risks and Scenarios cells hold comma-separated IDs (for example `R-001`, `R-002`),
   never space-separated, or `-`.
@@ -56,7 +56,7 @@ tested. Update it whenever a stage changes an area.
 One row per area that is `In` and `Explored` or `Tested`. Each of the four groups
 (`docs/templates/README.md`, "Depth checklist") is `Tried`, optionally followed by what
 was tried, or `Not tried: <reason>`. A `Tried` cell names what it rests on: a scenario ID
-or an evidence file, e.g. `Tried: SC-007`. The Area text in each row must match the Coverage
+or a file in `docs/targets/evidence/`, e.g. `Tried: SC-007`. The Area text in each row must match the Coverage
 map row's Area text exactly.
 
 | Area   | Positive      | Negative      | Edge                | Failure             |
@@ -77,9 +77,7 @@ inline - no separate Risk Register or Scenario Catalog table (`docs/INTENT.md` �
 - Risk: `R-001` (<failure mode, for whom>) · Priority: `P0` (Impact x Likelihood)
 - Technique: <from the catalog> · Oracle: <from the 11>
 - Preconditions: <auth state, seed data, isolation needs>
-- Test case:
-  1. <concrete user-level step> -> expect: <concrete observable outcome>
-  2. <next step> -> expect: <outcome>
+- Test case: 1) <concrete user-level step> -> expect: <concrete observable outcome> 2) <next step> -> expect: <outcome>
 - Decision: `Automate` | `Charter` | `Not covered` (<reason if not Automate>)
 - Spec: `tests/<layer>/<target>/<file>.spec.ts` (filled once Stage 4 is done)
 - If a known defect applies: DEFECT (`DEF-001`, `<status>`): <one-line summary>

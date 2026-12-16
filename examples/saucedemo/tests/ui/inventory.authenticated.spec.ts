@@ -1,6 +1,5 @@
 import { test, expect } from '@examples/saucedemo/fixtures';
 import { abortRequestsOfType } from '@helpers/route.helper';
-import { SortOption } from '@examples/saucedemo/types/sort-option.enum';
 
 // Runs already logged in via examples/saucedemo/tests/ui/auth.setup.ts's saved storageState.
 test.describe('Inventory sorting', () => {
@@ -14,7 +13,7 @@ test.describe('Inventory sorting', () => {
     async ({ saucedemoInventoryPage }) => {
       await test.step('Sort by Price (low to high)', async () => {
         await saucedemoInventoryPage.sortDropdown.selectOption({
-          label: SortOption.PRICE_LOW_TO_HIGH,
+          label: 'Price (low to high)',
         });
       });
 

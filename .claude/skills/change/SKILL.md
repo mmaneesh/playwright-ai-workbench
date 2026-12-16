@@ -7,12 +7,11 @@ description: Everyday requests after the first run. Use it BEFORE touching any f
 
 `docs/INTENT.md` §1 owns the rules (changing tests, test data, returning, results);
 this file only sequences them. The user types no terminal commands: run every command
-yourself. Do not commit, push or open a pull request. A human decides what merges.
+yourself.
 Plain words only: no internal terms (skill, agent, stage names, fixture, locator).
 Start from the target file `specs/<target>.target.ts` and the tests in `tests/` for it.
-What a test checks is never changed, and a test is never deleted, before the user has
-seen it and said yes; a new test is not written before the yes. Fixing a wrong step or
-locator in a test you just wrote needs no yes, but say what you changed.
+A new test is not written before the user's yes; changing or deleting one follows
+`AGENTS.md`, "Everyday requests".
 Which app is meant? If more than one target file exists and the user did not say, ask.
 
 ## Add a test

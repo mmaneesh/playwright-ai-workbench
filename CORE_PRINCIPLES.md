@@ -19,7 +19,7 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | `npm run test:audit` | Run Accessibility, Web Vitals, and SEO audits |
 | `npm run test:baseline` | Run the baseline for the target named by `TARGET` |
 | `npm run example -- <app>` | Run one example app on request (`EXAMPLE=<app>`; never your own) |
-| `npm run eval:targets` | Check the target-file schema and resolver cases |
+| `npm run eval` | Self-tests for the checkers and examples |
 | `npm run heal:verify <file>` | Downgrade a heal verdict to ASK when it is not verified |
 | `npm run guardrails:check` | Run the rule checker over all test code, helpers and examples |
 

@@ -17,7 +17,10 @@ function root(): string {
 
 export function testDirFor(suite: Suite): string {
   const generic = suite === 'audit' || (suite === 'visual' && Boolean(process.env.BASELINE_RUN));
-  return `${generic ? '..' : root()}/tests/${suite}`;
+  if (generic) return `../tests/${suite}`;
+  // Your own UI and API tests live in one folder per target, and each target has its own URL.
+  const target = process.env.EXAMPLE || suite === 'visual' ? undefined : process.env.TARGET;
+  return `${root()}/tests/${suite}${target ? `/${target}` : ''}`;
 }
 
 // Screenshots stay with the app they belong to, baselines included.

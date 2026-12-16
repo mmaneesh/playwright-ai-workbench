@@ -6,8 +6,7 @@ description: First-time journey for "how do I get started?" and similar. Install
 # /start: first-time journey (web UI or API)
 
 `docs/INTENT.md` §1 owns the journey; this file only sequences it. The user types
-no terminal commands: run every command yourself. Do not commit, push or open a
-pull request. A human decides what merges.
+no terminal commands: run every command yourself.
 
 **API targets** follow the same steps, limits and yeses, with these differences. A
 database-only target is not supported yet (`docs/INTENT.md` §8): say so.
@@ -136,13 +135,23 @@ database-only target is not supported yet (`docs/INTENT.md` §8): say so.
 
 ## The deeper pass
 
-The 3-5 test limit applies to the quick first pass only. When the user says "go" (or any clear sign-off) to the
-deeper pass, work on one area at a time, taking the highest-priority row of the plan's
-coverage map that is not `Tested`: run the `explore`, `scenarios` and `test-spec`
-skills for that area only. Tell the user in plain words what the pass checks (`docs/USING.md`, "What a deeper pass checks"),
-then show the risk list for the area and ask for one yes before any scenario becomes a test. The pass is done when the Done
+The 3-5 test limit applies to the quick first pass only. Before the first deeper pass,
+and when the user asks what is left, survey the app without testing it: look through its
+navigation and the links on its main pages (for an API, its docs or endpoints), add any
+area missing from the plan's coverage map, and say which parts you could not see (such as
+signed-in pages). Show a numbered list of every area: its state (not explored, explored or
+tested), one line on why it matters, in the order you recommend, and how many there are.
+The user picks an area or names a feature; "go" (or any clear sign-off) takes the first
+one not tested.
+
+Work on that one area only: mark its row `In` and run the `explore`, `scenarios` and
+`test-spec` skills for it. Tell the user in plain words what the pass checks
+(`docs/USING.md`, "What a deeper pass checks"), then show the risk list for the area and
+ask for one yes before any scenario becomes a test. The pass is done when the Done
 criteria of those stages say so (their skill and agent files own them); the stage
 Confidence Log entries and the coverage map must agree, as `npm run docs:check` checks.
+Then ask what is next: another area, a different order, or stop. An area that cannot be
+finished is left open, with the reason under Unknowns.
 
 ## Done / stop conditions
 

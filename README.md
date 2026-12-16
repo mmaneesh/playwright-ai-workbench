@@ -43,7 +43,7 @@ The loops are instructions the agent follows, not a program that drives it. Some
 - A coding agent, installed and signed in. Use the vendor's own install page; this repo gives no install command. For Claude Code: https://docs.claude.com/en/docs/claude-code/overview. Claude Code is the one that has been tested.
 - The address of a web app you are allowed to test.
 
-**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`).
+**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`). In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
 
 1. Clone the repo, open a terminal in the cloned folder and start your coding agent there. It must be started inside the folder so it reads `AGENTS.md`.
 2. Ask: **"how do I get started?"**
@@ -137,7 +137,7 @@ None of this is built yet. Ideas, known gaps and what was deliberately dropped a
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands and folder structure.
 - `docs/INTENT.md`: what the project is for. It is the final word if anything conflicts.
 - `AGENTS.md`: the entry point for any agent.
-- `docs/LOG.md`: framework decisions and lessons. `docs/maintainers/PLAN-LEDGER.md`: what is shipped; `docs/maintainers/BACKLOG.md`: what is next; `docs/maintainers/ARCHIVE.md`: the v2 layer checklists and Phase 5 results.
+- `docs/LOG.md`: framework decisions and lessons. `docs/maintainers/BACKLOG.md`: what is next; `docs/maintainers/ARCHIVE.md`: the v2 layer checklists and Phase 5 results.
 - `CONTRIBUTING.md` and `SECURITY.md`.
 
 MIT licensed (`LICENSE`).
