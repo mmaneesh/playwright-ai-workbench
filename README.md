@@ -18,7 +18,7 @@ The first-time journey, step by step (`docs/INTENT.md` §1 owns it):
 1. You ask how to get started.
 2. The agent installs whatever is missing.
 3. It asks its plain questions in one message: the address, what the app does, which part to test, how login works, and whether you are allowed to test it.
-4. It handles login: you continue as a guest, or you sign in by hand once in a window it opens.
+4. It handles login: you continue as a guest, or you sign in by hand once in a window it opens. With a username and password form, the tests then sign in themselves from `.env`.
 5. It looks around the part you chose, briefly.
 6. It shows what it expects to see, in plain words, and waits for your yes.
 7. It writes 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes), runs them and opens the report. This is a quick first pass.
@@ -77,7 +77,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 
 ## What it cannot do
 
-- The first-time journey covers **web UI only**. An API or database is a deeper job: ask the agent to explore it; database testing is aspirational (`docs/INTENT.md` §8; `docs/templates/DB_WITHOUT_ACCESS.md` covers targets with no database access).
+- The first-time journey covers a **web UI or an API**. Database testing is aspirational (`docs/INTENT.md` §8; `docs/templates/DB_WITHOUT_ACCESS.md` covers targets with no database access).
 - Logins by SSO or one-time code work for exploration only. Unattended runs are not supported for them (`docs/INTENT.md` §1).
 - One saved login session per app and environment. A saved session carries cookies and localStorage, not sessionStorage.
 - It never reads `.env` or saved session files, never commits, and never opens a pull request unless you ask.
