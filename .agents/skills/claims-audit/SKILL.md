@@ -36,8 +36,7 @@ fixed in this repo:
   the actual file, run the actual command, don't trust prose about prose.
 - Never fix anything without reporting it first. Per `D-017`, a scheduled or
   automated run proposes; a human decides what gets merged.
-- Never flag a documented, _reasoned_ aspiration as drift. `CORE_PRINCIPLES.md`
-  `docs/templates/DB_WITHOUT_ACCESS.md` (DB testing without direct access) explains exactly why no DB target
+- Never flag a documented, _reasoned_ aspiration as drift. `docs/templates/DB_WITHOUT_ACCESS.md` explains exactly why no DB target
   exists yet - that's a decision, not a lie. Drift is a claim nobody meant to
   break, not a scoped-out capability with its own stated reason.
 - Never audit the whole repo in one pass. Pick one root doc per run - a

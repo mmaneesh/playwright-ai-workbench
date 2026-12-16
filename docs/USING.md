@@ -12,7 +12,7 @@ Ask the agent. It follows `.agents/skills/change/SKILL.md`. Each step ends with 
 - **A test that was green now fails:** the agent follows `.agents/skills/heal/SKILL.md` and ends with one verdict: fix the test, ask you, or flag the app as wrong. A fix needs evidence of what changed on the page. A check is never loosened to pass.
 - **Where things are:** your target file is `specs/<name>.target.ts`, your plan is `specs/<name>.plan.md`, your tests are in `tests/ui/<name>/` (or `tests/api/<name>/`). With `TARGET=<name>` set, `test:ui` and `test:api` run only that app's folder.
 - **Shared account or cart:** use one test account per tester. Tests that change the same account or cart are kept in one file so they do not run at the same time in one browser; to run them in several browsers or repeatedly, add `--workers=1`.
-- **Known defects:** a test for a logged defect is marked as an expected failure just before the check that shows it, so anything that breaks earlier still fails the run.
+- **Known defects:** a test for a logged defect is marked as an expected failure just before the check that shows it, with only that check after it, so anything that breaks earlier still fails the run.
 - **Signed in and signed out:** these tests are kept in separate files.
 - **Where was I:** ask "where was I?" and the agent reports what exists, what last ran (from `playwright-report/`), what passed and failed, and the next step.
 
@@ -45,7 +45,7 @@ One git-ignored file per environment: `env-config/<name>.env` (any name, same ke
 
 ```sh
 cp env-config/example.env env-config/stg.env   # then fill in the secrets
-ENV=stg TARGET=<name> npm run test:ui
+ENV=stg TARGET=<name> npm run test:ui -- --project=chromium
 ```
 
 - The run prints `Environment: <name> (env-config/<name>.env)`.
@@ -88,7 +88,7 @@ To check your web app for accessibility, speed and search-engine basics, ask the
 The first run writes only UI tests. It does not run the audit or record screenshots; ask the agent to.
 
 - **Audit** (ready-made, reads your target file): `TARGET=<name> npm run test:audit`. Report: `playwright-report/audit`.
-- **Visual:** `npm run test:visual` runs only visual tests written for your app, and the ready-made `baseline-*` file is left out, so a new app has none and the run ends with "No tests found". `TARGET=<name> npm run test:baseline` is the visual coverage a new app has: one screenshot of the first visit to each key page, at three sizes, in Chromium. The first run only records, and only if every key page loads (accessibility or speed findings do not block it); later runs compare and fail when more than 0.2% of pixels differ. For a page with moving data, drop it from `keyPages` (the audit then skips it too) or write your own visual test with a `mask`. Your own visual tests also allow 0.2%, so `mask` anything that changes, and compare on the platform that recorded. Screenshots recorded on macOS or Windows are git-ignored.
+- **Visual:** `npm run test:visual` runs only visual tests written for your app, and the ready-made `baseline-*` file is left out, so a new app has none and the run ends with "No tests found". `TARGET=<name> npm run test:baseline` is the visual coverage a new app has: one screenshot of the first visit to each key page, at three sizes, in Chromium. The first run only records, and only if every key page loads (accessibility or speed findings do not block it); later runs compare and fail when more than 0.2% of pixels differ. For a page with moving data, drop it from `keyPages` (the audit then skips it too) or write your own visual test with a `mask`. Your own visual tests also allow 0.2%, so `mask` anything that changes, and compare on the platform that recorded. Baseline screenshots recorded on macOS or Windows are git-ignored; your own visual tests' pictures are not. Run your own with `TARGET=<name> npm run test:visual -- tests/visual/<name>`; without the folder, every app's visual tests run.
 
 ### What the audit covers
 
@@ -147,4 +147,5 @@ Two public demo apps live in `examples/<app>/`: `saucedemo` (UI) and `billpay` (
 | `EXAMPLE=<name> has no folder in examples/ (found: …)` | The example name is misspelt. The message lists the examples. |
 | `fatal: Unable to create '…/.git/index.lock': File exists.` | Git thinks another git process is running. If none is, a crashed one left the lock file. Check that no git process is running, then delete `.git/index.lock`. |
 | Browser tests fail at once with a launch error | The browser is not installed. Run `npx playwright install chromium` (the agent does this on the first run). |
+| The site refuses requests or returns 429 | It is limiting you. Stop, wait, then run again with `--workers=1`. |
 | The app sends the browser to its login page, or tests fail on a login redirect | The saved session expired. Sign in again (see "Logins and saved sessions"). |

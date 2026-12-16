@@ -1,6 +1,6 @@
 # Backlog and future enhancements
 
-Updated: 2026-12-15.
+Updated: 2026-12-16.
 
 **Rule: build nothing on this list until a tester or user asks for it.** Nothing here is promised.
 
@@ -25,7 +25,7 @@ Every item had to pass one test: does it help an agent reach correct, trusted te
 ## Open items from the 2026-12-15 review
 
 - Trials of the newest wording (sign-off line, "what each step produces", the shortened closing block, the `--workers=1` re-run step) on more than Claude Code.
-- The confidence gate (`Confidence >= 8`, `Unknowns: none`) is self-reported, not mechanically checked.
+- The confidence score is self-reported: `docs:check` rejects `Done` below 8 or with unknowns, but cannot tell whether the score is honest.
 - Docker visual baselines (`npm run test:visual:docker`) not run; Firefox cannot launch on the maintainer's Mac (passes in CI).
 
 ## Small additions
@@ -33,7 +33,7 @@ Every item had to pass one test: does it help an agent reach correct, trusted te
 - A "which instructions when" table in `docs/USING.md`.
 - A README line about "Use this template" (or clone).
 - `--only-changed` and `--last-failed` in `docs/USING.md`, after checking them on the installed Playwright version.
-- The flow diagram: show review asking for changes, and publish an animated version.
+- The flow diagram: show review asking for changes, and the step where you pick an area.
 
 ## Larger ideas, in priority order
 
@@ -61,7 +61,6 @@ Fix one when it bites a tester or a run.
 - Third-party ads can change accessibility results on some apps.
 - The secret-safety guardrail now also catches a hand-written `process.env` read of a secret-looking name (PASS, SECRET, TOKEN, KEY, CRED) or an indexed `process.env[...]` read in a spec; a secret held under a name without those words is still not caught.
 - Windows: only `npm run check` is set up to run there (the `check-windows` CI job); it passes; the agent journey and the browser suites are untested on Windows.
-- The old remote branch `adding-additional-features` can be deleted.
 
 ## Dropped, with the reason
 

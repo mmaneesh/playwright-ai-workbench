@@ -23,6 +23,9 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | `npm run eval` | Self-tests for the checkers |
 | `npm run heal:verify <file>` | Downgrade a heal verdict to ASK when it is not verified |
 | `npm run guardrails:check` | Run the rule checker over all test code, helpers and examples |
+| `npm run docs:check` | Check the docs, plans and defect ledgers |
+| `npm run skills:sync` | Copy `.agents/skills/` to `.claude/skills/` |
+| `npm run report` | Serve the last UI report (`-- <folder>` for another) |
 
 ---
 
@@ -86,6 +89,9 @@ Domain-driven separation with single responsibilities.
 | `test-data/` | Synthetic data factories and typed static constants |
 | `types/` | Zod schemas, TypeScript types, and enums |
 | `config/` | Independent suite configurations (`ui`, `api`, `visual`, `audit`) |
+| `helpers/` | Shared code for tests and configs |
+| `scripts/` | Checkers, their evals and the npm command scripts |
+| `specs/` | Each target's target file and plan |
 | `examples/<app>/` | A demo app, self-contained: own target, tests, page objects, data |
 
 ---

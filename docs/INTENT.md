@@ -1,6 +1,6 @@
 # Project Intent
 
-Amended 2026-12-09 (coverage map and deeper pass; §1); earlier 2026-12-08 (test limit for the first-time journey, and test data in Stage 3; §1, §4); earlier 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
+Amended 2026-12-16 (statements brought up to date with the code; §1, §2, §3, §10); earlier 2026-12-09 (coverage map and deeper pass; §1); earlier 2026-12-08 (test limit for the first-time journey, and test data in Stage 3; §1, §4); earlier 2026-12-05 (frictionless first-time journey; §1, §2, §4, §7, §10); earlier 2026-12-04 (v2: baseline, engineering principles, done rubric)
 
 This file records what this project is _for_, in plain language, so future
 decisions can be checked against it instead of against whatever the process
@@ -109,7 +109,8 @@ Rules for the journey:
   row per area, with status (not explored, explored, tested), in or out of this pass,
   and its risks and scenarios (`specs/TEMPLATE.md`). A plan cannot say Done while an
   area in this pass is not tested, and every risk has a scenario or a stated reason
-  (`npm run docs:check`). The deeper pass runs the five stages for one area at a time,
+  (`npm run docs:check`). The agent lists every area, the user picks one, and it asks what is next after
+  each. The deeper pass runs the five stages for one area at a time,
   with one yes on its risk list.
 - **Changing tests.** Add, change and delete each have a path. An intentional app
   change is accepted only after the user sees the old and the new expectation
@@ -141,8 +142,7 @@ structural requirement, not a hope:
   `CORE_PRINCIPLES.md`, every agent and skill definition - none of them may
   contain an application name, an account, a URL, a schema, or any other
   per-target fact. Checked today by grep, zero hits confirmed on 2026-11-14;
-  Phase 2 of the shipped v1 plan, in git history, should make this
-  a mechanical check, not a manual one.
+  `npm run docs:check` checks it.
 - **Stage 0 (Intake) is where per-target facts enter the pipeline**, and they
   live only in that target's own files (its spec file, its page objects, its
   test data) - never written back into the shared process layer. This is the
@@ -156,7 +156,7 @@ structural requirement, not a hope:
   construction** - they describe how to look at _any_ product, not this one.
   That's why they survive unchanged; nothing about them is Sauce-Demo-shaped.
 - **Sauce Demo and the BillPay API are example targets and demo material**; the process layer still never names them.
-- **They move into `examples/`, each self-contained, with their own target files** (decided 2026-12-05; replaces "they stay where they are for now"). A user's own files stay where they are today (`specs/`, `tests/ui`, `tests/api`). The examples never run with a user's own tests, but still run on request and in CI. The move touches paths, CI and Docker that §7 protects, so §7 now names what may change.
+- **They move into `examples/`, each self-contained, with their own target files** (decided 2026-12-05; replaces "they stay where they are for now"). A user's own files stay where they are today (`specs/`, `tests/ui`, `tests/api`). The examples never run with a user's own tests, but still run on request and in this repository's CI. The move touches paths, CI and Docker that §7 protects, so §7 now names what may change.
 
 ## 3. What "truly agentic" means here
 
@@ -176,7 +176,7 @@ structural requirement, not a hope:
 - **Isolation (a dedicated agent with restricted tools) is used only where it
   earns its keep** - the explorer agent is real and correct (browser tools only,
   cannot write test code); a verifier/PR-review agent with read-only tools
-  belongs here too and does not yet exist.
+  belongs here too: the verifier.
 - **Evals are concrete and pinned to known truth**, not a generic framework.
   Small, specific, falsifiable - see §4 and §10.
 - **Every stage has a Definition of Done and a stop condition** - see §4. A
@@ -375,16 +375,14 @@ Not blocking today's build, but not resolved either - revisit, don't ignore:
 - **Planning / decomposition as a tracked mechanism.** Stage 0 now shapes scope
   up front, but there's no explicit "the agent maintains a visible plan and
   re-plans when exploration finds something new" behavior defined yet.
-- **Memory across sessions.** The spec file is solid within-run memory; there's
-  no cross-session "what's covered, what's left" tracker for a target that gets
-  revisited weeks later.
-- **Self-correction / healing.** Stage 4's "stop and ask" covers a test that
+- **Memory across sessions.** The spec file is solid within-run memory; the plan's coverage map (§1) records what is covered and what is left, but nothing yet resumes from it on its own.
+- **Self-correction / healing** (built since: the `heal` skill). Stage 4's "stop and ask" covers a test that
   can't be made deterministic, but there's no designed loop for "a previously
   green test just failed - diagnose, fix, or escalate" distinct from writing a
   new test the first time.
 - **Verification of goal, beyond two narrow evals.** Phase 3 of the shipped v1 plan, in git history, covers
   the guardrail-checker eval and the explorer eval; scenario-quality and
-  test-case-quality have no eval yet.
+  test-case-quality had no eval (built since: `scripts/evals/`).
 
 **This round**
 
