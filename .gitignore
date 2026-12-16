@@ -8,8 +8,6 @@ playwright/.auth/
 .env.*
 !.env.example
 .claude/settings.local.json
-.superpowers/
-.workbench/runs/
 *.log
 *.tgz
 .playwright-mcp/

@@ -4,7 +4,6 @@ export class SaucedemoCartPage {
   readonly title: Locator;
   readonly cartItems: Locator;
   readonly checkoutButton: Locator;
-  readonly continueShoppingButton: Locator;
 
   constructor(readonly page: Page) {
     // locator-reason: the page title has no role or label
@@ -14,9 +13,6 @@ export class SaucedemoCartPage {
     this.checkoutButton = page
       .getByRole('button', { name: 'Checkout', exact: true })
       .describe('checkout button');
-    this.continueShoppingButton = page
-      .getByRole('button', { name: 'Continue Shopping' })
-      .describe('continue shopping button');
   }
 
   async open(): Promise<void> {

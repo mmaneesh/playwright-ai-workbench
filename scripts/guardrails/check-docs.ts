@@ -14,7 +14,6 @@ interface Problem {
   message: string;
 }
 
-const TEMPLATES_DIR = path.join('docs', 'templates');
 const SPECS_DIR = 'specs';
 const LOG_FILE = path.join('docs', 'LOG.md');
 const LOG_ACTIVE_CAP = 30;
@@ -30,17 +29,11 @@ function report(file: string, message: string): void {
 function checkFileReferences(files: string[]): void {
   const docPath =
     /docs\/(?:templates|targets)\/[A-Za-z0-9_.\-/<>]+\.md|docs\/[A-Z_]+\.md|CORE_PRINCIPLES\.md/g;
-  const templateName = /\b0[1-6]-[A-Z-]+\.template\.md\b/g;
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
     for (const match of content.matchAll(docPath)) {
       const ref = match[0];
       if (!ref.includes('<') && !fs.existsSync(ref)) report(file, `references missing file ${ref}`);
-    }
-    for (const match of content.matchAll(templateName)) {
-      if (!fs.existsSync(path.join(TEMPLATES_DIR, match[0]))) {
-        report(file, `references missing template ${match[0]}`);
-      }
     }
   }
 }

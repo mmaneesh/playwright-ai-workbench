@@ -12,7 +12,7 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | Command | Purpose |
 | :-- | :-- |
 | `ENV=<name> npm run <command>` | Load `env-config/<name>.env` directly (git-ignored, secrets only) |
-| `npm run check` | Quality check: runs linter, format check, and typecheck |
+| `npm run check` | Quality gate: lint, format, typecheck, self-tests, guardrail and docs checks |
 | `npm run test:ui` | Run UI and E2E tests |
 | `npm run test:api` | Run API contract tests |
 | `npm run test:visual` | Run visual regression tests (Docker: `npm run test:visual:docker`) |
@@ -21,7 +21,7 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | `npm run example -- <app>` | Run one example app on request (`EXAMPLE=<app>`; never your own) |
 | `npm run eval:targets` | Check the target-file schema and resolver cases |
 | `npm run heal:verify <file>` | Downgrade a heal verdict to ASK when it is not verified |
-| `npm run guardrails:check` | Run pure TypeScript rule checker on staged/modified files |
+| `npm run guardrails:check` | Run the rule checker over all test code, helpers and examples |
 
 ---
 
@@ -75,7 +75,7 @@ Domain-driven separation with single responsibilities.
 <!-- prettier-ignore -->
 | Folder | Contents |
 | :-- | :-- |
-| `page-objects/pages/` | Page-specific classes with locators and actions |
+| `page-objects/pages/` | Page-specific classes that hold locators |
 | `page-objects/components/` | Reusable UI components (header, modal, cookie banner) |
 | `tests/ui/` | UI and end-to-end tests |
 | `tests/api/` | API endpoint and contract tests |

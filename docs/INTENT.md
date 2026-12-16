@@ -296,8 +296,7 @@ subsections to a compact checklist the explorer carries inline:
   defect class gets a one-line table row instead - depth proportionate to
   whether a human actually needs to act on it.
 - **Exploratory charters** (`CH-nnn`) - timeboxed, scoped follow-up exploration.
-- **36 guardrail rules**, currently spread across 7 template files (~55 lines
-  total). Every one survives, attached directly to the agent/skill that needs
+- **Guardrail rules** - every one survives, attached directly to the agent/skill that needs
   it instead of floating in a document that agent is told to go read.
 
 ## 6. What gets cut
@@ -417,7 +416,7 @@ Numbered so later work can trace to them.
 3. **Simple code**: KISS, DRY, YAGNI; composition over inheritance (`D-024`).
 4. **Locators**: role, then label, then text/placeholder, then the configured test-id attribute, then a stable unique id or `data-*` as a last resort; never XPath or CSS chains; each step below the first needs a one-line reason as a comment on the locator; `CORE_PRINCIPLES.md` owns the detail.
 5. **Playwright practices**: web-first assertions, no fixed waits, independent tests, auth through a setup project, no assertions in page objects.
-6. **It runs**: CI and Docker work and are verified; a new project is not done until a CI job runs it (`L-008`); every pull request and every merge to `main` runs the full suite.
+6. **It runs**: CI works and is verified; Docker must work too, but CI does not build it, so it is checked by hand; a new project is not done until a CI job runs it (`L-008`); every pull request and every merge to `main` runs the full suite.
 
 ## 13. Baseline (ready-made tests)
 
