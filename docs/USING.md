@@ -31,6 +31,7 @@ On every page it also reads the console and failed requests, tabs through the pa
 
 - **Guest:** nothing to do.
 - **Login by form (username and password):** the target file names the variables (`usernameEnv`, `passwordEnv`). Put the values in `.env`. The tests sign in themselves.
+- **API that logs in for a token:** record `auth: form` in the target file and write the login in your own fixture. API runs record no trace when the target has a login or key; adding `--trace on` on the command line still records secrets.
 - **SSO or one-time code:** the agent cannot sign in unattended. You sign in by hand once: it runs `npx playwright open --save-storage=<session file> <url>`, you sign in in that window and close it. The session file is written only when the window closes. The agent then loads it into its browser. This works for exploration only, not for unattended runs.
 - **The session file:** `playwright/.auth/<name>.json`, or `playwright/.auth/<name>-<env>.json` when `ENV` is set. `helpers/session.helper.ts` owns the path. It is git-ignored. The agent never reads it.
 - **Expired session:** if the app sends the browser back to its login page, or tests fail on a redirect to it, the saved session expired: sign in again the same way to save it again.

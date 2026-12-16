@@ -4,7 +4,7 @@ import { testDirFor } from '../helpers/suite.helper';
 import { apiTrace, redactReporter } from '../helpers/secret.helper';
 import { baseUrlFor } from '../helpers/target.helper';
 
-// The key travels in a header on every call: no trace when the target has one.
+// Requests carry the secret of a login or key: no trace when the target has one.
 const trace = await apiTrace();
 const redact = await redactReporter('api');
 

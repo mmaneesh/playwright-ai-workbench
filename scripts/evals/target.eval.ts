@@ -11,7 +11,7 @@ import {
   pickTarget,
 } from '../../helpers/target.helper';
 import RedactReporter from '../../helpers/redact.reporter';
-import { secretNames } from '../../helpers/secret.helper';
+import { secretNames, secretSafe, traceFor } from '../../helpers/secret.helper';
 import { sessionFile } from '../../helpers/session.helper';
 import type { Target } from '../../types/schemas/target.schema';
 import { hardcodedOrigins } from '../targets/origins';
@@ -294,6 +294,25 @@ void test('only the secret variable of a login or key is named, never a value', 
   assert.deepEqual(secretNames(keyed), ['SERVICE_KEY']);
   assert.deepEqual(secretNames(service), []);
 });
+
+const formLogin: Target = {
+  ...service,
+  auth: { method: 'form', loginPath: '/login', usernameEnv: 'APP_USER', passwordEnv: 'APP_PW' },
+};
+for (const [target, trace] of [
+  [service, 'retain-on-failure'],
+  [formLogin, 'off'],
+  [keyed, 'off'],
+] as const) {
+  const { method } = target.auth;
+  void test(`an API run with auth ${method} has trace ${trace}`, () =>
+    assert.equal(traceFor(target), trace));
+  void test(`secretSafe turns the trace off with auth ${method}`, () => {
+    const used: unknown[] = [];
+    secretSafe({ use: (options: unknown) => used.push(options) }, target);
+    assert.deepEqual(used, [{ trace: 'off' }]);
+  });
+}
 
 void test('the redact reporter scrubs a secret from errors, step titles and attachments', () => {
   process.env.EVAL_SECRET = 'eval-secret-value';

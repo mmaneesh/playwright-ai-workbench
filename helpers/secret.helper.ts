@@ -25,14 +25,20 @@ export async function redactReporter(surface: Surface): Promise<[string, { envNa
   return ['../helpers/redact.reporter.ts', { envNames: names }];
 }
 
-// API tests send the key in a header on every call, so the whole suite records no trace.
-export async function apiTrace(): Promise<'off' | 'retain-on-failure'> {
-  const target = await secretTarget('api');
-  return target.auth.method === 'apiKey' ? 'off' : 'retain-on-failure';
+// An API login puts a secret into requests (a key in a header, a password in a body), and a
+// spec or fixture may log in without calling secretSafe: no trace when the target has a login.
+export function traceFor(target: Target): 'off' | 'retain-on-failure' {
+  return target.auth.method === 'none' ? 'retain-on-failure' : 'off';
 }
 
-// For a spec that signs in with credentials from the environment: no trace in that file
-// when the target has a login. The `setup` project is switched off in the UI config.
+export async function apiTrace(): Promise<'off' | 'retain-on-failure'> {
+  return traceFor(await secretTarget('api'));
+}
+
+// For a spec that signs in with credentials from the environment: no trace in that file,
+// whatever the target declares (a hand-written login may sit on an auth "none" target).
+// The `setup` project is switched off in the UI config.
 export function secretSafe(test: Pick<TestType<object, object>, 'use'>, target: Target): void {
-  if (target.auth.method === 'form') test.use({ trace: 'off' });
+  void target; // every spec passes it; the answer no longer depends on it
+  test.use({ trace: 'off' });
 }
