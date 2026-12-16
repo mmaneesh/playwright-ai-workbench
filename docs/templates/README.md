@@ -14,11 +14,11 @@ or defect ledger.
 
 ## Priority
 
-| Priority | Tag           | Meaning                                                    | Cadence                 |
-| :------- | :------------ | :--------------------------------------------------------- | :---------------------- |
-| `P0`     | `@smoke`      | Core revenue, identity or discovery path. Blocks the build | Every commit or PR      |
-| `P1`     | `@regression` | Secondary workflows, validation, state changes             | Nightly or release gate |
-| `P2`     | `@edge`       | Boundaries, hostile input, persistence, empty states       | Weekly or full suite    |
+| Priority | Tag           | Meaning                                                    |
+| :------- | :------------ | :--------------------------------------------------------- |
+| `P0`     | `@smoke`      | Core revenue, identity or discovery path. Blocks the build |
+| `P1`     | `@regression` | Secondary workflows, validation, state changes             |
+| `P2`     | `@edge`       | Boundaries, hostile input, persistence, empty states       |
 
 Derive priority from likelihood and impact (`H`, `M`, `L`). Overriding it needs
 a one-line reason.

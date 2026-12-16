@@ -9,7 +9,7 @@ Every item had to pass one test: does it help an agent reach correct, trusted te
 ## Next
 
 - **Outside-tester trial (first):** 2-3 testers who have not seen the repo, one prompt, on Claude Code, Codex and one other agent. Proves the "any agent" claim and the first-run experience.
-- A run on Windows (the `docs.eval` junction fix is unverified there) and a long explorer run on a real app, to see whether the depth rules and the defect re-check hold.
+- An agent run on Windows, and a long explorer run on a real app, to see whether the depth rules and the defect re-check hold.
 - A fresh trial on a new app with a one or two line prompt. Anything the agent gets wrong with that prompt is a gap to fix in the instructions, not in the prompt.
 - Trials by testers who have not seen the repo, at least one on an agent other than Claude Code.
 
@@ -60,7 +60,7 @@ Fix one when it bites a tester or a run.
 - The baseline smoke check ignores console errors.
 - Third-party ads can change accessibility results on some apps.
 - The secret-safety guardrail now also catches a hand-written `process.env` read of a secret-looking name (PASS, SECRET, TOKEN, KEY, CRED) or an indexed `process.env[...]` read in a spec; a secret held under a name without those words is still not caught.
-- Windows: only `npm run check` is set up to run there (the `check-windows` CI job); it has not run yet, and the agent journey and the browser suites are untested on Windows.
+- Windows: only `npm run check` is set up to run there (the `check-windows` CI job); it passes; the agent journey and the browser suites are untested on Windows.
 - The old remote branch `adding-additional-features` can be deleted.
 
 ## Dropped, with the reason

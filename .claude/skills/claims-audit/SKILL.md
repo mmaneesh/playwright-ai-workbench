@@ -27,9 +27,9 @@ fixed in this repo:
   both said the visual suite had "zero specs, a real gap" after 15 specs had
   already shipped and passed in CI.
 - **A stated rule with no mechanical teeth.** `docs/LOG.md`'s own "Rules for
-  this file" section states a 30-entry cap that nothing checks; oracle names
+  this file" section stated a 30-entry cap that nothing checked, and oracle names
   in scenario entries drifted from the canonical 11 in
-  `docs/templates/README.md` with nothing to catch it.
+  `docs/templates/README.md`; `npm run docs:check` now catches both.
 
 ## What never to do
 

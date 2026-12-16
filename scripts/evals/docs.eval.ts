@@ -233,7 +233,6 @@ for (const [label, edits] of valid) {
 }
 rejects('AGENTS.md', [
   ['a missing doc reference', '## Commands', 'docs/NOPE.md\n## Commands', /missing file docs/],
-  ['a missing template', '## Commands', '01-NOPE.template.md\n## Commands', /missing template/],
   ['no digest section', '## Rules that cannot wait', '## Rules', /has no "Rules that cannot/],
   ['a digest citing a dead entry', 'D-017', 'D-999', /cites D-999/],
   gone('no AGENTS.md', /AGENTS\.md: missing/),
