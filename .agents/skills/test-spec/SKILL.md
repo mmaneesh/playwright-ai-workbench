@@ -94,7 +94,8 @@ relevant guardrail.
 
 **Stop and ask when**: a test can't be made deterministic because of something
 real in the target or environment - report the flake pattern; never mask it
-with a retry or a sleep. To say whether a timeout is load-related, re-run only the
+with a retry or a sleep. On a site the user does not own, run with `--workers=1`; if it
+refuses or blocks, stop and tell them, with no retrying or way around it. To say whether a timeout is load-related, re-run only the
 tests that timed out with `--workers=1` and report both results; change no timeout.
 
 Score confidence against the Done criteria above, using the rubric in

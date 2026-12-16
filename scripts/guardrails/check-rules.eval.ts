@@ -56,6 +56,22 @@ const cases: Case[] = [
     'expect(found).toBeNull();',
     '// expect(true).toBe(true);',
   ].map((code) => ({ name: `can fail or is a comment: ${code}`, code, expectRule: null })),
+  ...(
+    [
+      ['with no assertion', 'test.fail(true);\nawait page.reload();', false],
+      ['with two assertions', 'test.fail(true);\nexpect(a).toBe(1);\nexpect(b).toBe(2);', false],
+      ['with one', 'expect(a).toBe(1);\ntest.fail(true);\nexpect(b).toBe(2);', true],
+      [
+        'before the next test',
+        "test.fail(true);\nexpect(a).toBe(1);\ntest('x', () => {\n  expect(b).toBe(2);\n});",
+        true,
+      ],
+    ] as const
+  ).map(([name, code, ok]) => ({
+    name: `test.fail() ${name}`,
+    code,
+    expectRule: ok ? null : 'ONE_ASSERTION_AFTER_TEST_FAIL',
+  })),
   {
     name: 'a spec that signs in from the environment with the trace on is rejected',
     code: `const creds = credentialsFromEnv(auth);\nawait signIn(page, auth, creds);`,

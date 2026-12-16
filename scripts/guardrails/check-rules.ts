@@ -175,6 +175,7 @@ export function checkContent(filePath: string, content: string): Violation[] {
   });
 
   violations.push(...checkAssertions(filePath, content));
+  violations.push(...checkExpectedFailures(filePath, content));
   violations.push(...checkSecretSafe(filePath, content));
   return [...violations, ...checkLocators(filePath, content)];
 }
@@ -215,6 +216,23 @@ function checkAssertions(filePath: string, content: string): Violation[] {
     if (isComment(lines[line - 1])) return [];
     const snippet = lines[line - 1].trim();
     return [{ file: filePath, line, rule: 'NO_VACUOUS_ASSERTION', snippet }];
+  });
+}
+
+// Every failure after test.fail() counts as the known defect, so exactly one assertion (the
+// defect's own) may follow it, up to the next test or hook.
+const NEXT_TEST = /^[ \t]*test(\.(only|skip|fail|describe(\.\w+)?|(before|after)(Each|All)))?\(/m;
+
+function checkExpectedFailures(filePath: string, content: string): Violation[] {
+  if (!filePath.endsWith('.spec.ts')) return [];
+  const lines = content.split('\n');
+  const code = lines.map((line) => (isComment(line) ? '' : line)).join('\n');
+  return [...code.matchAll(/\btest\.fail\(/g)].flatMap((match) => {
+    const [body] = code.slice(match.index + match[0].length).split(NEXT_TEST);
+    if (body.match(/\bexpect(\.soft|\.poll)?\(/g)?.length === 1) return [];
+    const line = code.slice(0, match.index).split('\n').length;
+    const snippet = lines[line - 1].trim();
+    return [{ file: filePath, line, rule: 'ONE_ASSERTION_AFTER_TEST_FAIL', snippet }];
   });
 }
 
@@ -293,7 +311,9 @@ async function handleClaudeHook(): Promise<void> {
 
     // An Edit shows only a fragment, which cannot show whether the file turns tracing off.
     const violations = checkContent(targetPath, textToCheck).filter(
-      (v) => v.rule !== 'SECRET_SAFE_REQUIRED' || payload.tool_name === 'Write'
+      (v) =>
+        !['SECRET_SAFE_REQUIRED', 'ONE_ASSERTION_AFTER_TEST_FAIL'].includes(v.rule) ||
+        payload.tool_name === 'Write'
     );
 
     if (violations.length > 0) {
