@@ -19,7 +19,15 @@ export const BillSchema = z.object({
   dueDate: z.string().nullable().optional(),
   billDate: z.string().nullable().optional(),
   billPeriod: z.string().nullable().optional(),
-  status: z.enum(['pending', 'paid', 'overdue', 'processing', 'failed', 'cancelled']),
+  status: z.enum([
+    'pending',
+    'paid',
+    'overdue',
+    'processing',
+    'failed',
+    'cancelled',
+    'partially_paid',
+  ]),
   createdAt: z.string().nullable().optional(),
   updatedAt: z.string().nullable().optional(),
 });
