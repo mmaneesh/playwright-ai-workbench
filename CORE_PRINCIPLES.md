@@ -13,15 +13,19 @@ Simple, direct npm scripts with zero custom wrappers or dynamic runners.
 | :-- | :-- |
 | `ENV=<name> npm run <command>` | Load `env-config/<name>.env` directly (git-ignored, secrets only) |
 | `npm run check` | Quality gate: lint, format, typecheck, self-tests, guardrail and docs checks |
+| `npm run check:maintainer` | `check` plus the example apps' evals; for work on the workbench itself |
 | `npm run test:ui` | Run UI and E2E tests |
 | `npm run test:api` | Run API contract tests |
 | `npm run test:visual` | Run visual regression tests (Docker: `npm run test:visual:docker`) |
 | `npm run test:audit` | Run Accessibility, Web Vitals, and SEO audits |
 | `npm run test:baseline` | Run the baseline for the target named by `TARGET` |
 | `npm run example -- <app>` | Run one example app on request (`EXAMPLE=<app>`; never your own) |
-| `npm run eval` | Self-tests for the checkers and examples |
+| `npm run eval` | Self-tests for the checkers |
 | `npm run heal:verify <file>` | Downgrade a heal verdict to ASK when it is not verified |
 | `npm run guardrails:check` | Run the rule checker over all test code, helpers and examples |
+| `npm run docs:check` | Check the docs, plans and defect ledgers |
+| `npm run skills:sync` | Copy `.agents/skills/` to `.claude/skills/` |
+| `npm run report` | Serve the last UI report (`-- <folder>` for another) |
 
 ---
 
@@ -85,6 +89,9 @@ Domain-driven separation with single responsibilities.
 | `test-data/` | Synthetic data factories and typed static constants |
 | `types/` | Zod schemas, TypeScript types, and enums |
 | `config/` | Independent suite configurations (`ui`, `api`, `visual`, `audit`) |
+| `helpers/` | Shared code for tests and configs |
+| `scripts/` | Checkers, their evals and the npm command scripts |
+| `specs/` | Each target's target file and plan |
 | `examples/<app>/` | A demo app, self-contained: own target, tests, page objects, data |
 
 ---
@@ -153,7 +160,7 @@ How tests are organised, so every scenario is traceable and every test stays ind
 | **Independence** | Every test runs alone and in any order. No shared mutable state between tests. Mechanically checked in CI by the `independence-check` job (`--repeat-each=2 --workers=4 --retries=0`), not just asserted here. |
 | **Page objects** | They hold locators, never assertions; tests act on them with Playwright built-ins. No raw selectors outside page objects. |
 | **Locator order** | Role, then label, then text or placeholder, then the configured test-id attribute, then a stable unique id or `data-*` as a last resort. Never XPath or CSS chains. Each step below the first carries a one-line reason as a comment on the locator. The reason for a raw `#id` is the comment `// locator-reason: <why>` directly above the line or its statement; the checker enforces it. |
-| **Known defects** | A test for an already-logged, open defect in `docs/targets/<site>-defects.md` calls `test.fail()` with a `defect` annotation naming the `DEF-ID`, so CI reports an expected failure instead of blocking the build. Remove `test.fail()` only once the defect moves to `Remediated`, then re-verify with a clean run before `Verified`. |
+| **Known defects** | A test for an already-logged, open defect in `docs/targets/<site>-defects.md` calls `test.fail()` with a `defect` annotation naming the `DEF-ID`, followed by exactly one assertion (the defect's own), so CI reports an expected failure instead of blocking the build. Remove `test.fail()` only once the defect moves to `Remediated`, then re-verify with a clean run before `Verified`. |
 | **Eventual consistency** | An assertion that depends on asynchronous backend processing (a status that transitions after a write) uses `expect.poll()`, never a single immediate assertion and never `waitForTimeout`. |
 
 ### Page object pattern

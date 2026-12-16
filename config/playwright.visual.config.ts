@@ -35,7 +35,8 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.02,
+      // The example apps' stored pictures differ by 1-2% between machines.
+      maxDiffPixelRatio: process.env.EXAMPLE ? 0.02 : 0.002,
       threshold: 0.05,
     },
   },

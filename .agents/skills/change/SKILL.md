@@ -82,6 +82,10 @@ Follow the `heal` skill. In short:
 4. Open the report as step 9 of the `start` skill says; for another suite name its
    folder (`npm run report -- playwright-report/api`, or `.../audit`).
 
+**Screenshots of the pages:** use `npm run test:baseline` (`docs/USING.md`, "Audit
+and visual checks"). Write your own visual test only for a state it does not cover,
+and keep `baseline` out of its snapshot names.
+
 **An audit:** `npm run test:audit` with `TARGET` set. A red audit is not "A test
 fails" above: follow `docs/USING.md`, "Audit and visual checks" (what it covers,
 recording findings, rerunning).

@@ -13,7 +13,7 @@ Node.js 22 or newer. `npm ci` also installs the Husky pre-commit hook.
 
 ## Before you open a pull request
 
-- Run `npm run check` and make sure it exits 0. It runs lint, format check, typecheck, the self-tests and the guardrail and docs checkers. It is the same gate CI runs first (the `check` job).
+- Run `npm run check` and make sure it exits 0. It runs lint, format check, typecheck, the self-tests and the guardrail and docs checkers. It is the same gate CI runs first (the `check` job). If you change `examples/`, run `npm run check:maintainer`.
 - The pre-commit hook runs a lighter set (`npm run precommit`). It is not a substitute for `npm run check`.
 - Run the tests your change touches against the real app and quote the result in the pull request. Browser tests are not part of `npm run check`.
 - Do not edit `.claude/skills/` by hand. Edit `.agents/skills/`, then run `npm run skills:sync`.

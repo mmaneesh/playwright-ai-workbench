@@ -22,7 +22,7 @@ The first-time journey, step by step (`docs/INTENT.md` §1 owns it):
 5. It looks around the part you chose, briefly.
 6. It shows what it expects to see, in plain words, and waits for your yes.
 7. It writes 3-5 tests by default (up to 10 if you ask for thorough coverage and say yes), runs them and opens the report. This is a quick first pass.
-8. It shows which areas of your app are tested and which are not, suggests a deeper pass on the most important untested area first (what a deeper pass checks: `docs/USING.md`), and offers to add, change or delete tests.
+8. It shows which areas of your app are tested and which are not, and you pick the one to go deeper on; it suggests the most important untested area first (what a deeper pass checks: `docs/USING.md`). It also offers to add, change or delete tests.
 
 <a href="https://mmaneesh.github.io/playwright-ai-workbench/diagrams/workbench-flow.html">
   <picture>
@@ -43,13 +43,13 @@ The loops are instructions the agent follows, not a program that drives it. Some
 - A coding agent, installed and signed in. Use the vendor's own install page; this repo gives no install command. For Claude Code: https://docs.claude.com/en/docs/claude-code/overview. Claude Code is the one that has been tested.
 - The address of a web app you are allowed to test.
 
-**Platforms:** macOS has been run (headless agent trials). CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs `npm run check` only, and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`). In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
+**Platforms:** macOS has been run (headless agent trials). In this repository, CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs the checks only (no browser tests), and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`). In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
 
 1. Clone the repo, open a terminal in the cloned folder and start your coding agent there. It must be started inside the folder so it reads `AGENTS.md`.
 2. Ask: **"how do I get started?"**
 3. The agent installs what is missing, then asks in one message: the app's address, what it does, which part to test, whether to log in or continue as a guest, and whether you are allowed to test it.
 4. **You:** answer; say yes only if you are allowed to test the app (this is recorded in the target file as `originConfirmedOn`); if the app needs a login, sign in by hand in the window it opens and close it; read the expected results it shows you and say yes or ask for changes. Passwords and keys never go in chat. They go in `.env`.
-5. **You get:** a target file `specs/<name>.target.ts`, a living plan `specs/<name>.plan.md`, 3-5 tests by default (up to 10 on request) in `tests/ui/<name>/`, a real pass or fail result, and the HTML report opened in your browser (also at `playwright-report/ui`).
+5. **You get:** a target file `specs/<name>.target.ts`, a living plan `specs/<name>.plan.md`, 3-5 tests by default (up to 10 on request) in `tests/ui/<name>/`, a real pass or fail result, and the HTML report opened in your browser (also at `playwright-report/ui`). For an API, tests go in `tests/api/<name>/` and the report is in `playwright-report/api`.
 
 **What the first run looks like** (wording from a real trial):
 
@@ -72,7 +72,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 - Diagnose a test that was green and now fails: fix the test, ask you, or flag the app as wrong. It never loosens a check to make it pass.
 - Run ready-made checks for a target: a baseline (`npm run test:baseline`) and an audit (accessibility, SEO, web vitals). Run your own UI, API contract and visual tests. See `CORE_PRINCIPLES.md` for the commands and `docs/USING.md` for what the audit and visual checks cover.
 - Keep passwords and API keys out of tests, traces and reports, with a guardrail that fails a test that signs in without protecting them.
-- Run the same checks in GitHub Actions (`.github/workflows/playwright.yml`).
+- Run `npm run check` in GitHub Actions (`.github/workflows/playwright.yml`). Your own tests are not run in CI.
 - Show the framework working on two public demo apps in `examples/` (`npm run example -- <app>`).
 
 ## What it cannot do
@@ -80,7 +80,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 - The first-time journey covers a **web UI or an API**. Database testing is aspirational (`docs/INTENT.md` §8; `docs/templates/DB_WITHOUT_ACCESS.md` covers targets with no database access).
 - Logins by SSO or one-time code work for exploration only. Unattended runs are not supported for them (`docs/INTENT.md` §1).
 - One saved login session per app and environment. A saved session carries cookies and localStorage, not sessionStorage.
-- It never reads `.env` or saved session files, never commits, and never opens a pull request unless you ask.
+- It never reads `.env` or saved session files, never commits, never opens a pull request unless you ask, and publishes nothing outside the repo.
 - Updating the framework without losing your own tests is **not built**. No supported path exists yet.
 - Only Claude Code has been tested on the current journey (see the table below).
 
