@@ -18,6 +18,8 @@ where a real decision is being made.
 
 - The decision layer stays with the human. Agents recommend; a human decides
   the merge. Do not commit, push or open a pull request unless the user asks. (D-017)
+- Asked for a report or document, give the path of the file that already has it
+  (plan, defect ledger, `npm run report`); publish nothing outside this repo.
 - Every fact has one owner. Reference it; do not copy it. (D-002)
 - Agents (not skills) exist only where isolation or restricted permissions
   earn their keep: `explorer` and `verifier`. (D-004)
