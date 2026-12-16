@@ -10,6 +10,51 @@ export type KeyPage = UiTarget['ui']['keyPages'][number];
 export type KnownDefect = NonNullable<Target['knownDefects']>[number];
 export type Finding = { page: string; rule: string; impact: string; nodes: number };
 
+const IMPACT_ORDER = ['critical', 'serious', 'moderate', 'minor'];
+const PAGE_WIDTH = 60;
+
+// A long path keeps both ends: the start says where it is, the end says which one.
+function shorten(text: string): string {
+  if (text.length <= PAGE_WIDTH) return text;
+  const tail = 24;
+  return `${text.slice(0, PAGE_WIDTH - tail - 3)}...${text.slice(-tail)}`;
+}
+
+// Audit findings as a plain-text table, critical first, then by page. Empty for none.
+export function formatFindings(findings: Finding[]): string {
+  if (findings.length === 0) return '';
+  const rank = (impact: string): number => IMPACT_ORDER.indexOf(impact);
+  const sorted = [...findings].sort(
+    (a, b) =>
+      rank(a.impact) - rank(b.impact) ||
+      a.page.localeCompare(b.page) ||
+      a.rule.localeCompare(b.rule)
+  );
+  const rows = [
+    ['Page', 'Rule', 'Impact', 'Elements'],
+    ...sorted.map((f) => [shorten(f.page), f.rule, f.impact, String(f.nodes)]),
+  ];
+  const widths = rows[0].map((_, column) => Math.max(...rows.map((row) => row[column].length)));
+  return rows
+    .map((row) =>
+      row
+        .map((cell, column) => cell.padEnd(widths[column]))
+        .join('  ')
+        .trimEnd()
+    )
+    .join('\n');
+}
+
+// Prints the table during the run; nothing when there are no findings.
+export function logFindings(heading: string, table: string): void {
+  if (table) console.log(`${heading}\n${table}`);
+}
+
+// A failure message: the heading, then one line per item.
+export function formatLines(heading: string, lines: string[]): string {
+  return [heading, ...lines.map((line) => `- ${line}`)].join('\n');
+}
+
 export async function baselineTarget(): Promise<UiTarget> {
   return pickTarget(await loadTargets(), 'ui', process.env.TARGET) as UiTarget;
 }

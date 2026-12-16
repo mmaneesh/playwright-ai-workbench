@@ -3,6 +3,9 @@ import { secretSafe } from '@helpers/secret.helper';
 import AxeBuilder from '@axe-core/playwright';
 import {
   baselineTarget,
+  formatFindings,
+  formatLines,
+  logFindings,
   knownDefectNodes,
   openKeyPage,
   reportKnownNodes,
@@ -66,9 +69,27 @@ test.describe('Universal Accessibility Audit (WCAG 2.1 AA)', { tag: '@audit' }, 
         known
       );
       const { fresh, stale, changed } = splitKnown(found, knownNodes, known);
-      expect.soft(fresh, 'new critical or serious violations').toEqual([]);
-      expect.soft(changed, 'knownDefects selectors that no longer match').toEqual([]);
-      expect(stale, 'knownDefects entries no longer found: remove them').toEqual([]);
+      const table = formatFindings(fresh);
+      logFindings('New accessibility findings:', table);
+      // Counts, not arrays: the message is the readable list, without a raw object dump.
+      const [freshCount, changedCount, staleCount] = [fresh.length, changed.length, stale.length];
+      expect.soft(freshCount, `new critical or serious violations\n${table}`).toBe(0);
+      expect
+        .soft(
+          changedCount,
+          formatLines(
+            'knownDefects selectors that no longer match',
+            changed.map((c) => `${c.rule}: ${c.message}`)
+          )
+        )
+        .toBe(0);
+      expect(
+        staleCount,
+        formatLines(
+          'knownDefects entries no longer found: remove them',
+          stale.map((d) => `${d.rule} (${d.reason}; ${d.recordedOn})`)
+        )
+      ).toBe(0);
     }
   );
 
