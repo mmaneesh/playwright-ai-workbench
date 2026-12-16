@@ -69,9 +69,13 @@ function baselineImages(name: string): number {
   const root = path.join(home, 'tests', 'visual', 'snapshots');
   if (!fs.existsSync(root)) return 0;
   const folder = ['baseline', name, process.platform].join(path.sep) + path.sep;
-  return fs
-    .readdirSync(root, { recursive: true, encoding: 'utf-8' })
-    .filter((file) => file.includes(folder) && file.endsWith('.png')).length;
+  return (
+    fs
+      .readdirSync(root, { recursive: true, encoding: 'utf-8' })
+      // Only <project>/baseline/...: another visual test's folders may repeat these names.
+      .filter((file) => file.slice(file.indexOf(path.sep) + 1).startsWith(folder))
+      .filter((file) => file.endsWith('.png')).length
+  );
 }
 
 if (target.ui) {
