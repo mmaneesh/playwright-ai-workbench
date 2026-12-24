@@ -10,6 +10,13 @@ where a real decision is being made.
 - A request to add, change, delete, run or review a test, a test that fails
   because the app changed, or "where was I": use the `change` skill
   (`.agents/skills/change/SKILL.md`) BEFORE any file is touched.
+- **Standalone skill entry:** ask only for what is missing (usually the URL
+  and "are you allowed to test this?"); if `specs/<target>.target.ts` or
+  `specs/<target>.plan.md` is absent, create a minimal one from
+  `specs/TEMPLATE.md` (`originConfirmedOn` set only after the user says yes),
+  keeping `## Coverage map` (at least one row), `## Depth record` (a row for
+  each explored `In` area), and `## Confidence Log` (a dated entry) so
+  `npm run check` passes; never re-ask what those files already hold.
 - What a test checks is never changed, and a test is never deleted, before the
   user has seen it and said yes. Fixing a wrong step or locator in a test you
   just wrote needs no yes, but say what you changed.
@@ -83,17 +90,15 @@ TARGET=<name> npm run test:audit
 
 ## Where things live
 
-- `docs/INTENT.md`: what this project is for and why - the final word if anything
-  here conflicts with it.
-- `docs/maintainers/BACKLOG.md`: what is next, known gaps, ideas and what was dropped.
-- `docs/maintainers/ARCHIVE.md`: the v2 layer checklists and Phase 5 results (evidence).
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands, folder structure.
 - `docs/templates/README.md`: shared vocabulary (IDs, priority, SFDIPOT, the
-  tours, the 11 oracles, test techniques, defect severity/status).
+  tours, the 11 oracles, test techniques, defect severity/status/certainty).
 - `specs/<target>.target.ts`: that target's Stage 0 Intake answers.
 - `specs/<target>.plan.md`: the one living file per target - Stages 0-3.
 - `docs/targets/<target>-defects.md`: that target's defect ledger.
-- `docs/LOG.md`: framework-wide decisions (`D-nnn`) and lessons (`L-nnn`).
+- `docs/INTENT.md`: what this project is for and why - the final word if anything
+  here conflicts with it.
+- `docs/maintainers/LOG.md`: framework-wide decisions (`D-nnn`) and lessons (`L-nnn`).
 
 ## Commands
 

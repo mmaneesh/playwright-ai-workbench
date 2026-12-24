@@ -244,7 +244,7 @@ rejects('AGENTS.md', [
   gone('no AGENTS.md', /AGENTS\.md: missing/),
 ]);
 const ENTRY = '| `D-002`';
-rejects('docs/LOG.md', [
+rejects('docs/maintainers/LOG.md', [
   ['a duplicate log ID', '| `D-003`', ENTRY, /duplicate ID D-002/],
   ['an invalid log phase', '| All | Active', '| 9 | Active', /invalid phase/],
   ['an inactive log entry', '| Active |', '| Retired |', /has status "Retired"/],
@@ -270,7 +270,7 @@ rejects('.claude/agents/explorer.md', [
 rejects('docker-compose.yml', [
   ['a hardcoded origin', /$/, '\n# https://hard.example\n', /hardcodes https:/],
 ]);
-rejects('.claude/skills/explore/SKILL.md', [
+rejects('.claude/skills/explore-app-and-find-bugs/SKILL.md', [
   ['a skill copy that differs', /$/, 'x\n', /differs from .agents\/skills/],
   gone('a missing skill copy', /file list differs/),
 ]);

@@ -5,6 +5,10 @@ description: Stages 2-3 (Scenarios, Test cases). Turns a target's exploration fi
 
 # /scenarios: Stages 2-3
 
+Follow the standalone entry rule (`AGENTS.md`, "Everyday requests") if no target
+or plan file exists yet. If the named area is not yet explored in
+`specs/<target>.plan.md`, run a short explore of that area first, then continue.
+
 Reads `specs/<target>.plan.md` (Stage 0-1 findings) and
 `docs/templates/README.md` (vocabulary: IDs, priority math, techniques,
 oracles, automation-decision scoring). Writes into the same spec file - no

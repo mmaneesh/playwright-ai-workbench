@@ -5,6 +5,11 @@ description: Stage 4 (Test automation). Writes the page objects/fixtures and Pla
 
 # /test-spec: Stage 4
 
+Follow the standalone entry rule (`AGENTS.md`, "Everyday requests") if no target
+or plan file exists yet. On a cold start (e.g. "write a test for X" without prior
+exploration), inspect the live page first, state the expected result in plain
+words, and wait for a yes before writing the test.
+
 Reads the test cases in `specs/<target>.plan.md` and `CORE_PRINCIPLES.md`
 (code standards, guardrails, folder structure, naming - not repeated here).
 Writes page objects/fixtures/specs under `tests/`, and fills in each

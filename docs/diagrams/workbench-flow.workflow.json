@@ -157,7 +157,7 @@
       "col": 1,
       "type": "backend",
       "label": "Learn the app",
-      "sublabel": "start / explore",
+      "sublabel": "start / explore-app-and-find-bugs",
       "width": 140,
       "explanation": "Quick first run uses the start instructions. The deeper path uses the explorer agent."
     },

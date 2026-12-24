@@ -15,7 +15,7 @@ interface Problem {
 }
 
 const SPECS_DIR = 'specs';
-const LOG_FILE = path.join('docs', 'LOG.md');
+const LOG_FILE = path.join('docs', 'maintainers', 'LOG.md');
 const LOG_ACTIVE_CAP = 30;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'test-results', 'playwright-report', 'dist']);
 
@@ -28,7 +28,7 @@ function report(file: string, message: string): void {
 // Every document path mentioned must exist. Paths with placeholders are skipped.
 function checkFileReferences(files: string[]): void {
   const docPath =
-    /docs\/(?:templates|targets)\/[A-Za-z0-9_.\-/<>]+\.md|docs\/[A-Z_]+\.md|CORE_PRINCIPLES\.md/g;
+    /docs\/(?:templates|targets)\/[A-Za-z0-9_.\-/<>]+\.md|docs\/(?:maintainers\/LOG\.md|[A-Z_]+\.md)|CORE_PRINCIPLES\.md/g;
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
     for (const match of content.matchAll(docPath)) {
