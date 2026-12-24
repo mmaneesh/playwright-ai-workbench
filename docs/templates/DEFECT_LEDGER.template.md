@@ -5,8 +5,8 @@ come from `docs/templates/README.md` - not repeated here.
 
 ## Summary table (every defect gets a row)
 
-| Defect ID | Title | Severity | Level | Oracle | Found by (`Stage 1` or scenario ID) | Status | Ticket key |
-| :-------- | :---- | :------- | :---- | :----- | :---------------------------------- | :----- | :--------- |
+| Defect ID | Title | Severity | Certainty | Level | Oracle | Found by (`Stage 1` or scenario ID) | Status | Ticket key |
+| :-------- | :---- | :------- | :-------- | :---- | :----- | :---------------------------------- | :----- | :--------- |
 
 ## Full write-up - only for a real, non-trivial defect
 
@@ -17,7 +17,7 @@ nothing more) gets this, applying **RIMGEA**: **R**eplicate, **I**solate,
 
 ### [DEF-nnn]: [Descriptive title]
 
-- **Severity**: <value> · **Level**: <value> · **Oracle**: <name> · **Status**: <value> · **Found by**: <value> (as in the table above)
+- **Severity**: <value> · **Certainty**: <Confirmed | Suspected> · **Level**: <value> · **Oracle**: <name> · **Status**: <value> · **Found by**: <value> (as in the table above)
 - **Route or endpoint**:
 - **Element or field**:
 

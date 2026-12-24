@@ -9,11 +9,11 @@ It is for starting a new test suite for a web app or API. Bringing in an existin
 ## How it is built
 
 - **An agent** (the coding agent you bring) does the work and types the commands. You do not run terminal commands for the first test.
-- **Skills** (`.agents/skills/`) are short step lists for each job: `start`, `change`, `explore`, `scenarios`, `test-spec`, `heal`, `pr-review`, `claims-audit`. Two standing agents, `explorer` and `verifier`, exist only where isolation or restricted permissions matter.
+- **Skills** (`.agents/skills/`) are short step lists for each job: `start`, `change`, `explore-app-and-find-bugs`, `scenarios`, `test-spec`, `heal`, `pr-review`. Two standing agents, `explorer` and `verifier`, exist only where isolation or restricted permissions matter.
 - **Guardrails** stop bad tests mechanically: a rules checker (no fixed waits, no XPath, no `any`, no sign-in with tracing on), a docs checker, lint, format and typecheck. `npm run check` runs them all.
 - **Playwright** runs the tests. A browser server (`@playwright/mcp`, configured in `.mcp.json`) lets the agent look at the live app.
 
-The first-time journey, step by step (`docs/INTENT.md` §1 owns it):
+The first-time journey, step by step:
 
 1. You ask how to get started.
 2. The agent installs whatever is missing.
@@ -43,7 +43,7 @@ The loops are instructions the agent follows, not a program that drives it. Some
 - A coding agent, installed and signed in. Use the vendor's own install page; this repo gives no install command. For Claude Code: https://docs.claude.com/en/docs/claude-code/overview. Claude Code is the one that has been tested.
 - The address of a web app you are allowed to test.
 
-**Platforms:** macOS has been run (headless agent trials). In this repository, CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs the checks only (no browser tests), and passes; the agent journey on Windows has not been run (`docs/maintainers/BACKLOG.md`). In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
+**Platforms:** macOS has been run (headless agent trials). In this repository, CI runs the checks and example suites on Ubuntu Linux (every pull request and every merge to `main` runs the full suite: all browsers, API, visual, audit and baseline), not the agent journey. A Windows leg runs the checks only (no browser tests), and passes; the agent journey on Windows has not been run. In headless trials, Claude Code, Codex and Antigravity each ran intake and the baseline on fresh sites.
 
 1. Clone the repo, open a terminal in the cloned folder and start your coding agent there. It must be started inside the folder so it reads `AGENTS.md`.
 2. Ask: **"how do I get started?"**
@@ -102,7 +102,7 @@ After that, ask the agent to add, change or delete a test, or read `docs/USING.m
 | Cursor      | not yet tested  |                                                                                                                                                     |
 | Gemini CLI  | not yet tested  |                                                                                                                                                     |
 
-A headless agent run is not a human trial. The Phase 5 results are in `docs/maintainers/ARCHIVE.md`; open trials are in `docs/maintainers/BACKLOG.md`.
+A headless agent run is not a human trial.
 
 ## AI client setup
 
@@ -129,15 +129,13 @@ Later, when someone asks:
 - Checking an existing Playwright suite.
 - Keeping tests safe through framework upgrades.
 
-None of this is built yet. Ideas, known gaps and what was deliberately dropped are in `docs/maintainers/BACKLOG.md`; nothing there is promised.
+None of this is built yet; nothing here is promised.
 
 ## Learn more
 
 - `docs/USING.md`: day-to-day use and upkeep (tests, logins, environments, secrets, reports, CI, troubleshooting).
 - `CORE_PRINCIPLES.md`: code standards, guardrails, commands and folder structure.
-- `docs/INTENT.md`: what the project is for. It is the final word if anything conflicts.
 - `AGENTS.md`: the entry point for any agent.
-- `docs/LOG.md`: framework decisions and lessons. `docs/maintainers/BACKLOG.md`: what is next; `docs/maintainers/ARCHIVE.md`: the v2 layer checklists and Phase 5 results.
 - `CONTRIBUTING.md` and `SECURITY.md`.
 
 MIT licensed (`LICENSE`).

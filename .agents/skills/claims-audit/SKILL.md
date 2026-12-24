@@ -1,6 +1,6 @@
 ---
 name: claims-audit
-description: Framework maintenance, not a pipeline stage. Picks one root doc (AGENTS.md, CORE_PRINCIPLES.md, docs/INTENT.md, README.md, or docs/LOG.md's own rules), checks every checkable claim in it against actual repo state, and reports drift. Never fixes silently.
+description: Framework maintenance, not a pipeline stage. Picks one root doc (AGENTS.md, CORE_PRINCIPLES.md, docs/INTENT.md, README.md, or docs/maintainers/LOG.md's own rules), checks every checkable claim in it against actual repo state, and reports drift. Never fixes silently.
 ---
 
 # /claims-audit: does every documented claim still hold?
@@ -25,7 +25,7 @@ fixed in this repo:
 - **A "this works" claim that's gone stale.** `docs/INTENT.md` and `README.md`
   both said the visual suite had "zero specs, a real gap" after 15 specs had
   already shipped and passed in CI.
-- **A stated rule with no mechanical teeth.** `docs/LOG.md`'s own "Rules for
+- **A stated rule with no mechanical teeth.** `docs/maintainers/LOG.md`'s own "Rules for
   this file" section stated a 30-entry cap that nothing checked, and oracle names
   in scenario entries drifted from the canonical 11 in
   `docs/templates/README.md`; `npm run docs:check` now catches both.
@@ -47,7 +47,7 @@ fixed in this repo:
 1. `npm run check` first - if it doesn't pass, that's noise under everything
    else; report it and stop.
 2. Pick one target for this run: `AGENTS.md`, `CORE_PRINCIPLES.md`,
-   `docs/INTENT.md`, `README.md`, or `docs/LOG.md`'s own "Rules for this file"
+   `docs/INTENT.md`, `README.md`, or `docs/maintainers/LOG.md`'s own "Rules for this file"
    section. Rotate targets run to run rather than re-auditing the same one.
 3. Read it in full. List every sentence that is a checkable claim (see
    above), not an opinion or a stated rationale.
@@ -73,4 +73,4 @@ specific choice, don't decide it alone.
 
 List findings by claim, with the command/output that proves each one, then
 stop. A human decides which get fixed now, which get logged as a decision or
-lesson in `docs/LOG.md`, and which are accepted as-is.
+lesson in `docs/maintainers/LOG.md`, and which are accepted as-is.

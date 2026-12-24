@@ -107,7 +107,7 @@ Owner-run, 2026-12-04, Stage 0 Intake and baseline on a site new to the repo.
 | 2 | L2-10, L2-11 pass | 8 of 9 (89%) | passed |
 | 3 | L3-05, L3-06, L3-07 pass (cited runs) | 7 of 8 (88%) | passed |
 
-- L1 pass: 02 (`All 40 guardrail eval cases passed.`), 04, 05, 10, 11 (`docs:check` 35 files; `docs:eval` `pass 66`), 07 (no "workbook" in `CORE_PRINCIPLES.md` or `docs/LOG.md`), 08 (`lint` exit 0), 12 (MIT). L1-01 failing case: `docs:check` exit 1 on unsynced origins. L1-03: eval case `a target name in AGENTS.md (L1-03)`.
+- L1 pass: 02 (`All 40 guardrail eval cases passed.`), 04, 05, 10, 11 (`docs:check` 35 files; `docs:eval` `pass 66`), 07 (no "workbook" in `CORE_PRINCIPLES.md` or `docs/maintainers/LOG.md`), 08 (`lint` exit 0), 12 (MIT). L1-01 failing case: `docs:check` exit 1 on unsynced origins. L1-03: eval case `a target name in AGENTS.md (L1-03)`.
 - L1-06 pass: verifier run, `git status --porcelain -uall` the same three modified files before and after, diff hash unchanged. Explorer half (owner-observed): in the Phase 5 Codex run the session output showed `/root/explorer` started and completed, and that run wrote only under `specs/`.
 - L1 not run: 09 (needs a commit), 13 (no cited verifier review per PR).
 - L2 pass: 01 to 04 (`eval:targets` `pass 32`, `docs:check`), 05 (`TARGET=saucedemo` exit 0), 06 (run 47427819391), 08 (Phase 0 `Received:   Infinity`), 09 (`13 passed`), 10 (above), 11 (run [47474335188](https://github.com/mmaneesh/playwright-ai-workbench/actions/runs/47474335188): `--workers=1 --retries=0`, `independence-check success`).

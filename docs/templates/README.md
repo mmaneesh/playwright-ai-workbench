@@ -9,7 +9,7 @@ per `docs/INTENT.md` §3, a fact lives here once.
 `R-nnn` risk, `SC-nnn` functional or API scenario, `VIS-nnn` visual scenario,
 `AUD-nnn` audit scenario, `CH-nnn` exploratory charter, `DEF-nnn` defect,
 `D-nnn` decision, `L-nnn` lesson. IDs are never reused. Decisions and lessons
-belong to `docs/LOG.md`; everything else belongs to the target's own spec file
+belong to `docs/maintainers/LOG.md`; everything else belongs to the target's own spec file
 or defect ledger.
 
 ## Priority
@@ -158,6 +158,12 @@ moves a defect from `Remediated` to `Verified`. `Accepted` covers a defect that
 will never be remediated by design (a seeded demo defect used to prove
 detection works) - see `docs/templates/DEFECT_LEDGER.template.md` for how much
 write-up depth that actually needs.
+
+## Defect certainty
+
+`Confirmed` (reproduced on a second, fresh page load with durable evidence) or
+`Suspected` (seen once without reproducing on a second load, or needs a human
+call).
 
 ## Triage classification
 

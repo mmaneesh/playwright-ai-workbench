@@ -115,13 +115,15 @@ has one," not solved yet.
 - Never confuse mechanical scraping with exploration - it's learning, modeling,
   touring, probing and oracle evaluation together, not a DOM dump.
 - Never guess a DOM element, route, or API contract - inspect the live target.
-- Never write test code during this stage.
+- Never write test code during this stage (a failing repro test is written only on
+  request through `change`).
 - Never ignore dynamic/animated elements - note them (they'll matter for a
   future visual suite).
 - Never hide a bug found while exploring - log it in that target's defect ledger
-  (`docs/targets/<target>-defects.md`) once it has reproduced on a second, fresh page
-  load, with the steps that reproduce it. A finding seen once that does not reproduce
-  is an observation in the plan, not a `DEF-` entry.
+  (`docs/targets/<target>-defects.md`) with its Certainty (`docs/templates/README.md`):
+  `Confirmed` when reproduced on a second, fresh page load with steps and durable
+  proof; `Suspected` when seen once without reproducing on a second load or when it
+  needs a human call.
 - Never read feature context (acceptance criteria, tickets) during this stage
   if one exists - Stage 2 cross-checks it against these findings; reading it
   first anchors the explorer and hides what the target really does.

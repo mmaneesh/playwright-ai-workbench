@@ -15,6 +15,7 @@ Ask the agent. It follows `.agents/skills/change/SKILL.md`. Each step ends with 
 - **Known defects:** a test for a logged defect is marked as an expected failure just before the check that shows it, with only that check after it, so anything that breaks earlier still fails the run.
 - **Signed in and signed out:** these tests are kept in separate files.
 - **Where was I:** ask "where was I?" and the agent reports what exists, what last ran (from `playwright-report/`), what passed and failed, and the next step.
+- **Find bugs on a page or flow:** ask to hunt bugs on a specific URL or flow; the agent explores it, lists `Confirmed` and `Suspected` findings in the defect ledger without writing test code, and writes a repro test only if you ask.
 
 ## What a deeper pass checks
 

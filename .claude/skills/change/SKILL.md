@@ -5,7 +5,8 @@ description: Everyday requests after the first run. Use it BEFORE touching any f
 
 # /change: add, change or delete a test
 
-`docs/INTENT.md` §1 owns the rules (changing tests, test data, returning, results);
+Follow the standalone entry rule (`AGENTS.md`, "Everyday requests") if no target
+or plan file exists yet. `docs/INTENT.md` §1 owns the rules (changing tests, test data, returning, results);
 this file only sequences them. The user types no terminal commands: run every command
 yourself.
 Plain words only: no internal terms (skill, agent, stage names, fixture, locator).

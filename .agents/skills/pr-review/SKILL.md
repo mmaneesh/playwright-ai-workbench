@@ -5,6 +5,9 @@ description: Stage 5 (PR review). Invokes the verifier agent to review a diff ag
 
 # /pr-review: Stage 5
 
+Follow the standalone entry rule (`AGENTS.md`, "Everyday requests") if no target
+or plan file exists yet.
+
 Dispatches to the `verifier` agent (`.claude/agents/verifier.md` /
 `.agents/agents/verifier.md`) - no edit tools, does not fix code, cannot give
 the final merge decision. See that agent's file for its full procedure and

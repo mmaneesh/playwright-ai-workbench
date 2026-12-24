@@ -5,7 +5,8 @@ description: Diagnoses a previously green UI or API test that now fails and ends
 
 # /heal: a failing test
 
-Per `docs/INTENT.md` §10. The guardrails in `CORE_PRINCIPLES.md` apply in full.
+Follow the standalone entry rule (`AGENTS.md`, "Everyday requests") if no target
+or plan file exists yet. Per `docs/INTENT.md` §10. The guardrails in `CORE_PRINCIPLES.md` apply in full.
 
 ## Scope and inputs
 

@@ -144,7 +144,7 @@ tested), one line on why it matters, in the order you recommend, and how many th
 The user picks an area or names a feature; "go" (or any clear sign-off) takes the first
 one not tested.
 
-Work on that one area only: mark its row `In` and run the `explore`, `scenarios` and
+Work on that one area only: mark its row `In` and run the `explore-app-and-find-bugs`, `scenarios` and
 `test-spec` skills for it. Tell the user in plain words what the pass checks
 (`docs/USING.md`, "What a deeper pass checks"), then show the risk list for the area and
 ask for one yes before any scenario becomes a test. The pass is done when the Done

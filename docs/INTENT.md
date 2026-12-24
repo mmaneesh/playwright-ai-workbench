@@ -331,7 +331,7 @@ stays at least as strict, and `npm run check` stays the gate.
 - The CI matrix, Docker setup, page-object/fixture conventions, Zod-typed API
   contracts. May change: file paths and job paths for the example apps; every
   job still runs (`L-008`) and the conventions stay.
-- `docs/LOG.md` (the `D-nnn`/`L-nnn` decision and lesson log) - bounded,
+- `docs/maintainers/LOG.md` (the `D-nnn`/`L-nnn` decision and lesson log) - bounded,
   single-owner-per-fact, genuinely useful memory.
 - The thin-skill-points-at-the-real-thing pattern (`D-003`) - the mechanism is
   right; only what it points at changes shape.
