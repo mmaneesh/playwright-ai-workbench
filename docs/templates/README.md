@@ -67,6 +67,10 @@ Every area gets these four groups. Each is recorded in the plan's "Depth record"
   it with a message the user can act on.
 - **Edge**: zero, one and many; limits just inside and outside; unusual characters;
   double-clicks; refresh and back mid-flow; a small screen; signed out; keyboard only.
+  For any field or request that takes input, try: empty, whitespace only, very long,
+  boundary values (min, max, one past), invalid type or format, special characters, and
+  submitting twice (double-submit); for an API, also: missing required field, extra
+  unknown field, wrong content type, and a repeated request.
 - **Failure**: a request that fails (4xx, 5xx), a slow response, the network going
   offline, an expired session. The app says what happened and recovers. "Makes no
   request" means no request to the app's own origin; third-party calls the app makes

@@ -93,7 +93,8 @@ A Pass needs something actually run. An oracle with nothing run against it is wr
 "not checked" and listed under Unknowns, so the stage is not Done.
 
 **Depth and sweep**: for every area explored, run the groups in `docs/templates/README.md`
-"Depth checklist" and, on every page opened, its "Per-page sweep". Record the result in
+"Depth checklist" (including the Edge input cases for any field or request that takes
+input, or record `Not tried: <reason>` if unsafe) and, on every page opened, its "Per-page sweep". Record the result in
 the plan's "Depth record" (format: `specs/TEMPLATE.md`). For the failure group, use
 `browser_route` and `browser_network_state_set` when this session has them (the project's
 server enables them; remove every route with `browser_unroute`, or end the session,
